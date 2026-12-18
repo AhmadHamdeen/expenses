@@ -122,7 +122,7 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
 .brk-row{padding:9px 0;border-bottom:1px solid #F1F5F3}
 .brk-row:last-child{border-bottom:0;padding-bottom:2px}
 .brk-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.brk-name{font-size:14.5px;font-weight:600;color:#243430;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brk-name{flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:600;color:#243430;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brk-amt{font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .brk-amt.exp{color:#B4472F}
 .brk-amt.inc{color:#1F6F5C}
@@ -130,6 +130,24 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
 .brk-fill{height:100%;border-radius:99px;background:#B4472F;min-width:6px}
 .brk-fill.inc{background:#1F6F5C}
 .brk-meta{font-size:11.5px;color:#6B7C76}
+/* ---- فتح تفاصيل التصنيف ---- */
+.brk-row{cursor:pointer;-webkit-user-select:none;user-select:none}
+.brk-row:focus-visible{outline:2px solid #1F6F5C;outline-offset:3px;border-radius:8px}
+.brk-row:active .brk-name{color:#1F6F5C}
+.brk-caret{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#EFF6F3;color:#1F6F5C;font-size:14px;font-weight:700;line-height:1;transform:translateY(2px)}
+.brk-row[aria-expanded="true"] .brk-caret{background:#1F6F5C;color:#FFFFFF}
+.brk-entries{background:#F7FAF8;border:1px solid #E3EAE6;border-radius:11px;padding:7px 10px 3px;margin:3px 0 10px}
+.brk-entries-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;color:#4C5C56;padding:1px 0 5px;border-bottom:1px solid #E8EFEB}
+.brk-e-hint{font-weight:500;color:#93A29C;font-size:11px}
+.brk-e{padding:8px 0;border-bottom:1px solid #EDF2EF}
+.brk-e:last-child{border-bottom:0;padding-bottom:6px}
+.brk-e-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.brk-e-when{font-size:12px;color:#6B7C76;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brk-e-amt{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.brk-e-amt.exp{color:#B4472F}
+.brk-e-amt.inc{color:#1F6F5C}
+.brk-e-note{margin-top:3px;font-size:13.5px;color:#243430;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.brk-e-sub{margin-top:2px;font-size:12px;color:#6B7C76;line-height:1.45;overflow-wrap:anywhere}
 
 /* ---- النسخة الاحتياطية ---- */
 .backup-card{margin-top:12px;padding:12px}
@@ -352,6 +370,7 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
   /* ---- حالة التقارير ---- */
   var view = 'mov';
   var rep = { from: '', to: '', type: 'all', cat: 'all', who: 'all', subject: 'all' };
+  var brkOpen = '';
 
   function num(n){ return NF.format(n); }
   function money(n){ return num(n) + ' ج.م'; }
@@ -776,6 +795,45 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
     });
   }
 
+  function brkCatEntries(items, k){
+    return items.filter(function(e){ return (e.category || 'بدون تصنيف') === k; })
+      .slice().sort(function(a, b){
+        if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+  }
+
+  function brkEntryHTML(e, isLesson){
+    var d = parseISO(e.date);
+    var when = (e.date === todayISO() ? 'النهارده · ' : '') + WD.format(d) + ' ' + DTF.format(d);
+    var isInc = e.type === 'income';
+    var meta = '';
+    if (isLesson) {
+      var bits = [];
+      if (e.subject) bits.push('المادة: ' + esc(e.subject));
+      if (e.who) bits.push('لِمين: ' + esc(e.who));
+      meta = bits.join(' · ');
+    }
+    return '<div class="brk-e">'
+         + '<div class="brk-e-top">'
+         + '<span class="brk-e-when">' + esc(when) + '</span>'
+         + '<span class="brk-e-amt ' + (isInc ? 'inc' : 'exp') + '">' + moneyHTML(e.amount, isInc ? '+' : '−') + '</span>'
+         + '</div>'
+         + (e.note ? '<div class="brk-e-note">' + esc(e.note) + '</div>' : '')
+         + (meta ? '<div class="brk-e-sub">' + meta + '</div>' : '')
+         + '</div>';
+  }
+
+  function brkEntriesHTML(items, k, pid){
+    var list = brkCatEntries(items, k);
+    var isLesson = k === LESSON_CAT;
+    var html = '<div class="brk-entries" id="' + pid + '">'
+             + '<div class="brk-entries-head"><span>' + (list.length === 1 ? 'حركة واحدة' : num(list.length) + ' حركة') + '</span>'
+             + '<span class="brk-e-hint">الأحدث الأول</span></div>';
+    list.forEach(function(e){ html += brkEntryHTML(e, isLesson); });
+    return html + '</div>';
+  }
+
   function brkRows(items, kind){
     var byCat = {}, total = 0;
     items.forEach(function(e){
@@ -788,16 +846,22 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
     var keys = Object.keys(byCat).sort(function(a, b){ return byCat[b].amt - byCat[a].amt; });
     var max = keys.length ? byCat[keys[0]].amt : 0;
     var html = '';
-    keys.forEach(function(k){
+    keys.forEach(function(k, idx){
       var v = byCat[k];
       var w = max > 0 ? Math.round(v.amt / max * 100) : 0;
       var share = total > 0 ? Math.round(v.amt / total * 100) : 0;
-      html += '<div class="brk-row">'
-            + '<div class="brk-top"><span class="brk-name">' + esc(k) + '</span>'
+      var key = kind + '|' + k;
+      var open = brkOpen === key;
+      var pid = 'brkEnt-' + kind + '-' + idx;
+      html += '<div class="brk-row' + (open ? ' is-open' : '') + '" role="button" tabindex="0" data-brk="' + esc(key) + '" aria-expanded="' + (open ? 'true' : 'false') + '"'
+            + (open ? ' aria-controls="' + pid + '"' : '') + '>'
+            + '<div class="brk-top"><span class="brk-caret" aria-hidden="true">' + (open ? '−' : '+') + '</span>'
+            + '<span class="brk-name">' + esc(k) + '</span>'
             + '<span class="brk-amt ' + (kind === 'income' ? 'inc' : 'exp') + '">' + moneyHTML(v.amt) + '</span></div>'
             + '<div class="brk-track"><div class="brk-fill' + (kind === 'income' ? ' inc' : '') + '" style="width:' + Math.max(2, w) + '%"></div></div>'
             + '<div class="brk-meta">' + (v.n === 1 ? 'حركة واحدة' : num(v.n) + ' حركة') + ' · ' + num(share) + '٪ من ' + (kind === 'income' ? 'الدخل' : 'المصروف') + '</div>'
             + '</div>';
+      if (open) html += brkEntriesHTML(items, k, pid);
     });
     return html;
   }
@@ -842,7 +906,41 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
       body = brkRows(rows, 'income');
     }
     $('repBreak').innerHTML = body;
+
+    if (brkOpen) {
+      var still = false, nowRows = $('repBreak').querySelectorAll('.brk-row');
+      for (var i = 0; i < nowRows.length; i++) {
+        if (nowRows[i].getAttribute('data-brk') === brkOpen) { still = true; break; }
+      }
+      if (!still) brkOpen = '';
+    }
   }
+
+  function toggleBrk(key, refocus){
+    brkOpen = (brkOpen === key) ? '' : key;
+    renderReports();
+    if (!refocus) return;
+    var rows = $('repBreak').querySelectorAll('.brk-row');
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].getAttribute('data-brk') === key) { rows[i].focus(); break; }
+    }
+  }
+
+  $('repBreak').addEventListener('click', function(ev){
+    var row = ev.target.closest ? ev.target.closest('.brk-row') : null;
+    if (!row) return;
+    var key = row.getAttribute('data-brk');
+    if (key) toggleBrk(key, false);
+  });
+
+  $('repBreak').addEventListener('keydown', function(ev){
+    if (ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') return;
+    var row = ev.target.closest ? ev.target.closest('.brk-row') : null;
+    if (!row) return;
+    ev.preventDefault();
+    var key = row.getAttribute('data-brk');
+    if (key) toggleBrk(key, true);
+  });
 
   $('repTypeChips').addEventListener('click', function(ev){
     var b = ev.target.closest ? ev.target.closest('.chip') : null;
