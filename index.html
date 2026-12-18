@@ -46,6 +46,9 @@ h1,h2{margin:0;font-weight:700}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#EFF3F1;border-radius:12px;padding:4px;margin-bottom:14px}
 .seg-btn{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#4C5C56;font:inherit;font-size:15px;font-weight:600;padding:9px 0;border-radius:9px;min-height:42px;cursor:pointer}
 .seg-btn.is-active{background:#FFFFFF;color:#1F6F5C;box-shadow:0 0 0 1px #DCE5E1}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{appearance:none;-webkit-appearance:none;font:inherit;font-size:16px;font-weight:600;color:#4C5C56;background:#FBFCFC;border:1px solid #DCE5E1;border-radius:11px;min-height:48px;padding:0 10px;cursor:pointer}
+.chip.is-active{background:#1F6F5C;border-color:#1F6F5C;color:#FFFFFF}
 .field{display:block;margin-bottom:12px}
 .field-label{display:block;font-size:13px;color:#4C5C56;margin-bottom:5px;font-weight:600}
 .field-label em{font-style:normal;color:#93A29C;font-weight:400}
@@ -141,6 +144,20 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
       <select id="category" aria-label="التصنيف"></select>
     </label>
 
+    <div class="hidden" id="lessonFields">
+      <label class="field">
+        <span class="field-label">المادة</span>
+        <input id="subject" type="text" maxlength="40" placeholder="مثلاً: رياضيات" aria-label="المادة">
+      </label>
+      <div class="field">
+        <span class="field-label">لِمين</span>
+        <div class="chips" role="group" aria-label="لِمين">
+          <button type="button" class="chip is-active" data-who="محمد" aria-pressed="true">محمد</button>
+          <button type="button" class="chip" data-who="عمر" aria-pressed="false">عمر</button>
+        </div>
+      </div>
+    </div>
+
     <label class="field">
       <span class="field-label">ملاحظة <em>(اختياري)</em></span>
       <input id="note" type="text" maxlength="80" placeholder="مثلاً: غدا بره" aria-label="ملاحظة">
@@ -179,16 +196,19 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
   'use strict';
 
   var KEY = 'masareef.v1';
-  var EXPENSE_CATS = ['أكل وشرب','مواصلات','فواتير ومرافق','بيت','صحة','تعليم','ترفيه','هدايا وصدقات','أخرى'];
+  var EXPENSE_CATS = ['أكل وشرب','مواصلات','فواتير ومرافق','بيت','صحة','تعليم','دروس','ترفيه','هدايا وصدقات','أخرى'];
   var INCOME_CATS = ['راتب','شغل حر','مكافأة','هدية','أخرى'];
 
   var $ = function(id){ return document.getElementById(id); };
   var form = $('entryForm'), amountIn = $('amount'), catSel = $('category'),
       noteIn = $('note'), dateIn = $('date'), submitBtn = $('submitBtn'),
-      cancelBtn = $('cancelBtn'), chart = $('chart'), list = $('list');
+      cancelBtn = $('cancelBtn'), chart = $('chart'), list = $('list'),
+      subjectIn = $('subject'), lessonFields = $('lessonFields');
 
+  var LESSON_CAT = 'دروس';
   var entries = [];
   var type = 'expense';
+  var who = 'محمد';
   var editingId = null;
 
   var NF = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2, minimumFractionDigits: 0 });
@@ -228,6 +248,8 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
           category: typeof e.category === 'string' ? e.category : '',
           note: typeof e.note === 'string' ? e.note : '',
           date: e.date,
+          subject: typeof e.subject === 'string' ? e.subject : '',
+          who: (e.who === 'عمر' || e.who === 'محمد') ? e.who : '',
           createdAt: typeof e.createdAt === 'number' ? e.createdAt : 0
         };
       });
@@ -328,9 +350,11 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
             + '<span class="muted">' + moneyHTML(exp) + '</span></div>';
       items.forEach(function(e){
         var isInc = e.type === 'income';
+        var meta = [e.subject, e.who].filter(Boolean).join(' · ');
         html += '<div class="entry">'
               + '<div class="entry-main">'
               + '<div class="entry-cat">' + esc(e.category || 'بدون تصنيف') + '</div>'
+              + (meta ? '<div class="entry-note">' + esc(meta) + '</div>' : '')
               + (e.note ? '<div class="entry-note">' + esc(e.note) + '</div>' : '')
               + '</div>'
               + '<div class="entry-side">'
@@ -366,11 +390,28 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
       btns[i].classList.toggle('is-active', btns[i].getAttribute('data-type') === type);
     }
     fillCats();
+    syncLesson();
+  }
+
+  function syncLesson(){
+    var on = type === 'expense' && catSel.value === LESSON_CAT;
+    lessonFields.classList.toggle('hidden', !on);
+  }
+
+  function setWho(w){
+    who = w === 'عمر' ? 'عمر' : 'محمد';
+    var chips = document.querySelectorAll('.chip');
+    for (var i = 0; i < chips.length; i++) {
+      var on = chips[i].getAttribute('data-who') === who;
+      chips[i].classList.toggle('is-active', on);
+      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
   }
 
   function resetForm(){
     editingId = null;
     form.reset();
+    setWho('محمد');
     setType(type);
     dateIn.value = todayISO();
     noteIn.value = '';
@@ -383,6 +424,12 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
     b.addEventListener('click', function(){ setType(b.getAttribute('data-type')); });
   });
 
+  catSel.addEventListener('change', syncLesson);
+
+  document.querySelectorAll('.chip').forEach(function(c){
+    c.addEventListener('click', function(){ setWho(c.getAttribute('data-who')); });
+  });
+
   form.addEventListener('submit', function(ev){
     ev.preventDefault();
     var val = parseFloat(String(amountIn.value).replace(',', '.'));
@@ -392,12 +439,15 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
       amountIn.focus();
       return;
     }
+    var isLesson = type === 'expense' && catSel.value === LESSON_CAT;
     var payload = {
       type: type,
       amount: Math.round(val * 100) / 100,
       category: catSel.value,
       note: (noteIn.value || '').trim(),
-      date: dateIn.value || todayISO()
+      date: dateIn.value || todayISO(),
+      subject: isLesson ? (subjectIn.value || '').trim() : '',
+      who: isLesson ? who : ''
     };
     if (editingId) {
       entries = entries.map(function(e){
@@ -437,6 +487,9 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
     setType(item.type);
     amountIn.value = item.amount;
     catSel.value = item.category;
+    subjectIn.value = item.subject || '';
+    setWho(item.who || 'محمد');
+    syncLesson();
     noteIn.value = item.note || '';
     dateIn.value = item.date;
     submitBtn.textContent = 'حفظ التعديل';
