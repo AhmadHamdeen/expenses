@@ -1,0 +1,27 @@
+name: flutter_expenses
+description: "تطبيق بسيط لتسجيل المصروفات والدخل اليومي بالجنيه المصري، بواجهة عربية."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.9.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # مكتبة Material الرسمية. نُقلت من إطار العمل إلى حزمة مستقلة في Flutter 3.47،
+  # وهي المسار الذي يستخدمه قالب Flutter الحالي، وتجلب معها ترجمة الواجهة العربية.
+  material_ui: ^1.14.0
+  # التخزين المحلي: يعمل بالكود نفسه على أندرويد وiOS والويب، بدون أي إعداد
+  # إضافي وبدون ملفات عامل في الويب.
+  shared_preferences: ^2.5.6
+  # لتنسيق الأرقام والمبالغ.
+  intl: ^0.20.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

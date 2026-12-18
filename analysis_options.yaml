@@ -1,0 +1,17 @@
+# إعدادات المحلل (analyzer) لمشروع Flutter.
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+
+linter:
+  rules:
+    # قواعد أسلوبية بحتة تختلف نتائجها بين إصدارات Flutter؛ أوقفناها حتى تبقى
+    # نتيجة `flutter analyze` واحدة على أي إصدار مستقر.
+    prefer_const_constructors: false
+    prefer_const_literals_to_create_immutables: false
+    prefer_const_declarations: false
