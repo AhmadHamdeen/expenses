@@ -96,6 +96,40 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
 .empty-hint{margin:0;font-size:13px;color:#6B7C76;line-height:1.65}
 @keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .shake{animation:sh .3s;border-color:#B4472F!important}
+
+/* ---- إضافات: التابات + متصفح الشهور + التقارير ---- */
+.viewseg{margin-bottom:12px}
+.card-sub{display:block;font-size:11px;color:#93A29C;margin-top:3px;font-weight:500}
+.card.wide{grid-column:1/-1}
+.month-nav{display:flex;align-items:center;gap:8px;background:#FFFFFF;border:1px solid #E3EAE6;border-radius:14px;padding:6px;margin-bottom:10px}
+.nav-btn{appearance:none;-webkit-appearance:none;flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font:inherit;font-size:20px;font-weight:700;color:#1F6F5C;background:#F3F7F5;border:1px solid #E1E9E5;border-radius:11px;cursor:pointer;line-height:1;padding:0}
+.nav-btn:active{background:#E7F0EC}
+.nav-btn[disabled]{opacity:.45}
+.month-title{flex:1 1 auto;text-align:center;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.month-title .mt-sub{display:block;font-size:11.5px;font-weight:500;color:#6B7C76;margin-top:1px}
+.chips3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.chips3 .chip{font-size:14.5px;padding:0 4px;min-height:44px}
+.date-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.date-cell{display:block;min-width:0}
+.dc-label{display:block;font-size:12px;color:#6B7C76;margin-bottom:4px}
+.date-row input{font-size:15px;padding:10px;min-height:46px}
+.quick-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.quick{font:inherit;font-size:13px;font-weight:600;color:#1F6F5C;background:#EFF6F3;border:1px solid #D9E7E1;border-radius:10px;padding:8px 6px;min-height:38px;cursor:pointer;flex:1 1 0;white-space:nowrap}
+.quick.is-active{background:#1F6F5C;border-color:#1F6F5C;color:#FFFFFF}
+.rep-card{margin-bottom:12px;padding:14px}
+.brk-group{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;font-weight:700;color:#4C5C56;margin:14px 0 2px;padding-top:2px}
+.brk-group:first-child{margin-top:0}
+.brk-row{padding:9px 0;border-bottom:1px solid #F1F5F3}
+.brk-row:last-child{border-bottom:0;padding-bottom:2px}
+.brk-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.brk-name{font-size:14.5px;font-weight:600;color:#243430;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brk-amt{font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.brk-amt.exp{color:#B4472F}
+.brk-amt.inc{color:#1F6F5C}
+.brk-track{height:8px;background:#EFF3F1;border-radius:99px;margin:7px 0 5px;overflow:hidden}
+.brk-fill{height:100%;border-radius:99px;background:#B4472F;min-width:6px}
+.brk-fill.inc{background:#1F6F5C}
+.brk-meta{font-size:11.5px;color:#6B7C76}
 </style>
 </head>
 <body>
@@ -106,89 +140,154 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
     <p class="sub" id="todayLabel"></p>
   </header>
 
-  <section class="cards" aria-label="ملخص الشهر">
-    <div class="card">
-      <span class="card-label">مصروف اليوم</span>
-      <span class="card-value" id="sumToday">٠ ج.م</span>
-    </div>
-    <div class="card">
-      <span class="card-label">مصروف الشهر</span>
-      <span class="card-value" id="sumMonthExp">٠ ج.م</span>
-    </div>
-    <div class="card">
-      <span class="card-label">دخل الشهر</span>
-      <span class="card-value income" id="sumMonthInc">٠ ج.م</span>
-    </div>
-    <div class="card">
-      <span class="card-label">رصيد الشهر</span>
-      <span class="card-value" id="sumBalance">٠ ج.م</span>
-    </div>
-  </section>
+  <div class="seg viewseg" id="viewSeg" role="tablist" aria-label="الأقسام">
+    <button type="button" class="seg-btn is-active" data-view="mov" role="tab" aria-selected="true">الحركات</button>
+    <button type="button" class="seg-btn" data-view="rep" role="tab" aria-selected="false">التقارير</button>
+  </div>
 
-  <form class="card form" id="entryForm" autocomplete="off" novalidate>
-    <div class="seg" role="group" aria-label="نوع الحركة">
-      <button type="button" class="seg-btn is-active" data-type="expense">مصروف</button>
-      <button type="button" class="seg-btn" data-type="income">دخل</button>
-    </div>
+  <div id="viewMov">
 
-    <label class="field">
-      <span class="field-label">المبلغ</span>
-      <div class="amount-row">
-        <input id="amount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" aria-label="المبلغ">
-        <span class="cur">ج.م</span>
+    <section class="cards" id="cards" aria-label="ملخص الشهر"></section>
+
+    <form class="card form" id="entryForm" autocomplete="off" novalidate>
+      <div class="seg" id="typeSeg" role="group" aria-label="نوع الحركة">
+        <button type="button" class="seg-btn is-active" data-type="expense">مصروف</button>
+        <button type="button" class="seg-btn" data-type="income">دخل</button>
       </div>
-    </label>
 
-    <label class="field">
-      <span class="field-label">التصنيف</span>
-      <select id="category" aria-label="التصنيف"></select>
-    </label>
-
-    <div class="hidden" id="lessonFields">
       <label class="field">
-        <span class="field-label">المادة</span>
-        <input id="subject" type="text" maxlength="40" placeholder="مثلاً: رياضيات" aria-label="المادة">
+        <span class="field-label">المبلغ</span>
+        <div class="amount-row">
+          <input id="amount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" aria-label="المبلغ">
+          <span class="cur">ج.م</span>
+        </div>
       </label>
-      <div class="field">
-        <span class="field-label">لِمين</span>
-        <div class="chips" role="group" aria-label="لِمين">
-          <button type="button" class="chip is-active" data-who="محمد" aria-pressed="true">محمد</button>
-          <button type="button" class="chip" data-who="عمر" aria-pressed="false">عمر</button>
+
+      <label class="field">
+        <span class="field-label">التصنيف</span>
+        <select id="category" aria-label="التصنيف"></select>
+      </label>
+
+      <div class="hidden" id="lessonFields">
+        <label class="field">
+          <span class="field-label">المادة</span>
+          <input id="subject" type="text" maxlength="40" placeholder="مثلاً: رياضيات" aria-label="المادة">
+        </label>
+        <div class="field">
+          <span class="field-label">لِمين</span>
+          <div class="chips" id="whoChips" role="group" aria-label="لِمين">
+            <button type="button" class="chip is-active" data-who="محمد" aria-pressed="true">محمد</button>
+            <button type="button" class="chip" data-who="عمر" aria-pressed="false">عمر</button>
+          </div>
         </div>
       </div>
-    </div>
 
-    <label class="field">
-      <span class="field-label">ملاحظة <em>(اختياري)</em></span>
-      <input id="note" type="text" maxlength="80" placeholder="مثلاً: غدا بره" aria-label="ملاحظة">
-    </label>
+      <label class="field">
+        <span class="field-label">ملاحظة <em>(اختياري)</em></span>
+        <input id="note" type="text" maxlength="80" placeholder="مثلاً: غدا بره" aria-label="ملاحظة">
+      </label>
 
-    <label class="field">
-      <span class="field-label">التاريخ</span>
-      <input id="date" type="date" aria-label="التاريخ">
-    </label>
+      <label class="field">
+        <span class="field-label">التاريخ</span>
+        <input id="date" type="date" aria-label="التاريخ">
+      </label>
 
-    <div class="form-actions">
-      <button type="submit" class="btn primary" id="submitBtn">أضف</button>
-      <button type="button" class="btn ghost hidden" id="cancelBtn">إلغاء</button>
-    </div>
-  </form>
+      <div class="form-actions">
+        <button type="submit" class="btn primary" id="submitBtn">أضف</button>
+        <button type="button" class="btn ghost hidden" id="cancelBtn">إلغاء</button>
+      </div>
+    </form>
 
-  <section class="card chart-card">
-    <div class="section-head">
-      <h2>مصاريف آخر ٧ أيام</h2>
-      <span class="muted small" id="chartTotal"></span>
-    </div>
-    <div class="chart" id="chart"></div>
-  </section>
+    <section class="card chart-card">
+      <div class="section-head">
+        <h2>مصاريف آخر ٧ أيام</h2>
+        <span class="muted small" id="chartTotal"></span>
+      </div>
+      <div class="chart" id="chart"></div>
+    </section>
 
-  <section class="list-section">
-    <div class="section-head">
-      <h2>الحركات</h2>
-      <span class="muted small" id="listCount"></span>
-    </div>
-    <div id="list"></div>
-  </section>
+    <section class="list-section" id="listSection">
+      <div class="month-nav">
+        <button type="button" class="nav-btn" id="prevMonth" aria-label="الشهر السابق">›</button>
+        <div class="month-title" id="monthLabel" aria-live="polite">—</div>
+        <button type="button" class="nav-btn" id="nextMonth" aria-label="الشهر التالي">‹</button>
+      </div>
+      <div class="section-head">
+        <h2>الحركات</h2>
+        <span class="muted small" id="listCount"></span>
+      </div>
+      <div id="list"></div>
+    </section>
+
+  </div>
+
+  <div id="viewRep" class="hidden">
+
+    <section class="card rep-card">
+      <div class="section-head">
+        <h2>التقارير</h2>
+        <span class="muted small" id="repRange"></span>
+      </div>
+
+      <div class="field">
+        <span class="field-label">الفترة</span>
+        <div class="date-row">
+          <label class="date-cell">
+            <span class="dc-label">من تاريخ</span>
+            <input id="repFrom" type="date" aria-label="من تاريخ">
+          </label>
+          <label class="date-cell">
+            <span class="dc-label">إلى تاريخ</span>
+            <input id="repTo" type="date" aria-label="إلى تاريخ">
+          </label>
+        </div>
+        <div class="quick-row" role="group" aria-label="فترات سريعة">
+          <button type="button" class="quick" data-quick="thisMonth">الشهر ده</button>
+          <button type="button" class="quick" data-quick="lastMonth">الشهر اللي فات</button>
+          <button type="button" class="quick" data-quick="year">السنة</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">النوع</span>
+        <div class="chips3" id="repTypeChips" role="group" aria-label="النوع">
+          <button type="button" class="chip is-active" data-rtype="all" aria-pressed="true">الكل</button>
+          <button type="button" class="chip" data-rtype="expense" aria-pressed="false">مصروف</button>
+          <button type="button" class="chip" data-rtype="income" aria-pressed="false">دخل</button>
+        </div>
+      </div>
+
+      <label class="field">
+        <span class="field-label">التصنيف</span>
+        <select id="repCat" aria-label="التصنيف"></select>
+      </label>
+
+      <label class="field hidden" id="repSubjField">
+        <span class="field-label">المادة</span>
+        <select id="repSubj" aria-label="المادة"></select>
+      </label>
+
+      <div class="field" style="margin-bottom:2px">
+        <span class="field-label">لِمين</span>
+        <div class="chips3" id="repWhoChips" role="group" aria-label="لِمين">
+          <button type="button" class="chip is-active" data-rwho="all" aria-pressed="true">الكل</button>
+          <button type="button" class="chip" data-rwho="محمد" aria-pressed="false">محمد</button>
+          <button type="button" class="chip" data-rwho="عمر" aria-pressed="false">عمر</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="cards rep-cards" id="repStats" aria-label="نتائج التقرير"></section>
+
+    <section class="card rep-card">
+      <div class="section-head">
+        <h2>التفصيل بالتصنيف</h2>
+        <span class="muted small" id="repBreakNote"></span>
+      </div>
+      <div id="repBreak"></div>
+    </section>
+
+  </div>
 
 </div>
 <script>
@@ -203,7 +302,8 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
   var form = $('entryForm'), amountIn = $('amount'), catSel = $('category'),
       noteIn = $('note'), dateIn = $('date'), submitBtn = $('submitBtn'),
       cancelBtn = $('cancelBtn'), chart = $('chart'), list = $('list'),
-      subjectIn = $('subject'), lessonFields = $('lessonFields');
+      subjectIn = $('subject'), lessonFields = $('lessonFields'),
+      typeSeg = $('typeSeg'), whoChips = $('whoChips');
 
   var LESSON_CAT = 'دروس';
   var entries = [];
@@ -215,6 +315,16 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
   var WD = new Intl.DateTimeFormat('ar-EG', { weekday: 'long' });
   var DAY_SHORT = ['الحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
   var DTF = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long' });
+  var MTF = new Intl.DateTimeFormat('ar-EG', { month: 'long', year: 'numeric' });
+  var DFULL = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  /* ---- الشهر المعروض ---- */
+  var selY = new Date().getFullYear();
+  var selM = new Date().getMonth();
+
+  /* ---- حالة التقارير ---- */
+  var view = 'mov';
+  var rep = { from: '', to: '', type: 'all', cat: 'all', who: 'all', subject: 'all' };
 
   function num(n){ return NF.format(n); }
   function money(n){ return num(n) + ' ج.م'; }
@@ -266,40 +376,70 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
     }
   }
 
-  function totals(){
-    var t = todayISO(), m = t.slice(0, 7);
-    var r = { today: 0, monthExp: 0, monthInc: 0 };
-    entries.forEach(function(e){
-      var em = e.date.slice(0, 7);
-      if (e.type === 'expense') {
-        if (e.date === t) r.today += e.amount;
-        if (em === m) r.monthExp += e.amount;
-      } else if (em === m) {
-        r.monthInc += e.amount;
-      }
-    });
-    return r;
+  /* ================= الشهر المختار ================= */
+  function monthKey(){ return selY + '-' + pad(selM + 1); }
+  function monthTitle(){ return MTF.format(new Date(selY, selM, 1)); }
+  function isCurrentMonth(){
+    var n = new Date();
+    return selY === n.getFullYear() && selM === n.getMonth();
+  }
+  function setMonthFromDate(iso){
+    var p = String(iso).split('-');
+    if (p.length < 2) return;
+    selY = +p[0];
+    selM = +p[1] - 1;
+  }
+  function stepMonth(delta){
+    var d = new Date(selY, selM + delta, 1);
+    selY = d.getFullYear();
+    selM = d.getMonth();
+    renderAll();
+  }
+  function monthEntries(){
+    var k = monthKey();
+    return entries.filter(function(e){ return e.date.slice(0, 7) === k; });
   }
 
-  function dayLabel(iso){
-    var t = todayISO();
-    if (iso === t) return 'النهارده';
-    var y = parseISO(t);
-    y.setDate(y.getDate() - 1);
-    if (iso === isoOf(y)) return 'امبارح';
-    var d = parseISO(iso);
-    return WD.format(d) + ' ' + DTF.format(d);
+  function renderMonthLabel(){
+    var el = $('monthLabel');
+    el.innerHTML = esc(monthTitle()) + '<span class="mt-sub">' + (isCurrentMonth() ? 'الشهر الحالي' : 'شهر تاني') + '</span>';
+  }
+
+  /* ================= الكروت ================= */
+  function cardHTML(label, valueHTML, cls, sub, wide){
+    return '<div class="card' + (wide ? ' wide' : '') + '">'
+         + '<span class="card-label">' + label + '</span>'
+         + '<span class="card-value ' + (cls || '') + '">' + valueHTML + '</span>'
+         + (sub ? '<span class="card-sub">' + sub + '</span>' : '')
+         + '</div>';
   }
 
   function renderCards(){
-    var t = totals();
-    $('sumToday').innerHTML = moneyHTML(t.today);
-    $('sumMonthExp').innerHTML = moneyHTML(t.monthExp);
-    $('sumMonthInc').innerHTML = moneyHTML(t.monthInc);
-    var bal = t.monthInc - t.monthExp;
-    var balEl = $('sumBalance');
-    balEl.innerHTML = moneyHTML(Math.abs(bal), bal < 0 ? '−' : '');
-    balEl.classList.toggle('neg', bal < 0);
+    var mine = monthEntries();
+    var t = todayISO();
+    var exp = 0, inc = 0, todayExp = 0;
+    mine.forEach(function(e){
+      if (e.type === 'expense') {
+        exp += e.amount;
+        if (e.date === t) todayExp += e.amount;
+      } else {
+        inc += e.amount;
+      }
+    });
+    var bal = inc - exp;
+    var mt = esc(monthTitle());
+    var html = '';
+    if (isCurrentMonth()) {
+      html += cardHTML('مصروف اليوم', moneyHTML(todayExp), '', '');
+      html += cardHTML('مصروف الشهر', moneyHTML(exp), '', mt);
+      html += cardHTML('دخل الشهر', moneyHTML(inc), 'income', mt);
+      html += cardHTML('رصيد الشهر', moneyHTML(Math.abs(bal), bal < 0 ? '−' : ''), bal < 0 ? 'neg' : '', mt);
+    } else {
+      html += cardHTML('مصروف الشهر', moneyHTML(exp), '', mt);
+      html += cardHTML('دخل الشهر', moneyHTML(inc), 'income', mt);
+      html += cardHTML('رصيد الشهر', moneyHTML(Math.abs(bal), bal < 0 ? '−' : ''), bal < 0 ? 'neg' : '', mt, true);
+    }
+    $('cards').innerHTML = html;
   }
 
   function renderChart(){
@@ -329,17 +469,30 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
     $('chartTotal').innerHTML = total > 0 ? 'الإجمالي ' + moneyHTML(total) : '';
   }
 
+  function dayLabel(iso){
+    var t = todayISO();
+    if (iso === t) return 'النهارده';
+    var y = parseISO(t);
+    y.setDate(y.getDate() - 1);
+    if (iso === isoOf(y)) return 'امبارح';
+    var d = parseISO(iso);
+    return WD.format(d) + ' ' + DTF.format(d);
+  }
+
   function renderList(){
-    if (!entries.length) {
-      $('listCount').textContent = '';
+    var mine = monthEntries();
+    $('listCount').textContent = mine.length
+      ? (mine.length === 1 ? 'حركة واحدة' : num(mine.length) + ' حركة')
+      : '';
+    if (!mine.length) {
       list.innerHTML = '<div class="card empty">'
-        + '<p class="empty-title">لسه مفيش حركات مسجلة</p>'
-        + '<p class="empty-hint">ابدأ بإضافة أول مصروف النهارده من الفورم اللي فوق، وكل حاجة بتتحفظ على جهازك لوحده.</p>'
+        + '<p class="empty-title">مفيش حركات في الشهر ده</p>'
+        + '<p class="empty-hint">جرّب تنقّل لشهر تاني بالسهمين فوق، أو أضف حركة بتاريخ في الشهر ده من الفورم.</p>'
         + '</div>';
       return;
     }
     var groups = {};
-    entries.forEach(function(e){ (groups[e.date] = groups[e.date] || []).push(e); });
+    mine.forEach(function(e){ (groups[e.date] = groups[e.date] || []).push(e); });
     var dates = Object.keys(groups).sort().reverse();
     var html = '';
     dates.forEach(function(d){
@@ -367,15 +520,17 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
       html += '</div>';
     });
     list.innerHTML = html;
-    $('listCount').textContent = entries.length === 1 ? 'حركة واحدة' : num(entries.length) + ' حركة';
   }
 
   function renderAll(){
+    renderMonthLabel();
     renderCards();
     renderChart();
     renderList();
+    if (view === 'rep') renderReports();
   }
 
+  /* ================= الفورم ================= */
   function fillCats(){
     var cats = type === 'income' ? INCOME_CATS : EXPENSE_CATS;
     catSel.innerHTML = cats.map(function(c){
@@ -385,7 +540,7 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
 
   function setType(t){
     type = t === 'income' ? 'income' : 'expense';
-    var btns = document.querySelectorAll('.seg-btn');
+    var btns = typeSeg.querySelectorAll('.seg-btn');
     for (var i = 0; i < btns.length; i++) {
       btns[i].classList.toggle('is-active', btns[i].getAttribute('data-type') === type);
     }
@@ -400,7 +555,7 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
 
   function setWho(w){
     who = w === 'عمر' ? 'عمر' : 'محمد';
-    var chips = document.querySelectorAll('.chip');
+    var chips = whoChips.querySelectorAll('.chip');
     for (var i = 0; i < chips.length; i++) {
       var on = chips[i].getAttribute('data-who') === who;
       chips[i].classList.toggle('is-active', on);
@@ -420,14 +575,18 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
     cancelBtn.classList.add('hidden');
   }
 
-  document.querySelectorAll('.seg-btn').forEach(function(b){
-    b.addEventListener('click', function(){ setType(b.getAttribute('data-type')); });
+  typeSeg.addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('.seg-btn') : null;
+    if (!b) return;
+    setType(b.getAttribute('data-type'));
   });
 
   catSel.addEventListener('change', syncLesson);
 
-  document.querySelectorAll('.chip').forEach(function(c){
-    c.addEventListener('click', function(){ setWho(c.getAttribute('data-who')); });
+  whoChips.addEventListener('click', function(ev){
+    var c = ev.target.closest ? ev.target.closest('.chip') : null;
+    if (!c) return;
+    setWho(c.getAttribute('data-who'));
   });
 
   form.addEventListener('submit', function(ev){
@@ -460,10 +619,24 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
     }
     save();
     resetForm();
+
+    /* لو الحركة في شهر تاني، ننقل المتصفح للشهر ده عشان يشوفها */
+    var jumped = false;
+    if (payload.date.slice(0, 7) !== monthKey()) {
+      setMonthFromDate(payload.date);
+      jumped = true;
+    }
     renderAll();
+    if (jumped) {
+      var sec = $('listSection');
+      if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   });
 
   cancelBtn.addEventListener('click', function(){ resetForm(); });
+
+  $('prevMonth').addEventListener('click', function(){ stepMonth(-1); });
+  $('nextMonth').addEventListener('click', function(){ stepMonth(1); });
 
   list.addEventListener('click', function(ev){
     var btn = ev.target.closest ? ev.target.closest('button[data-act]') : null;
@@ -498,11 +671,240 @@ input:focus,select:focus{outline:none;border-color:#1F6F5C;background:#FFFFFF;bo
     amountIn.focus();
   });
 
+  /* ================= التابات ================= */
+  function setView(v){
+    view = v === 'rep' ? 'rep' : 'mov';
+    $('viewMov').classList.toggle('hidden', view !== 'mov');
+    $('viewRep').classList.toggle('hidden', view !== 'rep');
+    var btns = $('viewSeg').querySelectorAll('.seg-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-view') === view;
+      btns[i].classList.toggle('is-active', on);
+      btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    if (view === 'rep') renderReports();
+    window.scrollTo(0, 0);
+  }
+
+  $('viewSeg').addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('.seg-btn') : null;
+    if (!b) return;
+    setView(b.getAttribute('data-view'));
+  });
+
+  /* ================= التقارير ================= */
+  function monthStartISO(y, m){ return y + '-' + pad(m + 1) + '-01'; }
+  function monthEndISO(y, m){ return isoOf(new Date(y, m + 1, 0)); }
+
+  function uniqueCats(){
+    var out = [], seen = {};
+    EXPENSE_CATS.concat(INCOME_CATS).forEach(function(c){
+      if (seen[c]) return;
+      var found = entries.some(function(e){ return (e.category || '') === c; });
+      if (found) { seen[c] = 1; out.push(c); }
+    });
+    entries.forEach(function(e){
+      var c = e.category || '';
+      if (!seen[c]) { seen[c] = 1; out.push(c); }
+    });
+    return out;
+  }
+
+  function uniqueSubjects(){
+    var out = [], seen = {};
+    entries.forEach(function(e){
+      var s = (e.subject || '').trim();
+      if (s && !seen[s]) { seen[s] = 1; out.push(s); }
+    });
+    return out.sort();
+  }
+
+  function fillSelect(sel, items, allLabel, keep){
+    var html = '<option value="all">' + allLabel + '</option>';
+    items.forEach(function(v){
+      html += '<option value="' + esc(v) + '">' + esc(v || 'بدون تصنيف') + '</option>';
+    });
+    sel.innerHTML = html;
+    sel.value = items.indexOf(keep) >= 0 ? keep : 'all';
+    return sel.value;
+  }
+
+  function fillRepFilters(){
+    rep.cat = fillSelect($('repCat'), uniqueCats(), 'الكل', rep.cat);
+    var subs = uniqueSubjects();
+    $('repSubjField').classList.toggle('hidden', subs.length === 0);
+    rep.subject = subs.length ? fillSelect($('repSubj'), subs, 'الكل', rep.subject) : 'all';
+  }
+
+  function repRows(){
+    return entries.filter(function(e){
+      if (rep.from && e.date < rep.from) return false;
+      if (rep.to && e.date > rep.to) return false;
+      if (rep.type !== 'all' && e.type !== rep.type) return false;
+      if (rep.cat !== 'all' && (e.category || '') !== rep.cat) return false;
+      if (rep.who !== 'all' && e.who !== rep.who) return false;
+      if (rep.subject !== 'all' && (e.subject || '') !== rep.subject) return false;
+      return true;
+    });
+  }
+
+  function brkRows(items, kind){
+    var byCat = {}, total = 0;
+    items.forEach(function(e){
+      var c = e.category || 'بدون تصنيف';
+      if (!byCat[c]) byCat[c] = { amt: 0, n: 0 };
+      byCat[c].amt += e.amount;
+      byCat[c].n += 1;
+      total += e.amount;
+    });
+    var keys = Object.keys(byCat).sort(function(a, b){ return byCat[b].amt - byCat[a].amt; });
+    var max = keys.length ? byCat[keys[0]].amt : 0;
+    var html = '';
+    keys.forEach(function(k){
+      var v = byCat[k];
+      var w = max > 0 ? Math.round(v.amt / max * 100) : 0;
+      var share = total > 0 ? Math.round(v.amt / total * 100) : 0;
+      html += '<div class="brk-row">'
+            + '<div class="brk-top"><span class="brk-name">' + esc(k) + '</span>'
+            + '<span class="brk-amt ' + (kind === 'income' ? 'inc' : 'exp') + '">' + moneyHTML(v.amt) + '</span></div>'
+            + '<div class="brk-track"><div class="brk-fill' + (kind === 'income' ? ' inc' : '') + '" style="width:' + Math.max(2, w) + '%"></div></div>'
+            + '<div class="brk-meta">' + (v.n === 1 ? 'حركة واحدة' : num(v.n) + ' حركة') + ' · ' + num(share) + '٪ من ' + (kind === 'income' ? 'الدخل' : 'المصروف') + '</div>'
+            + '</div>';
+    });
+    return html;
+  }
+
+  function renderReports(){
+    fillRepFilters();
+
+    var rows = repRows();
+    var exp = 0, inc = 0;
+    rows.forEach(function(e){ if (e.type === 'expense') exp += e.amount; else inc += e.amount; });
+    var net = inc - exp;
+
+    $('repRange').textContent = 'من ' + (rep.from ? DFULL.format(parseISO(rep.from)) : 'البداية')
+      + ' إلى ' + (rep.to ? DFULL.format(parseISO(rep.to)) : 'النهارده');
+
+    $('repStats').innerHTML =
+        cardHTML('إجمالي المصروف', moneyHTML(exp), '', '')
+      + cardHTML('إجمالي الدخل', moneyHTML(inc), 'income', '')
+      + cardHTML('الصافي', moneyHTML(Math.abs(net), net < 0 ? '−' : ''), net < 0 ? 'neg' : '', '')
+      + cardHTML('عدد الحركات', num(rows.length), '', '');
+
+    $('repBreakNote').textContent = rows.length ? (rows.length === 1 ? 'حركة واحدة' : num(rows.length) + ' حركة') : '';
+
+    var body = '';
+    if (!rows.length) {
+      body = '<div class="empty">'
+           + '<p class="empty-title">مفيش حركات في الفترة دي</p>'
+           + '<p class="empty-hint">غيّر الفترة أو شيل شوية فلاتر وشوف تاني.</p>'
+           + '</div>';
+    } else if (rep.type === 'all') {
+      var expItems = rows.filter(function(e){ return e.type === 'expense'; });
+      var incItems = rows.filter(function(e){ return e.type === 'income'; });
+      if (expItems.length) {
+        body += '<div class="brk-group"><span>المصروف</span><span class="muted">' + moneyHTML(exp) + '</span></div>' + brkRows(expItems, 'expense');
+      }
+      if (incItems.length) {
+        body += '<div class="brk-group"><span>الدخل</span><span class="muted">' + moneyHTML(inc) + '</span></div>' + brkRows(incItems, 'income');
+      }
+    } else if (rep.type === 'expense') {
+      body = brkRows(rows, 'expense');
+    } else {
+      body = brkRows(rows, 'income');
+    }
+    $('repBreak').innerHTML = body;
+  }
+
+  $('repTypeChips').addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('.chip') : null;
+    if (!b) return;
+    rep.type = b.getAttribute('data-rtype');
+    var chips = $('repTypeChips').querySelectorAll('.chip');
+    for (var i = 0; i < chips.length; i++) {
+      var on = chips[i] === b;
+      chips[i].classList.toggle('is-active', on);
+      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    renderReports();
+  });
+
+  $('repWhoChips').addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('.chip') : null;
+    if (!b) return;
+    rep.who = b.getAttribute('data-rwho');
+    var chips = $('repWhoChips').querySelectorAll('.chip');
+    for (var i = 0; i < chips.length; i++) {
+      var on = chips[i] === b;
+      chips[i].classList.toggle('is-active', on);
+      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    renderReports();
+  });
+
+  $('repCat').addEventListener('change', function(){
+    rep.cat = $('repCat').value;
+    renderReports();
+  });
+
+  $('repSubj').addEventListener('change', function(){
+    rep.subject = $('repSubj').value;
+    renderReports();
+  });
+
+  $('repFrom').addEventListener('change', function(){
+    rep.from = $('repFrom').value;
+    clearQuick();
+    renderReports();
+  });
+
+  $('repTo').addEventListener('change', function(){
+    rep.to = $('repTo').value;
+    clearQuick();
+    renderReports();
+  });
+
+  function clearQuick(){
+    var qs = document.querySelectorAll('.quick');
+    for (var i = 0; i < qs.length; i++) qs[i].classList.remove('is-active');
+  }
+
+  document.querySelector('.quick-row').addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('.quick') : null;
+    if (!b) return;
+    var n = new Date(), q = b.getAttribute('data-quick');
+    if (q === 'thisMonth') {
+      rep.from = monthStartISO(n.getFullYear(), n.getMonth());
+      rep.to = monthEndISO(n.getFullYear(), n.getMonth());
+    } else if (q === 'lastMonth') {
+      var lm = new Date(n.getFullYear(), n.getMonth() - 1, 1);
+      rep.from = monthStartISO(lm.getFullYear(), lm.getMonth());
+      rep.to = monthEndISO(lm.getFullYear(), lm.getMonth());
+    } else {
+      rep.from = n.getFullYear() + '-01-01';
+      rep.to = n.getFullYear() + '-12-31';
+    }
+    $('repFrom').value = rep.from;
+    $('repTo').value = rep.to;
+    clearQuick();
+    b.classList.add('is-active');
+    renderReports();
+  });
+
+  /* ================= تشغيل ================= */
   load();
   dateIn.value = todayISO();
   setType('expense');
   $('todayLabel').textContent = WD.format(new Date()) + '، ' + DTF.format(new Date());
+
+  var nowInit = new Date();
+  rep.from = monthStartISO(nowInit.getFullYear(), nowInit.getMonth());
+  rep.to = monthEndISO(nowInit.getFullYear(), nowInit.getMonth());
+  $('repFrom').value = rep.from;
+  $('repTo').value = rep.to;
+
   renderAll();
+  renderReports();
 })();
 </script>
 </body>
