@@ -507,6 +507,8 @@ body{transition:background-color .18s ease,color .18s ease}
           </label>
         </div>
         <div class="quick-row" role="group" aria-label="فترات سريعة">
+          <button type="button" class="quick" data-quick="today">اليوم</button>
+          <button type="button" class="quick" data-quick="lastWeek">آخر أسبوع</button>
           <button type="button" class="quick" data-quick="thisMonth">الشهر ده</button>
           <button type="button" class="quick" data-quick="lastMonth">الشهر اللي فات</button>
           <button type="button" class="quick" data-quick="year">السنة</button>
@@ -1280,7 +1282,13 @@ body{transition:background-color .18s ease,color .18s ease}
     var b = ev.target.closest ? ev.target.closest('.quick') : null;
     if (!b) return;
     var n = new Date(), q = b.getAttribute('data-quick');
-    if (q === 'thisMonth') {
+    if (q === 'today') {
+      rep.from = todayISO();
+      rep.to = rep.from;
+    } else if (q === 'lastWeek') {
+      rep.to = todayISO();
+      rep.from = addDays(rep.to, -6);
+    } else if (q === 'thisMonth') {
       rep.from = monthStartISO(n.getFullYear(), n.getMonth());
       rep.to = monthEndISO(n.getFullYear(), n.getMonth());
     } else if (q === 'lastMonth') {
