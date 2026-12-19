@@ -360,7 +360,6 @@ body{transition:background-color .18s ease,color .18s ease}
           <div class="chips" id="whoChips" role="group" aria-label="لِمين">
             <button type="button" class="chip is-active" data-who="محمد" aria-pressed="true">محمد</button>
             <button type="button" class="chip" data-who="عمر" aria-pressed="false">عمر</button>
-            <button type="button" class="chip" data-who="سارة" aria-pressed="false">سارة</button>
           </div>
         </div>
       </div>
@@ -473,7 +472,6 @@ body{transition:background-color .18s ease,color .18s ease}
           <button type="button" class="chip is-active" data-rwho="all" aria-pressed="true">الكل</button>
           <button type="button" class="chip" data-rwho="محمد" aria-pressed="false">محمد</button>
           <button type="button" class="chip" data-rwho="عمر" aria-pressed="false">عمر</button>
-          <button type="button" class="chip" data-rwho="سارة" aria-pressed="false">سارة</button>
         </div>
       </div>
     </section>
@@ -497,9 +495,9 @@ body{transition:background-color .18s ease,color .18s ease}
   'use strict';
 
   var KEY = 'masareef.v1';
-  var EXPENSE_CATS = ['أكل وشرب','بنزين','فواتير ومرافق','بيت','صحة','تعليم','دروس','ترفيه','هدايا وصدقات','أخرى'];
+  var EXPENSE_CATS = ['أكل وشرب','بنزين','فواتير ومرافق','بيت','صحة','تعليم','دروس','ترفيه','هدايا وصدقات','سارة','أخرى'];
   var INCOME_CATS = ['راتب','شغل حر','مكافأة','هدية','أخرى'];
-  var WHO = ['محمد','عمر','سارة'];
+  var WHO = ['محمد','عمر'];
 
   var $ = function(id){ return document.getElementById(id); };
   var form = $('entryForm'), amountIn = $('amount'), catSel = $('category'),
