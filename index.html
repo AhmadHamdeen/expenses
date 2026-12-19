@@ -120,6 +120,10 @@ input:focus,select:focus{outline:none;border-color:var(--accent);background:var(
 .quick-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .quick{font:inherit;font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:10px;padding:8px 6px;min-height:38px;cursor:pointer;flex:1 1 0;white-space:nowrap}
 .quick.is-active{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.rep-search-row{display:flex;align-items:stretch;gap:8px}
+.rep-search-row input{flex:1 1 auto;min-width:0}
+.rep-search-clear{flex:0 0 auto;min-width:66px;padding:0 12px}
+.rep-search-clear:disabled{opacity:.5;cursor:default}
 .rep-card{margin-bottom:12px;padding:14px}
 .brk-group{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;font-weight:700;color:var(--text-2);margin:14px 0 2px;padding-top:2px}
 .brk-group:first-child{margin-top:0}
@@ -523,6 +527,14 @@ body{transition:background-color .18s ease,color .18s ease}
         <select id="repCat" aria-label="التصنيف"></select>
       </label>
 
+      <div class="field">
+        <label class="field-label" for="repSearch">بحث بالكلمة المفتاحية</label>
+        <div class="rep-search-row">
+          <input id="repSearch" type="search" aria-label="بحث في التصنيفات أو الملاحظات" placeholder="ابحث في التصنيفات أو الملاحظات" autocomplete="off">
+          <button type="button" class="btn ghost rep-search-clear" id="repSearchClear" disabled>مسح</button>
+        </div>
+      </div>
+
       <label class="field hidden" id="repSubjField">
         <span class="field-label">المادة</span>
         <select id="repSubj" aria-label="المادة"></select>
@@ -613,7 +625,7 @@ body{transition:background-color .18s ease,color .18s ease}
 
   /* ---- حالة التقارير ---- */
   var view = 'mov';
-  var rep = { from: '', to: '', type: 'all', cat: 'all', who: 'all', subject: 'all' };
+  var rep = { from: '', to: '', type: 'all', cat: 'all', who: 'all', subject: 'all', query: '' };
   var brkOpen = '';
 
   function normCat(c){ return c === 'مواصلات' ? 'بنزين' : c; }
@@ -1042,6 +1054,9 @@ body{transition:background-color .18s ease,color .18s ease}
       if (rep.cat !== 'all' && (e.category || '') !== rep.cat) return false;
       if (rep.who !== 'all' && e.who !== rep.who) return false;
       if (rep.subject !== 'all' && (e.subject || '') !== rep.subject) return false;
+      var query = String(rep.query || '').trim().toLowerCase();
+      if (query && (String(e.category || '').toLowerCase().indexOf(query) < 0
+          && String(e.note || '').toLowerCase().indexOf(query) < 0)) return false;
       return true;
     });
   }
@@ -1223,6 +1238,20 @@ body{transition:background-color .18s ease,color .18s ease}
   $('repCat').addEventListener('change', function(){
     rep.cat = $('repCat').value;
     renderReports();
+  });
+
+  $('repSearch').addEventListener('input', function(){
+    rep.query = $('repSearch').value;
+    $('repSearchClear').disabled = !String(rep.query).trim();
+    renderReports();
+  });
+
+  $('repSearchClear').addEventListener('click', function(){
+    rep.query = '';
+    $('repSearch').value = '';
+    $('repSearchClear').disabled = true;
+    renderReports();
+    $('repSearch').focus();
   });
 
   $('repSubj').addEventListener('change', function(){
