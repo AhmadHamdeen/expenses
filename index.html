@@ -360,6 +360,7 @@ body{transition:background-color .18s ease,color .18s ease}
           <div class="chips" id="whoChips" role="group" aria-label="لِمين">
             <button type="button" class="chip is-active" data-who="محمد" aria-pressed="true">محمد</button>
             <button type="button" class="chip" data-who="عمر" aria-pressed="false">عمر</button>
+            <button type="button" class="chip" data-who="سارة" aria-pressed="false">سارة</button>
           </div>
         </div>
       </div>
@@ -472,6 +473,7 @@ body{transition:background-color .18s ease,color .18s ease}
           <button type="button" class="chip is-active" data-rwho="all" aria-pressed="true">الكل</button>
           <button type="button" class="chip" data-rwho="محمد" aria-pressed="false">محمد</button>
           <button type="button" class="chip" data-rwho="عمر" aria-pressed="false">عمر</button>
+          <button type="button" class="chip" data-rwho="سارة" aria-pressed="false">سارة</button>
         </div>
       </div>
     </section>
@@ -495,8 +497,9 @@ body{transition:background-color .18s ease,color .18s ease}
   'use strict';
 
   var KEY = 'masareef.v1';
-  var EXPENSE_CATS = ['أكل وشرب','مواصلات','فواتير ومرافق','بيت','صحة','تعليم','دروس','ترفيه','هدايا وصدقات','أخرى'];
+  var EXPENSE_CATS = ['أكل وشرب','بنزين','فواتير ومرافق','بيت','صحة','تعليم','دروس','ترفيه','هدايا وصدقات','أخرى'];
   var INCOME_CATS = ['راتب','شغل حر','مكافأة','هدية','أخرى'];
+  var WHO = ['محمد','عمر','سارة'];
 
   var $ = function(id){ return document.getElementById(id); };
   var form = $('entryForm'), amountIn = $('amount'), catSel = $('category'),
@@ -527,6 +530,7 @@ body{transition:background-color .18s ease,color .18s ease}
   var rep = { from: '', to: '', type: 'all', cat: 'all', who: 'all', subject: 'all' };
   var brkOpen = '';
 
+  function normCat(c){ return c === 'مواصلات' ? 'بنزين' : c; }
   function num(n){ return NF.format(n); }
   function money(n){ return num(n) + ' ج.م'; }
   function moneyHTML(n, sign){
@@ -556,11 +560,11 @@ body{transition:background-color .18s ease,color .18s ease}
           id: e.id || uid(),
           type: e.type === 'income' ? 'income' : 'expense',
           amount: e.amount,
-          category: typeof e.category === 'string' ? e.category : '',
+          category: normCat(typeof e.category === 'string' ? e.category : ''),
           note: typeof e.note === 'string' ? e.note : '',
           date: e.date,
           subject: typeof e.subject === 'string' ? e.subject : '',
-          who: (e.who === 'عمر' || e.who === 'محمد') ? e.who : '',
+          who: WHO.indexOf(e.who) >= 0 ? e.who : '',
           createdAt: typeof e.createdAt === 'number' ? e.createdAt : 0
         };
       });
@@ -758,7 +762,7 @@ body{transition:background-color .18s ease,color .18s ease}
   }
 
   function setWho(w){
-    who = w === 'عمر' ? 'عمر' : 'محمد';
+    who = WHO.indexOf(w) >= 0 ? w : WHO[0];
     var chips = whoChips.querySelectorAll('.chip');
     for (var i = 0; i < chips.length; i++) {
       var on = chips[i].getAttribute('data-who') === who;
@@ -1273,7 +1277,7 @@ body{transition:background-color .18s ease,color .18s ease}
       note: typeof e.note === 'string' ? e.note : '',
       date: e.date,
       subject: typeof e.subject === 'string' ? e.subject : '',
-      who: (e.who === 'عمر' || e.who === 'محمد') ? e.who : '',
+      who: WHO.indexOf(e.who) >= 0 ? e.who : '',
       createdAt: (typeof e.createdAt === 'number' && isFinite(e.createdAt)) ? e.createdAt : Date.now()
     };
   }
