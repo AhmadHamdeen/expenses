@@ -165,6 +165,49 @@ input:focus,select:focus{outline:none;border-color:var(--accent);background:var(
 .backup-msg.err{background:var(--neg-soft);color:var(--neg);border-color:var(--neg-line)}
 .sr-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
 
+/* ---- رسوم التقارير: بار شارت + باي شارت ---- */
+.rep-main{display:block}
+#repBarCard .rseg{max-width:210px;margin:0 0 6px}
+#repBarCard .rseg .seg-btn{min-height:38px;font-size:14px;padding:0}
+.bchart{display:flex;align-items:flex-start;gap:8px;height:var(--bch-h)}
+.baxis{flex:0 0 auto;width:42px;height:calc(var(--bch-h) - 34px);margin-top:14px;position:relative;font-variant-numeric:tabular-nums}
+.bax{position:absolute;left:0;right:8px;text-align:left;font-size:10.5px;color:var(--text-3);line-height:1;white-space:nowrap}
+.bax-top{top:0;transform:translateY(-50%)}
+.bax-mid{top:50%;transform:translateY(-50%)}
+.bax-bot{bottom:0;transform:translateY(50%)}
+.bscroll{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;height:var(--bch-h);-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.binner{min-width:100%}
+.bbars{display:flex;align-items:flex-end;gap:var(--bch-gap);height:calc(var(--bch-h) - 34px);margin-top:14px;border-top:1px solid var(--line-2);background-image:linear-gradient(to top,var(--line-3) 1px,transparent 1px);background-size:100% 50%}
+.bcol{flex:1 1 0;min-width:var(--bch-w);height:100%;position:relative;display:flex;align-items:flex-end;justify-content:center;padding:0;border:0;background:transparent;font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:5px 5px 0 0}
+.bbar{width:100%;max-width:60px;background:var(--accent);border-radius:5px 5px 2px 2px;min-height:2px}
+.bcol.zero .bbar{background:var(--bar-zero)}
+.bcol.is-on .bbar{background:var(--accent-strong)}
+.bcol:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bval{position:absolute;left:-5px;right:-5px;text-align:center;font-size:9.5px;font-weight:700;color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;line-height:1}
+.blabs{display:flex;gap:var(--bch-gap);height:20px;align-items:center}
+.blab{flex:1 1 0;min-width:var(--bch-w);text-align:center;font-size:9.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.chart-read{margin:8px 0 0;font-size:11.5px;color:var(--text-3);min-height:16px;line-height:1.5}
+.bchart{--bch-h:190px;--bch-w:6px;--bch-gap:3px}
+.bchart.is-empty{height:auto;display:block}
+.bchart[data-mode="week"]{--bch-w:14px;--bch-gap:6px}
+.pie-wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+.pie-donut{position:relative;width:172px;height:172px;flex:0 0 auto}
+.pie-donut svg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
+.pie-bg{fill:none;stroke:var(--track);stroke-width:14}
+.pie-seg{fill:none;stroke-width:14;stroke-linecap:butt}
+.pie-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;pointer-events:none}
+.pie-cap{font-size:10.5px;color:var(--text-3)}
+.pie-total{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.pie-cur{font-size:10.5px;color:var(--text-3);font-weight:600}
+.pie-legend{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column}
+.pl-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line-3);min-width:0}
+.pl-row:last-child{border-bottom:0;padding-bottom:2px}
+.pl-dot{flex:0 0 auto;width:10px;height:10px;border-radius:3px}
+.pl-name{flex:1 1 auto;min-width:0;font-size:13px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-val{flex:0 0 auto;font-size:12.5px;color:var(--text-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl-val b{font-weight:700;color:var(--text)}
+.pl-pct{flex:0 0 36px;text-align:left;font-size:11.5px;color:var(--text-4);font-variant-numeric:tabular-nums;white-space:nowrap}
+
 /* ================= الثيمات ================= */
 .chart{--bar-h:104px;justify-content:center;gap:8px}
 .bar-wrap{height:var(--bar-h)}
@@ -185,6 +228,8 @@ input:focus,select:focus{outline:none;border-color:var(--accent);background:var(
   --bar-zero:#E1E9E5; --bar-today:#15564A;
   --focus:rgba(31,111,92,0.12);
   --toggle-bg:#FFFFFF;
+  --pie-1:#1F6F5C; --pie-2:#C08A2E; --pie-3:#2F7E9E; --pie-4:#B4472F; --pie-5:#6A5F9E;
+  --pie-6:#7A8C2F; --pie-7:#A8526E; --pie-8:#5C7A8A; --pie-9:#8C6A4A; --pie-10:#3F8F8A;
 }
 [data-theme="dark"]{
   color-scheme:dark;
@@ -200,6 +245,8 @@ input:focus,select:focus{outline:none;border-color:var(--accent);background:var(
   --bar-zero:#26312D; --bar-today:#7FE3C4;
   --focus:rgba(79,196,159,0.22);
   --toggle-bg:#1B2521;
+  --pie-1:#4FC49F; --pie-2:#E2B45C; --pie-3:#5FB0D4; --pie-4:#F0907A; --pie-5:#A79BE0;
+  --pie-6:#B6C95C; --pie-7:#DE8FA9; --pie-8:#8FAFC4; --pie-9:#C79B6E; --pie-10:#6FC9C0;
 }
 html{transition:background-color .18s ease}
 body{transition:background-color .18s ease,color .18s ease}
@@ -270,10 +317,15 @@ body{transition:background-color .18s ease,color .18s ease}
   #viewRep{
     display:grid;
     grid-template-columns:minmax(340px,392px) minmax(0,1fr);
-    grid-template-areas:"rail break";
+    grid-template-areas:"rail main";
     gap:18px 20px;
     align-items:start;
   }
+  .rep-main{grid-area:main;display:flex;flex-direction:column;gap:18px;min-width:0}
+  .bchart{--bch-h:220px}
+  .pie-wrap{flex-direction:row;align-items:flex-start;gap:24px}
+  .pie-donut{width:190px;height:190px}
+  .pie-legend{flex:1 1 auto}
   .rep-rail{grid-area:rail;display:flex;flex-direction:column;gap:18px;position:sticky;top:18px}
   #repFilters{margin-bottom:0}
   #repStats{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}
@@ -489,6 +541,29 @@ body{transition:background-color .18s ease,color .18s ease}
     <section class="cards rep-cards" id="repStats" aria-label="نتائج التقرير"></section>
     </div>
 
+    <div class="rep-main" id="repMain">
+
+    <section class="card rep-card" id="repBarCard">
+      <div class="section-head">
+        <h2>الإنفاق</h2>
+        <span class="muted small" id="repBarTotal"></span>
+      </div>
+      <div class="seg rseg" id="repBarSeg" role="group" aria-label="تجميع الإنفاق">
+        <button type="button" class="seg-btn is-active" data-bar="day" aria-pressed="true">يومي</button>
+        <button type="button" class="seg-btn" data-bar="week" aria-pressed="false">أسبوعي</button>
+      </div>
+      <div class="bchart" id="repBarChart" data-mode="day"></div>
+      <p class="chart-read" id="repBarRead" aria-live="polite"></p>
+    </section>
+
+    <section class="card rep-card" id="repPieCard">
+      <div class="section-head">
+        <h2>الإنفاق بالتصنيف</h2>
+        <span class="muted small" id="repPieNote"></span>
+      </div>
+      <div class="pie-wrap" id="repPie"></div>
+    </section>
+
     <section class="card rep-card" id="repBreakCard">
       <div class="section-head">
         <h2>التفصيل بالتصنيف</h2>
@@ -496,6 +571,8 @@ body{transition:background-color .18s ease,color .18s ease}
       </div>
       <div id="repBreak"></div>
     </section>
+
+    </div>
 
   </div>
 
@@ -1080,6 +1157,7 @@ body{transition:background-color .18s ease,color .18s ease}
       body = brkRows(rows, 'income');
     }
     $('repBreak').innerHTML = body;
+    renderRepCharts(rows);
 
     if (brkOpen) {
       var still = false, nowRows = $('repBreak').querySelectorAll('.brk-row');
@@ -1190,6 +1268,227 @@ body{transition:background-color .18s ease,color .18s ease}
     b.classList.add('is-active');
     renderReports();
   });
+
+  /* ================= رسوم التقارير ================= */
+  var NF0 = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 0 });
+  var PIE_N = 10;
+  var repBarMode = 'day';
+
+  function addDays(iso, k){
+    var d = parseISO(iso);
+    return isoOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() + k));
+  }
+  function dayDiff(a, b){ return Math.round((parseISO(b) - parseISO(a)) / 86400000); }
+  function niceTop(v){
+    if (!(v > 0)) return 0;
+    var e = Math.pow(10, Math.floor(Math.log(v) / Math.LN10));
+    var f = v / e;
+    var nf = f <= 1 ? 1 : f <= 1.5 ? 1.5 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 3 ? 3 : f <= 4 ? 4 : f <= 5 ? 5 : 10;
+    return nf * e;
+  }
+
+  function weekBuckets(startISO, endISO){
+    var s = parseISO(startISO);
+    var w0 = isoOf(new Date(s.getFullYear(), s.getMonth(), s.getDate() - s.getDay()));
+    var n = Math.floor(dayDiff(w0, endISO) / 7) + 1;
+    if (!(n > 0)) return [];
+    if (n > 200) n = 200;
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var a = addDays(w0, i * 7);
+      var b = addDays(a, 6);
+      out.push({ wstart: a, from: a < startISO ? startISO : a, to: b > endISO ? endISO : b, sum: 0 });
+    }
+    return out;
+  }
+
+  function barLabel(b, mode){
+    var d1 = parseISO(b.from);
+    var short, full;
+    if (mode === 'week') {
+      var d2 = parseISO(b.to);
+      var same = d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear();
+      var range = same
+        ? NF0.format(d1.getDate()) + '–' + DTF.format(d2)
+        : DTF.format(d1) + '–' + DTF.format(d2);
+      short = NF0.format(d1.getDate());
+      full = 'من ' + range + ' · ' + money(b.sum);
+    } else {
+      short = NF0.format(d1.getDate());
+      full = WD.format(d1) + ' ' + DTF.format(d1) + ' · ' + money(b.sum);
+    }
+    return { short: short, full: full };
+  }
+
+  function chartsEmpty(){
+    return '<div class="empty"><p class="empty-title">مفيش مصروف في الفترة دي</p>'
+         + '<p class="empty-hint">الرسمين بيحسبوا المصروف بس. جرّب تغيّر الفترة أو تشيل شوية فلاتر.</p></div>';
+  }
+
+  function renderBarChart(exp){
+    var host = $('repBarChart'), read = $('repBarRead'), totalEl = $('repBarTotal');
+    read.textContent = '';
+    host.setAttribute('data-mode', repBarMode);
+    if (!exp.length) {
+      totalEl.textContent = '';
+      host.classList.add('is-empty');
+      host.innerHTML = chartsEmpty();
+      return;
+    }
+
+    var dates = exp.map(function(e){ return e.date; }).sort();
+    var start = rep.from || dates[0];
+    var end = rep.to || dates[dates.length - 1];
+    if (start > end) { totalEl.textContent = ''; host.classList.add('is-empty'); host.innerHTML = chartsEmpty(); return; }
+
+    var buckets = [], i, n;
+    host.classList.remove('is-empty');
+    if (repBarMode === 'week') {
+      buckets = weekBuckets(start, end);
+      if (buckets.length) {
+        var w0 = buckets[0].wstart;
+        exp.forEach(function(e){
+          var k = Math.floor(dayDiff(w0, e.date) / 7);
+          if (k >= 0 && k < buckets.length) buckets[k].sum += e.amount;
+        });
+      }
+    } else {
+      n = dayDiff(start, end) + 1;
+      if (n > 370) n = 370;
+      for (i = 0; i < n; i++) {
+        var iso = addDays(start, i);
+        buckets.push({ from: iso, to: iso, sum: 0 });
+      }
+      exp.forEach(function(e){
+        var k = dayDiff(start, e.date);
+        if (k >= 0 && k < buckets.length) buckets[k].sum += e.amount;
+      });
+    }
+
+    if (!buckets.length) { totalEl.textContent = ''; host.classList.add('is-empty'); host.innerHTML = chartsEmpty(); return; }
+
+    var max = 0, total = 0;
+    buckets.forEach(function(b){ if (b.sum > max) max = b.sum; total += b.sum; });
+    var top = niceTop(max);
+    var cnt = buckets.length;
+    var showVal = cnt <= 12;
+    var every = Math.max(1, Math.ceil(cnt / 14));
+    var dense = cnt > 40;
+
+    var bars = '', labs = '';
+    buckets.forEach(function(b, idx){
+      var pct = top > 0 ? (b.sum / top * 100) : 0;
+      var lab = barLabel(b, repBarMode);
+      var h = b.sum > 0 ? Math.max(1.5, pct) : 0;
+      bars += '<button type="button" class="bcol' + (b.sum === 0 ? ' zero' : '') + '"'
+            + ' data-i="' + idx + '" data-v="' + esc(lab.full) + '" aria-label="' + esc(lab.full) + '"'
+            + ' title="' + esc(lab.full) + '"'
+            + (dense ? ' tabindex="-1"' : '') + '>'
+            + '<span class="bbar" style="height:' + h.toFixed(2) + '%"></span>'
+            + (showVal && b.sum > 0
+                ? '<span class="bval" style="bottom:calc(' + pct.toFixed(2) + '% + 3px)">' + NF0.format(Math.round(b.sum)) + '</span>'
+                : '')
+            + '</button>';
+      var show = (idx % every === 0) || idx === cnt - 1;
+      labs += '<span class="blab">' + (show ? esc(lab.short) : '') + '</span>';
+    });
+
+    host.innerHTML = '<div class="baxis" aria-hidden="true">'
+      + '<span class="bax bax-top">' + NF0.format(Math.round(top)) + '</span>'
+      + '<span class="bax bax-mid">' + NF0.format(Math.round(top / 2)) + '</span>'
+      + '<span class="bax bax-bot">0</span>'
+      + '</div>'
+      + '<div class="bscroll"><div class="binner">'
+      + '<div class="bbars">' + bars + '</div>'
+      + '<div class="blabs" aria-hidden="true">' + labs + '</div>'
+      + '</div></div>';
+
+    totalEl.innerHTML = 'الإجمالي ' + moneyHTML(total);
+    read.textContent = repBarMode === 'week'
+      ? 'كل عمود أسبوع بيبدأ من الحد · دوس على أي عمود تشوف قيمته'
+      : 'دوس على أي عمود تشوف قيمته بالجنيه';
+  }
+
+  function pickBar(btn){
+    var all = $('repBarChart').querySelectorAll('.bcol');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('is-on', all[i] === btn);
+    $('repBarRead').textContent = btn.getAttribute('data-v');
+  }
+
+  $('repBarChart').addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('.bcol') : null;
+    if (b) pickBar(b);
+  });
+  $('repBarChart').addEventListener('focusin', function(ev){
+    var b = ev.target.closest ? ev.target.closest('.bcol') : null;
+    if (b) pickBar(b);
+  });
+
+  $('repBarSeg').addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('.seg-btn') : null;
+    if (!b) return;
+    var m = b.getAttribute('data-bar');
+    if (m === repBarMode) return;
+    repBarMode = m === 'week' ? 'week' : 'day';
+    var btns = $('repBarSeg').querySelectorAll('.seg-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i] === b;
+      btns[i].classList.toggle('is-active', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    renderReports();
+  });
+
+  function renderPieChart(exp){
+    var host = $('repPie'), note = $('repPieNote');
+    if (!exp.length) { note.textContent = ''; host.innerHTML = chartsEmpty(); return; }
+
+    var by = {}, total = 0;
+    exp.forEach(function(e){
+      var k = e.category || 'بدون تصنيف';
+      by[k] = (by[k] || 0) + e.amount;
+      total += e.amount;
+    });
+    var keys = Object.keys(by).sort(function(a, b){ return by[b] - by[a] || (a < b ? -1 : 1); });
+
+    var R = 46, C = 2 * Math.PI * R, off = 0;
+    var segs = '<circle class="pie-bg" cx="60" cy="60" r="' + R + '"></circle>';
+    var leg = '';
+    keys.forEach(function(k, i){
+      var v = by[k];
+      var frac = total > 0 ? v / total : 0;
+      var len = C * frac;
+      var gap = keys.length > 1 ? Math.min(2.4, len * 0.15) : 0;
+      var dash = Math.max(0.8, len - gap);
+      var col = 'var(--pie-' + (i % PIE_N + 1) + ')';
+      segs += '<circle class="pie-seg" cx="60" cy="60" r="' + R + '" stroke="' + col + '"'
+            + ' stroke-dasharray="' + dash.toFixed(2) + ' ' + (C - dash).toFixed(2) + '"'
+            + ' stroke-dashoffset="' + (-off).toFixed(2) + '"></circle>';
+      off += len;
+      leg += '<li class="pl-row">'
+           + '<span class="pl-dot" style="background:' + col + '"></span>'
+           + '<span class="pl-name">' + esc(k) + '</span>'
+           + '<span class="pl-val"><b>' + num(Math.round(v * 100) / 100) + '</b> ج.م</span>'
+           + '<span class="pl-pct">' + NF0.format(Math.round(frac * 100)) + '٪</span>'
+           + '</li>';
+    });
+
+    note.textContent = keys.length === 1 ? 'تصنيف واحد' : num(keys.length) + ' تصنيفات';
+    host.innerHTML = '<div class="pie-donut">'
+      + '<svg viewBox="0 0 120 120" role="img" aria-label="' + esc('توزيع الإنفاق على ' + keys.length + ' تصنيف') + '">'
+      + segs + '</svg>'
+      + '<div class="pie-center"><span class="pie-cap">إجمالي الإنفاق</span>'
+      + '<span class="pie-total">' + num(Math.round(total * 100) / 100) + '</span>'
+      + '<span class="pie-cur">ج.م</span></div>'
+      + '</div>'
+      + '<ul class="pie-legend">' + leg + '</ul>';
+  }
+
+  function renderRepCharts(rows){
+    var exp = rows.filter(function(e){ return e.type === 'expense'; });
+    renderBarChart(exp);
+    renderPieChart(exp);
+  }
 
   /* ================= النسخة الاحتياطية ================= */
   var BACKUP_VERSION = 1;
