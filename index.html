@@ -355,6 +355,9 @@ body{transition:background-color .18s ease,color .18s ease}
           <span class="field-label">المادة</span>
           <input id="subject" type="text" maxlength="40" placeholder="مثلاً: رياضيات" aria-label="المادة">
         </label>
+      </div>
+
+      <div class="hidden" id="whoFields">
         <div class="field">
           <span class="field-label">لِمين</span>
           <div class="chips" id="whoChips" role="group" aria-label="لِمين">
@@ -495,7 +498,7 @@ body{transition:background-color .18s ease,color .18s ease}
   'use strict';
 
   var KEY = 'masareef.v1';
-  var EXPENSE_CATS = ['أكل وشرب','بنزين','فواتير ومرافق','بيت','صحة','تعليم','دروس','ترفيه','هدايا وصدقات','سارة','أخرى'];
+  var EXPENSE_CATS = ['أكل وشرب','بنزين','فواتير ومرافق','بيت','صحة','تعليم','دروس','ترفيه','هدايا وصدقات','سارة','مصروف الأولاد','أخرى'];
   var INCOME_CATS = ['راتب','شغل حر','مكافأة','هدية','أخرى'];
   var WHO = ['محمد','عمر'];
 
@@ -503,10 +506,11 @@ body{transition:background-color .18s ease,color .18s ease}
   var form = $('entryForm'), amountIn = $('amount'), catSel = $('category'),
       noteIn = $('note'), dateIn = $('date'), submitBtn = $('submitBtn'),
       cancelBtn = $('cancelBtn'), chart = $('chart'), list = $('list'),
-      subjectIn = $('subject'), lessonFields = $('lessonFields'),
+      subjectIn = $('subject'), lessonFields = $('lessonFields'), whoFields = $('whoFields'),
       typeSeg = $('typeSeg'), whoChips = $('whoChips');
 
   var LESSON_CAT = 'دروس';
+  var KIDS_CAT = 'مصروف الأولاد';
   var entries = [];
   var type = 'expense';
   var who = 'محمد';
@@ -755,8 +759,11 @@ body{transition:background-color .18s ease,color .18s ease}
   }
 
   function syncLesson(){
-    var on = type === 'expense' && catSel.value === LESSON_CAT;
-    lessonFields.classList.toggle('hidden', !on);
+    var isExp = type === 'expense';
+    var lesson = isExp && catSel.value === LESSON_CAT;
+    var kids = isExp && catSel.value === KIDS_CAT;
+    lessonFields.classList.toggle('hidden', !lesson);
+    whoFields.classList.toggle('hidden', !(lesson || kids));
   }
 
   function setWho(w){
@@ -805,6 +812,7 @@ body{transition:background-color .18s ease,color .18s ease}
       return;
     }
     var isLesson = type === 'expense' && catSel.value === LESSON_CAT;
+    var needsWho = isLesson || (type === 'expense' && catSel.value === KIDS_CAT);
     var payload = {
       type: type,
       amount: Math.round(val * 100) / 100,
@@ -812,7 +820,7 @@ body{transition:background-color .18s ease,color .18s ease}
       note: (noteIn.value || '').trim(),
       date: dateIn.value || todayISO(),
       subject: isLesson ? (subjectIn.value || '').trim() : '',
-      who: isLesson ? who : ''
+      who: needsWho ? who : ''
     };
     if (editingId) {
       entries = entries.map(function(e){
@@ -985,7 +993,7 @@ body{transition:background-color .18s ease,color .18s ease}
 
   function brkEntriesHTML(items, k, pid){
     var list = brkCatEntries(items, k);
-    var isLesson = k === LESSON_CAT;
+    var isLesson = k === LESSON_CAT || k === KIDS_CAT;
     var html = '<div class="brk-entries" id="' + pid + '">'
              + '<div class="brk-entries-head"><span>' + (list.length === 1 ? 'حركة واحدة' : num(list.length) + ' حركة') + '</span>'
              + '<span class="brk-e-hint">الأحدث الأول</span></div>';
