@@ -212,6 +212,33 @@ input:focus,select:focus{outline:none;border-color:var(--accent);background:var(
 .pl-val b{font-weight:700;color:var(--text)}
 .pl-pct{flex:0 0 36px;text-align:left;font-size:11.5px;color:var(--text-4);font-variant-numeric:tabular-nums;white-space:nowrap}
 
+/* ---- تصنيفات مخصصة (شيت الإضافة) ---- */
+.cat-add{display:block;width:100%;margin-top:7px;font:inherit;font-size:14px;font-weight:700;color:var(--accent);background:var(--surface-2);border:1px dashed var(--accent-line);border-radius:11px;min-height:44px;padding:0 10px;cursor:pointer}
+.cat-add:active{background:var(--accent-soft-2)}
+body.sheet-open{overflow:hidden}
+.sheet-backdrop{position:fixed;inset:0;background:rgba(9,16,14,.42);z-index:60}
+.sheet{position:fixed;inset:0;z-index:61;display:flex;align-items:flex-end;justify-content:center}
+.sheet-inner{width:100%;max-width:430px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-bottom:0;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.18);max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:3px}
+.sheet-head h2{font-size:17px;color:var(--text)}
+.sheet-x{flex:0 0 auto;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font:inherit;font-size:16px;color:var(--text-3);background:var(--surface-2);border:1px solid var(--border-2);border-radius:50%;cursor:pointer;line-height:1;padding:0}
+.sheet-sub{margin:0 0 12px;font-size:12.5px;color:var(--text-3);line-height:1.6}
+.sheet-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:2px}
+.sheet-msg{margin:0 0 10px;font-size:13px;font-weight:600;line-height:1.6;padding:9px 11px;border-radius:11px;border:1px solid transparent}
+.sheet-msg.ok{background:var(--accent-soft);color:var(--ok-text);border-color:var(--accent-line)}
+.sheet-msg.err{background:var(--neg-soft);color:var(--neg);border-color:var(--neg-line)}
+.cat-manage{margin-top:14px;padding-top:10px;border-top:1px solid var(--line-3)}
+.cat-manage:empty{display:none}
+.cm-head{font-size:12.5px;font-weight:700;color:var(--text-2);margin-bottom:4px}
+.cm-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line-3)}
+.cm-row:last-child{border-bottom:0}
+.cm-name{flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-del{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:600;color:var(--neg);background:var(--neg-soft);border:1px solid var(--neg-line);border-radius:10px;padding:7px 12px;min-height:36px;cursor:pointer}
+@media (min-width:700px){
+  .sheet{align-items:center;padding:20px}
+  .sheet-inner{border-radius:18px;border-bottom:1px solid var(--border);max-width:460px;padding-bottom:16px;max-height:86vh}
+}
+
 /* ================= الثيمات ================= */
 .chart{--bar-h:104px;justify-content:center;gap:8px}
 .bar-wrap{height:var(--bar-h)}
@@ -408,10 +435,11 @@ body{transition:background-color .18s ease,color .18s ease}
         </div>
       </label>
 
-      <label class="field">
-        <span class="field-label">التصنيف</span>
+      <div class="field">
+        <label class="field-label" for="category">التصنيف</label>
         <select id="category" aria-label="التصنيف"></select>
-      </label>
+        <button type="button" class="cat-add" id="btnAddCat">＋ تصنيف جديد</button>
+      </div>
 
       <div class="hidden" id="lessonFields">
         <label class="field">
@@ -591,6 +619,27 @@ body{transition:background-color .18s ease,color .18s ease}
   </div>
 
 </div>
+<div class="sheet-backdrop hidden" id="catBackdrop" aria-hidden="true"></div>
+<div class="sheet hidden" id="catSheet" role="dialog" aria-modal="true" aria-labelledby="catSheetTitle">
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <h2 id="catSheetTitle">تصنيف جديد</h2>
+      <button type="button" class="sheet-x" id="catSheetClose" aria-label="إغلاق">✕</button>
+    </div>
+    <p class="sheet-sub" id="catSheetSub">هيتضاف ويبقى محفوظ معاك على طول.</p>
+    <label class="field">
+      <span class="field-label">اسم التصنيف</span>
+      <input id="catName" type="text" maxlength="24" placeholder="مثلاً: صيانة العربية" aria-label="اسم التصنيف" autocomplete="off" enterkeyhint="done">
+    </label>
+    <div class="sheet-msg hidden" id="catMsg" role="status" aria-live="polite"></div>
+    <div class="sheet-actions">
+      <button type="button" class="btn primary" id="catSave">أضف التصنيف</button>
+      <button type="button" class="btn ghost" id="catCancel">تم</button>
+    </div>
+    <div class="cat-manage" id="catManage"></div>
+  </div>
+</div>
+
 <script>
 (function(){
   'use strict';
@@ -599,6 +648,8 @@ body{transition:background-color .18s ease,color .18s ease}
   var EXPENSE_CATS = ['أكل وشرب','بنزين','فواتير ومرافق','بيت','صحة','تعليم','دروس','ترفيه','هدايا وصدقات','سارة','مصروف الأولاد','أخرى'];
   var INCOME_CATS = ['راتب','شغل حر','مكافأة','هدية','أخرى'];
   var WHO = ['محمد','عمر'];
+  var CATS_KEY = 'masareef.cats.v1';
+  var customCats = { expense: [], income: [] };
 
   var $ = function(id){ return document.getElementById(id); };
   var form = $('entryForm'), amountIn = $('amount'), catSel = $('category'),
@@ -679,6 +730,56 @@ body{transition:background-color .18s ease,color .18s ease}
     } catch (err) {
       /* التخزين ممتلئ أو مقفول — بنكمل من غير ما نوقف التطبيق */
     }
+  }
+
+  /* ================= التصنيفات المخصصة ================= */
+  function cleanCatName(s){
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, 24).trim();
+  }
+
+  function loadCats(){
+    customCats = { expense: [], income: [] };
+    try {
+      var raw = localStorage.getItem(CATS_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      ['expense', 'income'].forEach(function(k){
+        var arr = (data && Array.isArray(data[k])) ? data[k] : [];
+        var seen = {};
+        arr.forEach(function(c){
+          c = cleanCatName(c);
+          if (!c || seen[c]) return;
+          seen[c] = 1;
+          customCats[k].push(c);
+        });
+      });
+    } catch (err) {
+      customCats = { expense: [], income: [] };
+    }
+  }
+
+  function saveCats(){
+    try {
+      localStorage.setItem(CATS_KEY, JSON.stringify({ v: 1, expense: customCats.expense, income: customCats.income }));
+    } catch (err) {
+      /* لو التخزين مقفول، التصنيف بيفضل شغال في الجلسة دي بس */
+    }
+  }
+
+  function catsFor(t){
+    var base = (t === 'income' ? INCOME_CATS : EXPENSE_CATS).slice();
+    var seen = {}, extra = [];
+    base.forEach(function(c){ seen[c] = 1; });
+    (customCats[t] || []).forEach(function(c){
+      if (!c || seen[c]) return;
+      seen[c] = 1; extra.push(c);
+    });
+    entries.forEach(function(e){
+      if (e.type !== t) return;
+      var c = e.category || '';
+      if (c && !seen[c]) { seen[c] = 1; extra.push(c); }
+    });
+    return base.concat(extra);
   }
 
   /* ================= الشهر المختار ================= */
@@ -840,10 +941,12 @@ body{transition:background-color .18s ease,color .18s ease}
 
   /* ================= الفورم ================= */
   function fillCats(){
-    var cats = type === 'income' ? INCOME_CATS : EXPENSE_CATS;
+    var cats = catsFor(type);
+    var keep = catSel.value;
     catSel.innerHTML = cats.map(function(c){
       return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
     }).join('');
+    catSel.value = (keep && cats.indexOf(keep) >= 0) ? keep : (cats[0] || '');
   }
 
   function setType(t){
@@ -947,6 +1050,125 @@ body{transition:background-color .18s ease,color .18s ease}
 
   cancelBtn.addEventListener('click', function(){ resetForm(); });
 
+  /* ================= شيت التصنيف الجديد ================= */
+  var catBackdrop = $('catBackdrop'), catSheet = $('catSheet'), catName = $('catName'),
+      catMsg = $('catMsg'), catManage = $('catManage'), catSheetSub = $('catSheetSub');
+
+  function catTypeLabel(){ return type === 'income' ? 'دخل' : 'مصروف'; }
+
+  function showCatMsg(text, kind){
+    catMsg.textContent = text;
+    catMsg.className = 'sheet-msg ' + (kind === 'err' ? 'err' : 'ok');
+  }
+  function clearCatMsg(){
+    catMsg.textContent = '';
+    catMsg.className = 'sheet-msg hidden';
+  }
+
+  function renderCatManage(){
+    var list = customCats[type] || [];
+    if (!list.length) { catManage.innerHTML = ''; return; }
+    var html = '<div class="cm-head">تصنيفاتك — ' + catTypeLabel() + ' (' + num(list.length) + ')</div>';
+    list.forEach(function(c){
+      html += '<div class="cm-row"><span class="cm-name">' + esc(c) + '</span>'
+            + '<button type="button" class="cm-del" data-cat="' + esc(c) + '">حذف</button></div>';
+    });
+    catManage.innerHTML = html;
+  }
+
+  function fitCatSheet(){
+    var vv = window.visualViewport;
+    if (!vv) { catSheet.style.height = ''; catSheet.style.top = ''; return; }
+    catSheet.style.height = vv.height + 'px';
+    catSheet.style.top = vv.offsetTop + 'px';
+  }
+
+  function openCatSheet(){
+    clearCatMsg();
+    fitCatSheet();
+    catName.value = '';
+    catSheetSub.textContent = 'هيتضاف تحت «' + catTypeLabel() + '» ويبقى محفوظ معاك على طول.';
+    renderCatManage();
+    catBackdrop.classList.remove('hidden');
+    catSheet.classList.remove('hidden');
+    document.body.classList.add('sheet-open');
+    setTimeout(function(){ try { catName.focus(); } catch (e) {} }, 80);
+  }
+
+  function closeCatSheet(){
+    catBackdrop.classList.add('hidden');
+    catSheet.classList.add('hidden');
+    catSheet.style.height = '';
+    catSheet.style.top = '';
+    document.body.classList.remove('sheet-open');
+  }
+
+  if (window.visualViewport && window.visualViewport.addEventListener) {
+    window.visualViewport.addEventListener('resize', function(){
+      if (!catSheet.classList.contains('hidden')) fitCatSheet();
+    });
+    window.visualViewport.addEventListener('scroll', function(){
+      if (!catSheet.classList.contains('hidden')) fitCatSheet();
+    });
+  }
+
+  function addCategory(){
+    var name = cleanCatName(catName.value);
+    if (!name) {
+      showCatMsg('اكتب اسم التصنيف الأول.', 'err');
+      try { catName.focus(); } catch (e) {}
+      return;
+    }
+    if (EXPENSE_CATS.concat(INCOME_CATS).indexOf(name) >= 0) {
+      showCatMsg('«' + name + '» موجود أصلاً في القايمة.', 'err');
+      return;
+    }
+    if ((customCats[type] || []).indexOf(name) >= 0) {
+      showCatMsg('«' + name + '» موجود عندك بالفعل.', 'err');
+      return;
+    }
+    customCats[type].push(name);
+    saveCats();
+    fillCats();
+    catSel.value = name;
+    syncLesson();
+    catName.value = '';
+    renderCatManage();
+    showCatMsg('اتضاف «' + name + '» — مختار دلوقتي في الفورم.', 'ok');
+    try { catName.focus(); } catch (e) {}
+  }
+
+  if ($('btnAddCat')) $('btnAddCat').addEventListener('click', openCatSheet);
+  if (catBackdrop) catBackdrop.addEventListener('click', closeCatSheet);
+  if ($('catSheetClose')) $('catSheetClose').addEventListener('click', closeCatSheet);
+  if ($('catCancel')) $('catCancel').addEventListener('click', closeCatSheet);
+  if ($('catSave')) $('catSave').addEventListener('click', addCategory);
+
+  catName.addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter') { ev.preventDefault(); addCategory(); }
+  });
+  document.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape' && !catSheet.classList.contains('hidden')) closeCatSheet();
+  });
+
+  catManage.addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('button[data-cat]') : null;
+    if (!b) return;
+    var name = b.getAttribute('data-cat');
+    var used = entries.filter(function(e){ return e.type === type && (e.category || '') === name; }).length;
+    if (used) {
+      showCatMsg('مش هينفع تشيل «' + name + '» لأنه مستخدم في ' + num(used) + ' حركة. غيّر الحركات دي الأول لو عايز تشيله.', 'err');
+      return;
+    }
+    if (!window.confirm('تحذف «' + name + '» من قايمة التصنيفات؟')) return;
+    customCats[type] = customCats[type].filter(function(c){ return c !== name; });
+    saveCats();
+    fillCats();
+    syncLesson();
+    renderCatManage();
+    showCatMsg('اتشال «' + name + '» من القايمة.', 'ok');
+  });
+
   $('prevMonth').addEventListener('click', function(){ stepMonth(-1); });
   $('nextMonth').addEventListener('click', function(){ stepMonth(1); });
 
@@ -1014,6 +1236,10 @@ body{transition:background-color .18s ease,color .18s ease}
       if (seen[c]) return;
       var found = entries.some(function(e){ return (e.category || '') === c; });
       if (found) { seen[c] = 1; out.push(c); }
+    });
+    customCats.expense.concat(customCats.income).forEach(function(c){
+      if (!c || seen[c]) return;
+      seen[c] = 1; out.push(c);
     });
     entries.forEach(function(e){
       var c = e.category || '';
@@ -1553,6 +1779,7 @@ body{transition:background-color .18s ease,color .18s ease}
       version: BACKUP_VERSION,
       exportedAt: new Date().toISOString(),
       count: entries.length,
+      categories: { expense: customCats.expense.slice(), income: customCats.income.slice() },
       entries: backupEntries()
     };
   }
@@ -1674,6 +1901,22 @@ body{transition:background-color .18s ease,color .18s ease}
       return;
     }
 
+    var catAdded = 0;
+    if (data.categories && typeof data.categories === 'object' && !Array.isArray(data.categories)) {
+      ['expense', 'income'].forEach(function(k){
+        var arr = Array.isArray(data.categories[k]) ? data.categories[k] : [];
+        arr.forEach(function(c){
+          c = cleanCatName(c);
+          if (!c) return;
+          if (EXPENSE_CATS.concat(INCOME_CATS).indexOf(c) >= 0) return;
+          if (customCats[k].indexOf(c) >= 0) return;
+          customCats[k].push(c);
+          catAdded++;
+        });
+      });
+      if (catAdded) { saveCats(); fillCats(); }
+    }
+
     var have = {};
     entries.forEach(function(e){ have[e.id] = 1; });
     var added = 0, skipped = 0;
@@ -1779,6 +2022,7 @@ body{transition:background-color .18s ease,color .18s ease}
 
   /* ================= تشغيل ================= */
   load();
+  loadCats();
   dateIn.value = todayISO();
   setType('expense');
   $('todayLabel').textContent = WD.format(new Date()) + '، ' + DTF.format(new Date());
