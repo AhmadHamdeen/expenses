@@ -594,7 +594,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         <button type="button" class="bk-btn" id="btnExport">صدّر نسخة</button>
         <button type="button" class="bk-btn ghost" id="btnImport">استورد نسخة</button>
       </div>
-      <input type="file" id="bkFile" accept="application/json,.json" class="hidden" aria-label="ملف النسخة الاحتياطية">
+      <input type="file" id="bkFile" accept="*/*" class="hidden" aria-label="ملف النسخة الاحتياطية">
       <p class="cat-msg hidden" id="bkMsg" role="status"></p>
       <div class="bk-prev hidden" id="bkPrev"></div>
     </section>
@@ -2359,11 +2359,57 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     else bkStatus('مش عارف أحفظ الملف على الجهاز ده.', 'err');
   }
 
-  function validBackup(d){
-    if (!d || typeof d !== 'object') return 'الملف مش نسخة من مصاريفي.';
-    if (d.app !== BK_APP) return 'الملف ده مش من تطبيق مصاريفي الأساسي.';
-    if (!Array.isArray(d.entries)) return 'الملف ناقصه الحركات.';
+  function backupSource(d){
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return '';
+    if (d.app === BK_APP) return 'basic';
+    if (d.app === 'masareef') return 'main';
+    if (Array.isArray(d.entries) && d.categories) return 'main';
+    if (Array.isArray(d.entries) && d.cats) return 'basic';
     return '';
+  }
+
+  /* يحوّل أي نسخة مقبولة لشكل النسخة الأساسية */
+  function normalizeBackup(d){
+    var src = backupSource(d);
+    if (!src) return null;
+    if (src === 'basic') {
+      if (!Array.isArray(d.entries)) return null;
+      return { src: 'basic', data: d };
+    }
+    var cats = d.categories || {};
+    var ents = (d.entries || []).map(function(e){
+      var note = (e && e.note) ? String(e.note) : '';
+      if (!note && e) {
+        var bits = [];
+        if (e.subject) bits.push(String(e.subject));
+        if (e.who) bits.push('لـ ' + String(e.who));
+        note = bits.join(' · ');
+      }
+      return {
+        id: e && e.id,
+        type: e && e.type,
+        amount: e && e.amount,
+        category: e && e.category,
+        note: note.slice(0, 60),
+        date: e && e.date,
+        createdAt: e && e.createdAt
+      };
+    });
+    return {
+      src: 'main',
+      data: {
+        app: BK_APP,
+        v: 1,
+        exportedAt: d.exportedAt,
+        entries: ents,
+        cats: { expense: cats.expense || [], income: cats.income || [] },
+        budgets: {},
+        goals: [],
+        obligations: [],
+        wishlist: [],
+        salary: { amount: 0, pct: SAL_DEF }
+      }
+    };
   }
 
   function backupCounts(d){
@@ -2386,7 +2432,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     try { return DTF.format(new Date(iso)); } catch (e) { return ''; }
   }
 
-  function showPreview(d, fname){
+  function showPreview(d, fname, src){
     var c = backupCounts(d);
     var when = d.exportedAt ? bkDate(d.exportedAt) : '';
     var cur = {
@@ -2405,8 +2451,12 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       ['قايمة التفكير', num(c.wish)],
       ['الراتب', c.salary ? num(c.salary) + ' ج.م' : 'مش محدد']
     ];
+    var srcLine = src === 'main'
+      ? '<p class="bk-warn">دي نسخة من التطبيق الكبير. هتنقل الحركات والتصنيفات، والميزانيات والأهداف والالتزامات والتفكير والراتب هنا هتفضل زي ما هي.</p>'
+      : '';
     $('bkPrev').innerHTML =
-        '<p class="bk-file">' + esc(fname) + (when ? ' · اتعملت في ' + esc(when) : '') + '</p>'
+        '<p class="bk-file">' + esc(fname) + (when ? ' · اتعملت في ' + esc(when) : '') + (src === 'main' ? ' · من التطبيق الكبير' : '') + '</p>'
+      + srcLine
       + '<ul>' + rows.map(function(r){
           return '<li><span>' + r[0] + '</span><b>' + r[1] + '</b></li>';
         }).join('') + '</ul>'
@@ -2420,7 +2470,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       + '<button type="button" class="bk-btn ghost" id="bkCancel">إلغاء</button>'
       + '</div>';
     $('bkPrev').classList.remove('hidden');
-    pendingBackup = d;
+    pendingBackup = { data: d, src: src || 'basic' };
     bkStatus('', '');
   }
 
@@ -2463,7 +2513,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     } catch (e) { return false; }
   }
 
-  function applyBackup(d){
+  function applyBackup(d, src){
     var c = backupCounts(d);
     var when = d.exportedAt ? bkDate(d.exportedAt) : '';
     undoSnapshot = snapshotNow();
@@ -2474,6 +2524,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         expense: (d.cats && d.cats.expense) || [],
         income: (d.cats && d.cats.income) || []
       }));
+      if (src !== 'main') {
       localStorage.setItem(BUD_KEY, JSON.stringify({ v: 1, items: d.budgets || {} }));
       localStorage.setItem(GOAL_KEY, JSON.stringify({ v: 1, goals: d.goals || [] }));
       localStorage.setItem(OBL_KEY, JSON.stringify({ v: 1, items: d.obligations || [] }));
@@ -2483,6 +2534,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         amount: (d.salary && d.salary.amount) || 0,
         pct: (d.salary && d.salary.pct) || SAL_DEF
       }));
+      }
     } catch (err) {
       undoSnapshot = null;
       bkStatus('مش عارف أكتب البيانات على الجهاز ده.', 'err');
@@ -2512,19 +2564,22 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     var rd = new FileReader();
     rd.onload = function(){
       var d = null;
-      try { d = JSON.parse(String(rd.result)); } catch (e) {
+      try {
+        var raw = String(rd.result).replace(/^\uFEFF/, '').trim();
+        d = JSON.parse(raw);
+      } catch (e) {
         $('bkPrev').classList.add('hidden');
         bkStatus('الملف ده مش مقروء، مش نسخة صالحة.', 'err');
         return;
       }
-      var bad = validBackup(d);
-      if (bad) {
+      var norm = normalizeBackup(d);
+      if (!norm) {
         $('bkPrev').classList.add('hidden');
         pendingBackup = null;
-        bkStatus(bad, 'err');
+        bkStatus('الملف ده مش نسخة من مصاريفي. اختار الملف اللي اسمه masareef-backup-…json اللي طلع من «صدّر نسخة» في التطبيق ده أو في التطبيق الكبير.', 'err');
         return;
       }
-      showPreview(d, f.name || 'backup.json');
+      showPreview(norm.data, f.name || 'backup.json', norm.src);
     };
     rd.onerror = function(){ bkStatus('مش عارف أقرا الملف ده.', 'err'); };
     rd.readAsText(f);
@@ -2534,7 +2589,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     var t = ev.target;
     if (t.closest && t.closest('#bkConfirm')) {
       if (!pendingBackup) return;
-      applyBackup(pendingBackup);
+      applyBackup(pendingBackup.data, pendingBackup.src);
       return;
     }
     if (t.closest && t.closest('#bkCancel')) {
