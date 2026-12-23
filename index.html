@@ -588,6 +588,18 @@ body{transition:background-color .18s ease,color .18s ease}
     </section>
 
     <section class="cards rep-cards" id="repStats" aria-label="نتائج التقرير"></section>
+
+    <section class="card rep-card hidden" id="repListCard" aria-label="حركات البحث">
+      <div class="section-head">
+        <h2>الحركات</h2>
+        <span class="muted small" id="repListCount"></span>
+      </div>
+      <div id="repListRows"></div>
+      <div class="more-wrap hidden" id="repMoreWrap">
+        <button type="button" class="more-btn" id="repMoreBtn">المزيد</button>
+        <span class="more-left" id="repMoreLeft"></span>
+      </div>
+    </section>
     </div>
 
     <div class="rep-main" id="repMain">
@@ -895,6 +907,8 @@ body{transition:background-color .18s ease,color .18s ease}
   }
 
   var listShown = 4;
+  var repListShown = 4;
+  var repListKey = '';
 
   function renderList(){
     var mine = monthEntries();
@@ -1388,6 +1402,62 @@ body{transition:background-color .18s ease,color .18s ease}
     return html;
   }
 
+  function renderRepList(rows){
+    var card = $('repListCard');
+    if (!card) return;
+    var q = String(rep.query || '').trim();
+    if (!q) { card.classList.add('hidden'); return; }
+
+    var key = q + '|' + rep.from + '|' + rep.to + '|' + rep.type + '|' + rep.cat + '|' + rep.who + '|' + rep.subject;
+    if (key !== repListKey) { repListKey = key; repListShown = 4; }
+
+    var flat = rows.slice().sort(function(a, b){
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+
+    if (!flat.length) { card.classList.add('hidden'); return; }
+    card.classList.remove('hidden');
+    $('repListCount').textContent = flat.length === 1 ? 'حركة واحدة' : num(flat.length) + ' حركة';
+
+    var shown = flat.slice(0, repListShown);
+    var left = flat.length - shown.length;
+    $('repMoreWrap').classList.toggle('hidden', left <= 0);
+    $('repMoreLeft').textContent = left > 0 ? 'فاضل ' + num(left) + ' حركة' : '';
+
+    var groups = {};
+    shown.forEach(function(e){ (groups[e.date] = groups[e.date] || []).push(e); });
+    var dates = Object.keys(groups).sort().reverse();
+    var html = '';
+    dates.forEach(function(d){
+      var items = groups[d].slice().sort(function(a, b){ return (b.createdAt || 0) - (a.createdAt || 0); });
+      var exp = 0;
+      items.forEach(function(e){ if (e.type === 'expense') exp += e.amount; });
+      html += '<div class="day-group"><div class="day-head"><span>' + esc(dayLabel(d)) + '</span>'
+            + '<span class="muted">' + moneyHTML(exp) + '</span></div>';
+      items.forEach(function(e){
+        var isInc = e.type === 'income';
+        var meta = [e.subject, e.who].filter(Boolean).join(' · ');
+        html += '<div class="entry">'
+              + '<div class="entry-main">'
+              + '<div class="entry-cat">' + esc(e.category || 'بدون تصنيف') + '</div>'
+              + (meta ? '<div class="entry-note">' + esc(meta) + '</div>' : '')
+              + (e.note ? '<div class="entry-note">' + esc(e.note) + '</div>' : '')
+              + '</div>'
+              + '<div class="entry-side"><div class="entry-amt ' + (isInc ? 'inc' : 'exp') + '">'
+              + '<span dir="ltr">' + (isInc ? '+' : '−') + esc(num(e.amount)) + '</span></div></div>'
+              + '</div>';
+      });
+      html += '</div>';
+    });
+    $('repListRows').innerHTML = html;
+  }
+
+  (function(){
+    var b = document.getElementById('repMoreBtn');
+    if (b) b.addEventListener('click', function(){ repListShown += 4; renderReports(); });
+  })();
+
   function renderReports(){
     fillRepFilters();
 
@@ -1404,6 +1474,8 @@ body{transition:background-color .18s ease,color .18s ease}
       + cardHTML('إجمالي الدخل', moneyHTML(inc), 'income', '')
       + cardHTML('الصافي', moneyHTML(Math.abs(net), net < 0 ? '−' : ''), net < 0 ? 'neg' : '', '')
       + cardHTML('عدد الحركات', num(rows.length), '', '');
+
+    renderRepList(rows);
 
     $('repBreakNote').textContent = rows.length ? (rows.length === 1 ? 'حركة واحدة' : num(rows.length) + ' حركة') : '';
 
