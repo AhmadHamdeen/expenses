@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="AH Expenses">
 <meta name="theme-color" content="#0B0B0C">
-<meta name="app-version" content="2026-12-23.6">
+<meta name="app-version" content="2026-12-23.7">
 <meta name="format-detection" content="telephone=no">
 <title>مصاريفي — النسخة الأساسية</title>
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
@@ -130,6 +130,9 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .pchip{font:inherit;font-size:13.5px;font-weight:600;color:var(--text-2);background:#FBFCFC;border:1px solid var(--line);border-radius:999px;min-height:38px;padding:0 13px;cursor:pointer;white-space:nowrap}
 .pchip.is-on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .rep-range{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.rep-list{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line-2)}
+.rep-list .list-head{margin-bottom:6px}
+.rep-list h3{margin:0;font-size:13.5px;font-weight:700;color:var(--text)}
 .rep-search-row{display:flex;align-items:stretch;gap:8px;margin:0 0 10px}
 .rep-search-row input{flex:1 1 auto;min-width:0}
 .rep-search-clear{flex:0 0 auto;min-width:66px;padding:0 12px;min-height:48px}
@@ -645,6 +648,18 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       <p class="rep-range" id="repRange">—</p>
       <div class="rep-stats" id="repStats"></div>
 
+      <div class="rep-list hidden" id="repListSec" aria-label="حركات البحث">
+        <div class="list-head">
+          <h3>الحركات</h3>
+          <span class="count hidden" id="repListCount"></span>
+        </div>
+        <div id="repRows"></div>
+        <div class="more-wrap hidden" id="repMoreWrap">
+          <button type="button" class="more-btn" id="repMoreBtn">المزيد</button>
+          <span class="more-left" id="repMoreLeft"></span>
+        </div>
+      </div>
+
       <div class="rep-sec" id="healthSec">
         <h3 id="healthTitle">الصحة المالية</h3>
         <div id="healthBody"></div>
@@ -890,6 +905,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   var view = 'mov';
   var period = 'month';
   var repQuery = '';
+  var repListShown = 4;
+  var repListKey = '';
 
   var NF = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2, minimumFractionDigits: 0 });
   var DTF = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long' });
@@ -2287,6 +2304,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       + statCard('الصافي', signed(net) + ' ج.م', net > 0 ? 'inc' : (net < 0 ? 'neg' : ''))
       + statCard('عدد الحركات', num(list.length));
 
+    renderRepList(list);
+
     var spent = expensesIn(r);
     renderHealth();
     if (!spent.length) {
@@ -2303,6 +2322,53 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     renderAnalysis(spent);
     renderHeat(spent);
   }
+
+  function renderRepList(list){
+    var sec = $('repListSec');
+    if (!sec) return;
+    var q = repQ();
+    if (!q) { sec.classList.add('hidden'); return; }
+    sec.classList.remove('hidden');
+
+    var key = q + '|' + period;
+    if (key !== repListKey) { repListKey = key; repListShown = 4; }
+
+    var sorted = list.slice().sort(function(a, b){
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+
+    if (!sorted.length) { sec.classList.add('hidden'); return; }
+
+    $('repListCount').textContent = plural(sorted.length);
+    $('repListCount').classList.toggle('hidden', !sorted.length);
+
+    var shown = Math.min(repListShown, sorted.length);
+    var left = sorted.length - shown;
+    $('repMoreWrap').classList.toggle('hidden', left <= 0);
+    $('repMoreLeft').textContent = left > 0 ? 'فاضل ' + num(left) + ' حركة' : '';
+
+    var host = $('repRows');
+    host.className = sorted.length ? 'rows' : '';
+    host.innerHTML = sorted.slice(0, shown).map(function(e){
+      var inc = e.type === 'income';
+      return '<div class="row">'
+        + '<div class="r-main">'
+        +   '<div class="r-cat">' + esc(e.category || (inc ? 'دخل' : 'بدون تصنيف')) + '</div>'
+        +   (e.note ? '<div class="r-note">' + esc(e.note) + '</div>' : '')
+        + '</div>'
+        + '<div class="r-side">'
+        +   '<div class="r-amt ' + (inc ? 'inc' : 'exp') + '">' + (inc ? '+' : '−') + esc(num(e.amount)) + '</div>'
+        +   '<div class="r-when">' + esc(whenLabel(e.date)) + '</div>'
+        + '</div>'
+        + '</div>';
+    }).join('');
+  }
+
+  $('repMoreBtn').addEventListener('click', function(){
+    repListShown += 4;
+    renderReport();
+  });
 
   $('repChips').addEventListener('click', function(ev){
     var b = ev.target.closest ? ev.target.closest('.pchip') : null;
