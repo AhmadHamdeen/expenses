@@ -298,6 +298,48 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .ac-body p{margin:10px 0;font-size:12.5px;line-height:1.85;color:var(--text-2)}
 .ac-done{font:inherit;font-size:12.5px;font-weight:700;color:var(--accent);background:var(--surface-2);border:1px dashed var(--accent-line);border-radius:11px;min-height:42px;padding:0 14px;cursor:pointer;width:100%}
 .ac-done.on{background:var(--accent);border-style:solid;border-color:var(--accent);color:var(--on-accent)}
+.quick-sec{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.quick-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.quick-head h2{font-size:13px;margin:0}
+.quick-edit{font:inherit;font-size:11.5px;font-weight:700;color:var(--accent);background:none;border:0;padding:4px 6px;cursor:pointer}
+.q-row{display:flex;flex-wrap:wrap;gap:8px}
+.q-chip{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:700;color:var(--text);background:var(--surface-2);border:1px solid var(--line-2);border-radius:12px;min-height:44px;padding:6px 12px;cursor:pointer}
+.q-chip b{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.q-chip.sug{border-style:dashed;border-color:var(--accent-line);color:var(--accent)}
+.q-chip.add{color:var(--accent);border-style:dashed;border-color:var(--accent-line);font-size:16px;padding:6px 14px}
+.q-chip.editing{background:var(--surface)}
+.q-del{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--neg);color:#fff;font-size:10px;margin-inline-end:2px}
+.q-hint{margin:0 0 8px;font-size:11.5px;color:var(--muted);line-height:1.6}
+.q-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;border-top:1px solid var(--line-2);padding-top:10px}
+.q-form .q-f{display:block;margin:0}
+.q-acts{grid-column:1/-1;display:flex;gap:8px}
+.q-acts .mini{flex:1}
+.toast{position:fixed;inset-inline:12px;bottom:14px;z-index:60;display:flex;align-items:center;gap:10px;background:#1d1f1c;color:#fff;border-radius:13px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13px}
+.toast .t-msg{flex:1;line-height:1.5}
+.toast .t-undo{font:inherit;font-size:13px;font-weight:700;color:#9fe3b0;background:none;border:0;padding:4px 2px;cursor:pointer}
+.toast .t-x{font:inherit;font-size:12px;color:#bbb;background:none;border:0;padding:4px;cursor:pointer}
+.exp-card{margin-top:14px}
+.exp-acts{display:flex;gap:10px;flex-wrap:wrap}
+.exp-btn{flex:1;font:inherit;font-size:13.5px;font-weight:700;color:var(--accent);background:var(--surface-2);border:1px solid var(--accent-line);border-radius:12px;min-height:46px;padding:0 14px;cursor:pointer}
+.exp-btn:first-child{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+.bud-pace{margin-top:4px;font-size:11px;color:var(--muted)}
+#printSheet{display:none}
+@media print{
+  @page{margin:14mm}
+  body>*:not(#printSheet){display:none!important}
+  #printSheet{display:block!important;color:#000;font-size:12pt}
+  #printSheet h1{font-size:18pt;margin:0 0 2mm}
+  #printSheet h2{font-size:13pt;margin:6mm 0 2mm}
+  .ps-sub{margin:0 0 4mm;color:#444}
+  .ps-stats{width:100%;border-collapse:collapse;margin-bottom:4mm}
+  .ps-stats td{border:1px solid #bbb;padding:3mm;width:33%}
+  .ps-stats span{display:block;font-size:9pt;color:#555}
+  .ps-stats b{font-size:12pt}
+  .ps-t{width:100%;border-collapse:collapse}
+  .ps-t th,.ps-t td{border:1px solid #bbb;padding:2mm 2.5mm;text-align:start;font-size:10pt}
+  .ps-t th{background:#eee}
+  .ps-foot{margin-top:6mm;font-size:9pt;color:#666}
+}
 
 /* التحديات */
 .ch-row{padding:11px 0;border-bottom:1px solid var(--line-2)}
@@ -430,9 +472,10 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   .viewseg{max-width:420px}
   #viewMov{display:grid;grid-template-columns:minmax(340px,400px) 1fr;gap:12px 20px;align-items:start}
   #viewMov .stats{grid-column:1;grid-row:1;margin-bottom:0}
-  #viewMov #budAlert{grid-column:1;grid-row:2}
-  #viewMov #entryForm{grid-column:1;grid-row:3}
-  #viewMov .list-sec{grid-column:2;grid-row:1 / span 3;margin-top:0}
+  #viewMov #quickSec{grid-column:1;grid-row:2}
+  #viewMov #budAlert{grid-column:1;grid-row:3}
+  #viewMov #entryForm{grid-column:1;grid-row:4}
+  #viewMov .list-sec{grid-column:2;grid-row:1 / span 4;margin-top:0}
   #viewPlan{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
   .plan-card{margin-bottom:0}
   .goal-acts button{font-size:13px}
@@ -481,6 +524,24 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     <div class="stat">
       <span class="lbl">مصروف الشهر</span>
       <span class="val" id="monthVal">٠<span class="cur">ج.م</span></span>
+    </div>
+  </section>
+
+  <section class="quick-sec" id="quickSec" aria-label="أزرار سريعة">
+    <div class="quick-head">
+      <h2>أزرار سريعة</h2>
+      <button type="button" class="quick-edit hidden" id="qEditBtn">تعديل</button>
+    </div>
+    <div class="q-row" id="qRow"></div>
+    <div class="q-form hidden" id="qForm">
+      <label class="q-f"><span class="flabel">الاسم</span><input id="qName" type="text" maxlength="18" placeholder="قهوة" aria-label="اسم الزرار" autocomplete="off"></label>
+      <label class="q-f"><span class="flabel">المبلغ</span><input id="qAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-label="مبلغ الزرار"></label>
+      <label class="q-f" style="grid-column:1/-1"><span class="flabel">التصنيف</span><select id="qCat" aria-label="تصنيف الزرار"></select></label>
+      <div class="q-acts">
+        <button type="button" class="mini" id="qSave">حفظ الزرار</button>
+        <button type="button" class="mini ghost" id="qCancel">إلغاء</button>
+      </div>
+      <p class="cat-msg hidden" id="qMsg" role="status" style="grid-column:1/-1"></p>
     </div>
   </section>
 
@@ -582,6 +643,19 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         <div id="heatBody"></div>
       </div>
 
+    </section>
+
+    <section class="card exp-card" aria-label="تصدير التقرير">
+      <div class="plan-head">
+        <h2>تصدير التقرير</h2>
+        <span class="plan-sub" id="expSub"></span>
+      </div>
+      <p class="plan-note">بيتصدّر الفترة اللي مختارة فوق. كل حاجة بتتعمل على جهازك — مفيش حاجة بتطلع لأي مكان.</p>
+      <div class="exp-acts">
+        <button type="button" class="exp-btn" id="expPdf">طباعة / حفظ PDF</button>
+        <button type="button" class="exp-btn" id="expXls">Excel (.xlsx)</button>
+      </div>
+      <p class="cat-msg hidden" id="expMsg" role="status"></p>
     </section>
 
   </div>
@@ -752,6 +826,10 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   <p class="foot">البيانات محفوظة على الجهاز ده بس.</p>
 
 </div>
+
+<div id="printSheet" aria-hidden="true"></div>
+
+<div class="toast hidden" id="toast" role="status"></div>
 
 <script>
 (function(){
@@ -1191,6 +1269,412 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     form.scrollIntoView({ behavior: 'smooth', block: 'start' });
     amountIn.focus();
   }
+
+  /* ---------- أزرار سريعة ---------- */
+  var QK_KEY = 'masareef.basic.quick.v1';
+  var quicks = [];
+  var qEdit = false;
+
+  function loadQuicks(){
+    quicks = [];
+    try {
+      var raw = localStorage.getItem(QK_KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (d && d.items && d.items.length) {
+        quicks = d.items.filter(function(q){ return q && q.name && Number(q.amount) > 0; }).slice(0, 8);
+      }
+    } catch (err) { }
+  }
+
+  function saveQuicks(){
+    try { localStorage.setItem(QK_KEY, JSON.stringify({ v: 1, items: quicks })); } catch (err) { }
+  }
+
+  function quickSuggestions(){
+    var cut = new Date(); cut.setDate(cut.getDate() - 90);
+    var from = isoOf(cut), map = {}, order = [];
+    entries.forEach(function(e){
+      if (e.type !== 'expense' || e.date < from) return;
+      var amt = Math.round(e.amount);
+      if (amt <= 0) return;
+      var k = (e.category || 'بدون تصنيف') + '|' + amt;
+      if (!map[k]) { map[k] = { n: 0, cat: e.category || 'بدون تصنيف', amount: amt }; order.push(k); }
+      map[k].n++;
+    });
+    var names = {};
+    quicks.forEach(function(q){ names[q.name] = true; });
+    return order.map(function(k){ return map[k]; })
+      .filter(function(x){ return x.n >= 2 && !names[x.cat]; })
+      .sort(function(a, b){ return b.n - a.n; })
+      .slice(0, 3);
+  }
+
+  function renderQuicks(){
+    var row = $('qRow');
+    if (!row) return;
+    var html = '';
+    if (!quicks.length) {
+      var sug = quickSuggestions();
+      if (sug.length) {
+        html = '<p class="q-hint">دوس على واحد من دول مرة واحدة — هيتسجل ويتحفظ زرار:</p>'
+          + sug.map(function(s, i){
+              return '<button type="button" class="q-chip sug" data-qsug="' + i + '">＋ ' + esc(s.cat)
+                + ' <b>' + esc(num(s.amount)) + '</b></button>';
+            }).join('');
+      } else {
+        html = '<p class="q-hint">لسه مفيش أزرار. دوس ＋ واعمل زرار لحاجة بتسجلها كل يوم — قهوة، مواصلات، سوبر ماركت.</p>';
+      }
+    } else {
+      html = quicks.map(function(q){
+        return '<button type="button" class="q-chip' + (qEdit ? ' editing' : '') + '" data-qid="' + q.id + '">'
+          + (qEdit ? '<span class="q-del" data-qdel="' + q.id + '" role="button" aria-label="' + esc('احذف ' + q.name) + '">✕</span>' : '')
+          + '<span class="q-n">' + esc(q.name) + '</span><b>' + esc(num(q.amount)) + '</b></button>';
+      }).join('');
+    }
+    html += '<button type="button" class="q-chip add" id="qAdd" aria-label="زرار سريع جديد">＋</button>';
+    row.innerHTML = html;
+    $('qEditBtn').classList.toggle('hidden', !quicks.length);
+    $('qEditBtn').textContent = qEdit ? 'خلصت' : 'تعديل';
+  }
+
+  function recordQuick(name, amount, cat, note){
+    var e = {
+      id: uid(), type: 'expense', amount: money(amount),
+      category: cat || 'بدون تصنيف', note: note || '',
+      date: todayISO(), createdAt: Date.now()
+    };
+    entries.push(e);
+    save();
+    render();
+    toast('اتسجلت «' + name + '» · ' + num(money(amount)) + ' ج.م', e.id);
+  }
+
+  function toast(msg, entryId){
+    var el = $('toast');
+    if (!el) return;
+    el.innerHTML = '<span class="t-msg">' + msg + '</span>'
+      + (entryId ? '<button type="button" class="t-undo" data-undo="' + entryId + '">تراجع</button>' : '')
+      + '<button type="button" class="t-x" aria-label="إغلاق">✕</button>';
+    el.classList.remove('hidden');
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.classList.add('hidden'); }, 6000);
+  }
+
+  (function(){
+    var row = $('qRow');
+    if (!row) return;
+    row.addEventListener('click', function(ev){
+      var t = ev.target;
+      var del = t.closest ? t.closest('[data-qdel]') : null;
+      if (del) {
+        var did = del.getAttribute('data-qdel'), dn = '';
+        quicks.forEach(function(q){ if (q.id === did) dn = q.name; });
+        if (!window.confirm('تشيل زرار «' + dn + '»؟')) return;
+        quicks = quicks.filter(function(q){ return q.id !== did; });
+        saveQuicks();
+        renderQuicks();
+        return;
+      }
+      var add = t.closest ? t.closest('#qAdd') : null;
+      if (add) { openQuickForm(); return; }
+      var sug = t.closest ? t.closest('[data-qsug]') : null;
+      if (sug) {
+        var list = quickSuggestions();
+        var s = list[Number(sug.getAttribute('data-qsug'))];
+        if (!s) return;
+        quicks.push({ id: 'q' + Date.now().toString(36), name: s.cat, amount: money(s.amount), cat: s.cat });
+        saveQuicks();
+        recordQuick(s.cat, s.amount, s.cat, '');
+        renderQuicks();
+        return;
+      }
+      var chip = t.closest ? t.closest('[data-qid]') : null;
+      if (chip) {
+        var qid = chip.getAttribute('data-qid'), q = null;
+        quicks.forEach(function(x){ if (x.id === qid) q = x; });
+        if (!q) return;
+        recordQuick(q.name, q.amount, q.cat, q.name === q.cat ? '' : q.name);
+      }
+    });
+
+    $('qEditBtn').addEventListener('click', function(){
+      qEdit = !qEdit;
+      renderQuicks();
+    });
+
+    $('qSave').addEventListener('click', function(){
+      var name = ($('qName').value || '').replace(/\s+/g, ' ').trim().slice(0, 18);
+      var amt = parseFloat(String($('qAmt').value).replace(',', '.'));
+      if (!name) { qMsg('اكتب اسم للزرار.', 'err'); $('qName').focus(); return; }
+      if (!isFinite(amt) || amt <= 0) { qMsg('اكتب مبلغ أكبر من صفر.', 'err'); $('qAmt').focus(); return; }
+      if (quicks.length >= 8) { qMsg('٨ أزرار كفاية — اشيل واحد الأول.', 'err'); return; }
+      quicks.push({
+        id: 'q' + Date.now().toString(36),
+        name: name,
+        amount: money(amt),
+        cat: $('qCat').value || 'بدون تصنيف'
+      });
+      saveQuicks();
+      closeQuickForm();
+      renderQuicks();
+    });
+
+    $('qCancel').addEventListener('click', closeQuickForm);
+  })();
+
+  function qMsg(text, cls){
+    var el = $('qMsg');
+    if (!el) return;
+    if (!text) { el.className = 'cat-msg hidden'; el.textContent = ''; return; }
+    el.textContent = text;
+    el.className = 'cat-msg ' + (cls || '');
+  }
+
+  function openQuickForm(){
+    qEdit = false;
+    renderQuicks();
+    var sel = $('qCat');
+    sel.innerHTML = catsFor('expense').map(function(c){
+      return '<option value="' + esc(c) + '"' + (c === cat ? ' selected' : '') + '>' + esc(c) + '</option>';
+    }).join('');
+    var cur = parseFloat(String(amountIn.value).replace(',', '.'));
+    $('qAmt').value = (isFinite(cur) && cur > 0) ? cur : '';
+    $('qName').value = (noteIn.value || '').trim().slice(0, 18);
+    $('qForm').classList.remove('hidden');
+    qMsg('', '');
+    $('qName').focus();
+  }
+
+  function closeQuickForm(){
+    $('qForm').classList.add('hidden');
+    qMsg('', '');
+  }
+
+  /* ---------- تصدير التقرير: PDF + Excel ---------- */
+  function reportRows(){
+    var r = periodRange(period);
+    var list = entries.filter(function(e){ return e.date >= r.from && e.date <= r.to; });
+    var sorted = list.slice().sort(function(a, b){
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+    return { range: r, list: sorted, exp: sumOf(list, 'expense'), inc: sumOf(list, 'income') };
+  }
+
+  function updateExpSub(){
+    var el = $('expSub');
+    if (!el) return;
+    var r = periodRange(period);
+    el.textContent = rangeLabel(r.from, r.to);
+  }
+
+  function expMsg(text, cls){
+    var el = $('expMsg');
+    if (!el) return;
+    if (!text) { el.className = 'cat-msg hidden'; el.textContent = ''; return; }
+    el.textContent = text;
+    el.className = 'cat-msg ' + (cls || '');
+  }
+
+  function buildPrintSheet(){
+    var d = reportRows();
+    var spent = d.list.filter(function(e){ return e.type === 'expense'; });
+    var t = catTotals(spent);
+    var cats = t.order.map(function(c){
+      return '<tr><td>' + esc(c) + '</td><td>' + esc(num(t.totals[c])) + ' ج.م</td>'
+        + '<td>' + esc(num(d.exp ? Math.round(t.totals[c] / d.exp * 100) : 0)) + '٪</td></tr>';
+    }).join('');
+    var rows = d.list.map(function(e){
+      return '<tr><td>' + esc(e.date) + '</td>'
+        + '<td>' + (e.type === 'income' ? 'دخل' : 'مصروف') + '</td>'
+        + '<td>' + esc(e.category || 'بدون تصنيف') + '</td>'
+        + '<td>' + esc(e.note || '') + '</td>'
+        + '<td>' + esc(num(e.amount)) + '</td></tr>';
+    }).join('');
+
+    $('printSheet').innerHTML =
+        '<h1>مصاريفي — التقرير</h1>'
+      + '<p class="ps-sub">' + esc(rangeLabel(d.range.from, d.range.to)) + ' · ' + esc(plural(d.list.length)) + '</p>'
+      + '<table class="ps-stats"><tr>'
+      +   '<td><span>إجمالي المصروف</span><b>' + esc(num(d.exp)) + ' ج.م</b></td>'
+      +   '<td><span>إجمالي الدخل</span><b>' + esc(num(d.inc)) + ' ج.م</b></td>'
+      +   '<td><span>الصافي</span><b>' + esc(signed(d.inc - d.exp)) + ' ج.م</b></td>'
+      + '</tr></table>'
+      + (cats ? '<h2>الإنفاق بالتصنيف</h2><table class="ps-t"><thead><tr><th>التصنيف</th><th>المبلغ</th><th>النسبة</th></tr></thead><tbody>' + cats + '</tbody></table>' : '')
+      + (rows ? '<h2>الحركات</h2><table class="ps-t"><thead><tr><th>التاريخ</th><th>النوع</th><th>التصنيف</th><th>ملاحظة</th><th>المبلغ</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="ps-empty">مفيش حركات في الفترة دي.</p>')
+      + '<p class="ps-foot">اتعمل من تطبيق مصاريفي — البيانات على جهازك.</p>';
+  }
+
+  function exportPdf(){
+    var d = reportRows();
+    if (!d.list.length) { expMsg('مفيش حركات في الفترة دي — مفيش حاجة تتصدّر.', 'err'); return; }
+    expMsg('', '');
+    buildPrintSheet();
+    setTimeout(function(){ window.print(); }, 60);
+  }
+
+  /* --- كتابة ملف Excel من غير أي مكتبة --- */
+  var CRC_T = null;
+  function crcTable(){
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  }
+  function crc32(u8){
+    if (!CRC_T) CRC_T = crcTable();
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zipStore(files){
+    var enc = new TextEncoder(), chunks = [], central = [], offset = 0;
+    files.forEach(function(f){
+      var nameB = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data);
+      var lh = new Uint8Array(30 + nameB.length), dv = new DataView(lh.buffer);
+      dv.setUint32(0, 0x04034b50, true);
+      dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true); dv.setUint16(8, 0, true);
+      dv.setUint16(10, 0, true); dv.setUint16(12, 0, true);
+      dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true);
+      dv.setUint16(26, nameB.length, true); dv.setUint16(28, 0, true);
+      lh.set(nameB, 30);
+      chunks.push(lh, data);
+
+      var ch = new Uint8Array(46 + nameB.length), dv2 = new DataView(ch.buffer);
+      dv2.setUint32(0, 0x02014b50, true);
+      dv2.setUint16(4, 20, true); dv2.setUint16(6, 20, true);
+      dv2.setUint16(8, 0x0800, true); dv2.setUint16(10, 0, true);
+      dv2.setUint16(12, 0, true); dv2.setUint16(14, 0, true);
+      dv2.setUint32(16, crc, true); dv2.setUint32(20, data.length, true); dv2.setUint32(24, data.length, true);
+      dv2.setUint16(28, nameB.length, true); dv2.setUint16(30, 0, true); dv2.setUint16(32, 0, true);
+      dv2.setUint16(34, 0, true); dv2.setUint16(36, 0, true); dv2.setUint32(38, 0, true);
+      dv2.setUint32(42, offset, true);
+      ch.set(nameB, 46);
+      central.push(ch);
+      offset += lh.length + data.length;
+    });
+    var cdSize = central.reduce(function(s, c){ return s + c.length; }, 0);
+    var eocd = new Uint8Array(22), dv3 = new DataView(eocd.buffer);
+    dv3.setUint32(0, 0x06054b50, true);
+    dv3.setUint16(8, files.length, true); dv3.setUint16(10, files.length, true);
+    dv3.setUint32(12, cdSize, true); dv3.setUint32(16, offset, true);
+    return new Blob(chunks.concat(central, [eocd]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  function xmlEsc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c];
+    });
+  }
+  function colName(i){
+    var s = '';
+    i++;
+    while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); }
+    return s;
+  }
+  function sheetXml(rows){
+    var body = rows.map(function(row, ri){
+      var cells = row.map(function(v, ci){
+        if (v === null || v === undefined || v === '') return '';
+        var ref = colName(ci) + (ri + 1);
+        if (typeof v === 'number') return '<c r="' + ref + '"><v>' + v + '</v></c>';
+        return '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(v) + '</t></is></c>';
+      }).join('');
+      return '<row r="' + (ri + 1) + '">' + cells + '</row>';
+    }).join('');
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+      + '<sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews>'
+      + '<sheetFormatPr defaultRowHeight="15"/>'
+      + '<cols><col min="1" max="1" width="14" customWidth="1"/><col min="2" max="2" width="12" customWidth="1"/>'
+      + '<col min="3" max="3" width="18" customWidth="1"/><col min="4" max="4" width="30" customWidth="1"/>'
+      + '<col min="5" max="5" width="14" customWidth="1"/></cols>'
+      + '<sheetData>' + body + '</sheetData></worksheet>';
+  }
+  function buildXlsx(rows){
+    var files = [
+      { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        + '<Default Extension="xml" ContentType="application/xml"/>'
+        + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+        + '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+        + '</Types>' },
+      { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+        + '</Relationships>' },
+      { name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        + '<sheets><sheet name="التقرير" sheetId="1" r:id="rId1"/></sheets></workbook>' },
+      { name: 'xl/_rels/workbook.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+        + '</Relationships>' },
+      { name: 'xl/worksheets/sheet1.xml', data: sheetXml(rows) }
+    ];
+    return zipStore(files);
+  }
+
+  function exportXlsx(){
+    var d = reportRows();
+    if (!d.list.length) { expMsg('مفيش حركات في الفترة دي — مفيش حاجة تتصدّر.', 'err'); return; }
+    var rows = [
+      ['مصاريفي — التقرير'],
+      ['الفترة', rangeLabel(d.range.from, d.range.to)],
+      [],
+      ['إجمالي المصروف', Math.round(d.exp * 100) / 100],
+      ['إجمالي الدخل', Math.round(d.inc * 100) / 100],
+      ['الصافي', Math.round((d.inc - d.exp) * 100) / 100],
+      []
+    ];
+    var spent = d.list.filter(function(e){ return e.type === 'expense'; });
+    var t = catTotals(spent);
+    if (t.order.length) {
+      rows.push(['الإنفاق بالتصنيف']);
+      rows.push(['التصنيف', 'المبلغ', 'النسبة %']);
+      t.order.forEach(function(c){
+        rows.push([c, Math.round(t.totals[c] * 100) / 100, d.exp ? Math.round(t.totals[c] / d.exp * 100) : 0]);
+      });
+      rows.push([]);
+    }
+    rows.push(['الحركات']);
+    rows.push(['التاريخ', 'النوع', 'التصنيف', 'ملاحظة', 'المبلغ']);
+    d.list.forEach(function(e){
+      rows.push([e.date, e.type === 'income' ? 'دخل' : 'مصروف', e.category || 'بدون تصنيف', e.note || '', Math.round(e.amount * 100) / 100]);
+    });
+
+    try {
+      var blob = buildXlsx(rows);
+      var stamp = d.range.to;
+      downloadBlob(blob, 'masareef-report-' + stamp + '.xlsx');
+      expMsg('الملف نزل على جهازك.', 'ok');
+    } catch (err) {
+      expMsg('مش عارف أعمل الملف على المتصفح ده.', 'err');
+    }
+  }
+
+  (function(){
+    var pdf = $('expPdf'), xls = $('expXls');
+    if (pdf) pdf.addEventListener('click', exportPdf);
+    if (xls) xls.addEventListener('click', exportXlsx);
+    var t = $('toast');
+    if (t) t.addEventListener('click', function(ev){
+      var u = ev.target.closest ? ev.target.closest('[data-undo]') : null;
+      if (u) {
+        var id = u.getAttribute('data-undo');
+        entries = entries.filter(function(e){ return e.id !== id; });
+        save();
+        render();
+        toast('اتشالت.', null);
+        return;
+      }
+      if (ev.target.closest && ev.target.closest('.t-x')) t.classList.add('hidden');
+    });
+  })();
 
   /* ---------- العرض ---------- */
   function sumOf(list, t){
@@ -1671,6 +2155,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   }
 
   function renderReport(){
+    updateExpSub();
     var r = periodRange(period);
     var list = entries.filter(function(e){ return e.date >= r.from && e.date <= r.to; });
     var exp = sumOf(list, 'expense');
@@ -1776,6 +2261,35 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     };
   }
 
+  function monthPace(){
+    var now = new Date();
+    var dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    return { day: now.getDate(), dim: dim };
+  }
+
+  function paceFor(c){
+    var lim = budgets[c] || 0, spent = (spentByCat()[c] || 0);
+    var p = monthPace();
+    if (!lim || spent <= 0 || p.day < 3) return null;
+    var proj = spent / p.day * p.dim;
+    if (proj <= lim) return null;
+    return { cat: c, proj: proj, over: proj - lim };
+  }
+
+  function paceProjections(){
+    var out = [];
+    Object.keys(budgets).forEach(function(c){
+      var p = paceFor(c);
+      if (p) out.push(p);
+    });
+    out.sort(function(a, b){
+      var ra = budgets[a.cat] ? a.over / budgets[a.cat] : 0;
+      var rb = budgets[b.cat] ? b.over / budgets[b.cat] : 0;
+      return rb - ra;
+    });
+    return out;
+  }
+
   function renderBudgets(){
     var spent = spentByCat();
     var cats = catsFor('expense').slice();
@@ -1797,7 +2311,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       var lim = budgets[c] || 0;
       var w = lim ? Math.min(100, Math.round(s.pct * 100)) : 0;
       var fill = s.state === 'over' ? ' over' : (s.state === 'warn' ? ' warn' : '');
-      var meta, badge = '';
+      var meta, badge = '', paceHtml = '';
       if (!lim) {
         meta = (spent[c] || 0) > 0 ? 'صرفت <b>' + num(spent[c]) + '</b> ج.م الشهر ده' : 'مفيش ميزانية لسه';
       } else if (s.state === 'over') {
@@ -1805,6 +2319,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         badge = '<span class="bud-badge over">تعديت بـ ' + num(money(s.spent - lim)) + ' ج.م</span>';
       } else {
         meta = 'صرفت <b>' + num(s.spent) + '</b> من ' + num(lim) + ' ج.م · فاضل ' + num(money(lim - s.spent)) + ' ج.م';
+        var pj = paceFor(c);
+        if (pj) paceHtml = '<div class="bud-pace">بالمعدل ده هتخلص الشهر بـ <b>' + num(Math.round(pj.proj)) + '</b> ج.م</div>';
         if (s.state === 'warn') badge = '<span class="bud-badge warn">قربت · <bdi>' + num(Math.round(s.pct * 100)) + '٪</bdi></span>';
       }
       return '<div class="bud-row">'
@@ -1812,7 +2328,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         + '<label class="bud-set"><input type="number" inputmode="decimal" min="0" step="0.01" data-bud="' + esc(c) + '" value="' + (lim ? lim : '') + '" placeholder="بدون" aria-label="' + esc('ميزانية ' + c) + '"><span>ج.م</span></label>'
         + '</div>'
         + '<div class="bud-track"><span class="bud-fill' + fill + '" style="width:' + w + '%"></span></div>'
-        + '<div class="bud-meta"><span>' + meta + '</span>' + badge + '</div>'
+        + '<div class="bud-meta"><span>' + meta + '</span>' + badge + '</div>' + paceHtml
         + '</div>';
     }).join('');
   }
@@ -1836,6 +2352,13 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     near.slice(0, over.length ? 1 : 2).forEach(function(s){
       lines.push(esc(s.cat) + ' قربت من الميزانية · فاضل ' + esc(num(money(s.lim - s.spent))) + ' ج.م');
     });
+
+    if (!over.length) {
+      var pjA = paceProjections();
+      if (pjA.length) {
+        lines.push('بالمعدل ده ' + esc(pjA[0].cat) + ' هتخلص الشهر بـ ' + esc(num(Math.round(pjA[0].proj))) + ' ج.م — تعدي الحد بـ ' + esc(num(Math.round(pjA[0].over))));
+      }
+    }
 
     var late = [], soon = [];
     obls.forEach(function(o){
@@ -3014,6 +3537,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       challenges: chs,
       sim: sim,
       academy: aca.done,
+      quick: quicks,
       salary: { amount: sal.amount, pct: sal.pct }
     };
   }
@@ -3126,6 +3650,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       obls: (d.obligations || []).length,
       wish: (d.wishlist || []).length,
       academy: Object.keys(d.academy || {}).length,
+      quick: (d.quick || []).length,
       salary: (d.salary && Number(d.salary.amount)) || 0
     };
   }
@@ -3188,6 +3713,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     loadChs();
     loadSim();
     loadAca();
+    loadQuicks();
     syncSimInputs();
     renderAca();
     $('salAmount').value = sal.amount > 0 ? sal.amount : '';
@@ -3207,6 +3733,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       chs: JSON.stringify({ v: 1, items: chs }),
       sim: JSON.stringify({ v: 1, monthly: sim.monthly, rate: sim.rate, infl: sim.infl }),
       aca: JSON.stringify({ v: 1, done: aca.done }),
+      qk: JSON.stringify({ v: 1, items: quicks }),
       sal: JSON.stringify({ v: 1, amount: sal.amount, pct: sal.pct })
     };
   }
@@ -3223,6 +3750,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       localStorage.setItem(CH_KEY, sn.chs);
       localStorage.setItem(SIM_KEY, sn.sim);
       localStorage.setItem(AC_KEY, sn.aca);
+      localStorage.setItem(QK_KEY, sn.qk);
       localStorage.setItem(SAL_KEY, sn.sal);
       reloadAll();
       return true;
@@ -3249,6 +3777,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       localStorage.setItem(CH_KEY, JSON.stringify({ v: 1, items: d.challenges || [] }));
       localStorage.setItem(SIM_KEY, JSON.stringify({ v: 1, monthly: (d.sim && d.sim.monthly) || 0, rate: (d.sim && d.sim.rate) || 10, infl: (d.sim && d.sim.infl) || 10 }));
       localStorage.setItem(AC_KEY, JSON.stringify({ v: 1, done: d.academy || {} }));
+      localStorage.setItem(QK_KEY, JSON.stringify({ v: 1, items: d.quick || [] }));
       localStorage.setItem(SAL_KEY, JSON.stringify({
         v: 1,
         amount: (d.salary && d.salary.amount) || 0,
@@ -3334,6 +3863,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     renderList();
     renderReport();
     renderPlan();
+    renderQuicks();
   }
 
   load();
@@ -3347,7 +3877,9 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   loadChs();
   loadSim();
   loadAca();
+  loadQuicks();
   renderAca();
+  renderQuicks();
   if (sal.amount > 0) $('salAmount').value = sal.amount;
   syncSimInputs();
   setType('expense');
