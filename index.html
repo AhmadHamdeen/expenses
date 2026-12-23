@@ -84,6 +84,8 @@ input:focus,select:focus{outline:none;border-color:var(--accent);background:var(
 .day-group{background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;overflow:hidden}
 .day-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;background:var(--head-bg);border-bottom:1px solid var(--line-2);font-size:13px;font-weight:700;color:var(--text-1b)}
 .entry{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line-3)}
+.entry.is-flash{background:#FFF6DC;box-shadow:inset 0 0 0 2px #E5C46B;border-radius:12px;transition:background .25s}
+.go-btn{font:inherit;font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);border:1px solid transparent;border-radius:10px;padding:7px 10px;cursor:pointer;white-space:nowrap}
 .entry:last-child{border-bottom:0}
 .entry-main{flex:1 1 auto;min-width:0}
 .entry-cat{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -946,7 +948,7 @@ body{transition:background-color .18s ease,color .18s ease}
       items.forEach(function(e){
         var isInc = e.type === 'income';
         var meta = [e.subject, e.who].filter(Boolean).join(' · ');
-        html += '<div class="entry">'
+        html += '<div class="entry" data-row="' + e.id + '">'
               + '<div class="entry-main">'
               + '<div class="entry-cat">' + esc(e.category || 'بدون تصنيف') + '</div>'
               + (meta ? '<div class="entry-note">' + esc(meta) + '</div>' : '')
@@ -1438,20 +1440,55 @@ body{transition:background-color .18s ease,color .18s ease}
       items.forEach(function(e){
         var isInc = e.type === 'income';
         var meta = [e.subject, e.who].filter(Boolean).join(' · ');
-        html += '<div class="entry">'
+        html += '<div class="entry" data-row="' + e.id + '">'
               + '<div class="entry-main">'
               + '<div class="entry-cat">' + esc(e.category || 'بدون تصنيف') + '</div>'
               + (meta ? '<div class="entry-note">' + esc(meta) + '</div>' : '')
               + (e.note ? '<div class="entry-note">' + esc(e.note) + '</div>' : '')
               + '</div>'
               + '<div class="entry-side"><div class="entry-amt ' + (isInc ? 'inc' : 'exp') + '">'
-              + '<span dir="ltr">' + (isInc ? '+' : '−') + esc(num(e.amount)) + '</span></div></div>'
+              + '<span dir="ltr">' + (isInc ? '+' : '−') + esc(num(e.amount)) + '</span></div>'
+              + '<button type="button" class="go-btn" data-go="' + e.id + '">اذهب للحركة</button></div>'
               + '</div>';
       });
       html += '</div>';
     });
     $('repListRows').innerHTML = html;
   }
+
+  function goToEntry(id){
+    var item = null;
+    entries.forEach(function(e){ if (e.id === id) item = e; });
+    if (!item) return;
+
+    setMonthFromDate(item.date);
+
+    var mine = monthEntries().slice().sort(function(a, b){
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+    var idx = -1;
+    for (var i = 0; i < mine.length; i++) { if (mine[i].id === id) idx = i; }
+    if (idx >= 0 && listShown < idx + 1) listShown = Math.ceil((idx + 1) / 4) * 4;
+
+    setView('mov');
+    renderAll();
+
+    var row = document.querySelector('#list .entry[data-row="' + id + '"]');
+    if (!row) return;
+    if (row.scrollIntoView) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    row.classList.add('is-flash');
+    setTimeout(function(){ row.classList.remove('is-flash'); }, 2800);
+  }
+
+  (function(){
+    var host = document.getElementById('repListRows');
+    if (host) host.addEventListener('click', function(ev){
+      var b = ev.target.closest ? ev.target.closest('button[data-go]') : null;
+      if (!b) return;
+      goToEntry(b.getAttribute('data-go'));
+    });
+  })();
 
   (function(){
     var b = document.getElementById('repMoreBtn');
