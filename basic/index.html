@@ -269,6 +269,20 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .sl-two .v{display:block;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .sl-note{margin:8px 0 0;font-size:11px;color:var(--muted);line-height:1.65}
 
+/* النسخ الاحتياطي */
+.bk-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bk-btn{font:inherit;font-size:14px;font-weight:700;color:var(--on-accent);background:var(--accent);border:1px solid var(--accent);border-radius:11px;min-height:46px;cursor:pointer}
+.bk-btn:active{background:var(--accent-2)}
+.bk-btn.ghost{color:var(--text-2);background:#fff;border-color:var(--line)}
+.bk-prev{margin-top:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.bk-prev .bk-file{font-size:11.5px;color:var(--muted);margin:0 0 8px;word-break:break-all;line-height:1.5}
+.bk-prev ul{list-style:none;margin:0 0 10px;padding:0}
+.bk-prev li{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:5px 0;border-bottom:1px solid var(--line-2)}
+.bk-prev li:last-child{border-bottom:0}
+.bk-prev li b{font-variant-numeric:tabular-nums}
+.bk-warn{margin:0 0 10px;font-size:12px;font-weight:700;color:#8A6114;background:#FBF3E2;border:1px solid #EEDDB6;border-radius:9px;padding:8px 10px;line-height:1.6}
+.bk-warn.danger{color:var(--neg);background:var(--neg-soft);border-color:var(--neg-line)}
+
 /* الصحة المالية */
 .health{display:flex;gap:14px;align-items:center}
 .hs-ring{position:relative;flex:0 0 auto;width:92px;height:92px}
@@ -550,6 +564,21 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       </div>
       <div id="salAlloc"></div>
       <div id="salLeft"></div>
+    </section>
+
+    <section class="card plan-card" aria-labelledby="bkTitle">
+      <div class="plan-head">
+        <h2 id="bkTitle">النسخ الاحتياطي</h2>
+        <span class="plan-sub" id="bkSub"></span>
+      </div>
+      <p class="plan-note">صدّر كل بياناتك في ملف واحد واسترجعها في أي وقت أو على أي جهاز.</p>
+      <div class="bk-acts">
+        <button type="button" class="bk-btn" id="btnExport">صدّر نسخة</button>
+        <button type="button" class="bk-btn ghost" id="btnImport">استورد نسخة</button>
+      </div>
+      <input type="file" id="bkFile" accept="application/json,.json" class="hidden" aria-label="ملف النسخة الاحتياطية">
+      <p class="cat-msg hidden" id="bkMsg" role="status"></p>
+      <div class="bk-prev hidden" id="bkPrev"></div>
     </section>
 
   </div>
@@ -2050,6 +2079,256 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     sal.pct[k] = Math.round(v * 10) / 10;
     saveSal();
     renderSalary();
+  });
+
+  /* ---------- النسخ الاحتياطي ---------- */
+  var BK_APP = 'masareef-basic';
+  var pendingBackup = null;
+  var undoSnapshot = null;
+
+  function buildBackup(){
+    return {
+      app: BK_APP,
+      v: 1,
+      exportedAt: new Date().toISOString(),
+      entries: entries,
+      cats: { expense: customCats.expense.slice(), income: customCats.income.slice() },
+      budgets: budgets,
+      goals: goals,
+      obligations: obls,
+      salary: { amount: sal.amount, pct: sal.pct }
+    };
+  }
+
+  function bkStatus(text, cls){
+    var el = $('bkMsg');
+    if (!text) { el.className = 'cat-msg hidden'; el.textContent = ''; return; }
+    el.textContent = text;
+    el.className = 'cat-msg ' + (cls || '');
+  }
+
+  function downloadBlob(blob, name){
+    try {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){
+        try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) { }
+      }, 1500);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function doExport(){
+    var data = buildBackup();
+    var name = 'masareef-backup-' + todayISO() + '.json';
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var file = null;
+    try { file = new File([blob], name, { type: 'application/json' }); } catch (e) { file = null; }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'نسخة مصاريفي' }).then(function(){
+        bkStatus('النسخة جاهزة: ' + name, 'ok');
+      }).catch(function(err){
+        if (err && err.name === 'AbortError') { bkStatus('', ''); return; }
+        if (downloadBlob(blob, name)) bkStatus('النسخة اتنزلت: ' + name, 'ok');
+        else bkStatus('مش عارف أحفظ الملف على الجهاز ده.', 'err');
+      });
+      return;
+    }
+    if (downloadBlob(blob, name)) bkStatus('النسخة اتنزلت: ' + name, 'ok');
+    else bkStatus('مش عارف أحفظ الملف على الجهاز ده.', 'err');
+  }
+
+  function validBackup(d){
+    if (!d || typeof d !== 'object') return 'الملف مش نسخة من مصاريفي.';
+    if (d.app !== BK_APP) return 'الملف ده مش من تطبيق مصاريفي الأساسي.';
+    if (!Array.isArray(d.entries)) return 'الملف ناقصه الحركات.';
+    return '';
+  }
+
+  function backupCounts(d){
+    var exp = 0, inc = 0;
+    (d.entries || []).forEach(function(e){ if (e && e.type === 'income') inc++; else exp++; });
+    return {
+      entries: (d.entries || []).length,
+      exp: exp,
+      inc: inc,
+      cats: ((d.cats && d.cats.expense) || []).length + ((d.cats && d.cats.income) || []).length,
+      budgets: Object.keys(d.budgets || {}).length,
+      goals: (d.goals || []).length,
+      obls: (d.obligations || []).length,
+      salary: (d.salary && Number(d.salary.amount)) || 0
+    };
+  }
+
+  function bkDate(iso){
+    try { return DTF.format(new Date(iso)); } catch (e) { return ''; }
+  }
+
+  function showPreview(d, fname){
+    var c = backupCounts(d);
+    var when = d.exportedAt ? bkDate(d.exportedAt) : '';
+    var cur = {
+      entries: entries.length,
+      goals: goals.length,
+      obls: obls.length,
+      budgets: Object.keys(budgets).length
+    };
+    var hasData = cur.entries || cur.goals || cur.obls || cur.budgets;
+    var rows = [
+      ['الحركات', num(c.entries) + (c.entries ? ' (مصروف ' + num(c.exp) + ' · دخل ' + num(c.inc) + ')' : '')],
+      ['تصنيفات مضافة', num(c.cats)],
+      ['ميزانيات', num(c.budgets)],
+      ['أهداف ادخار', num(c.goals)],
+      ['التزامات', num(c.obls)],
+      ['الراتب', c.salary ? num(c.salary) + ' ج.م' : 'مش محدد']
+    ];
+    $('bkPrev').innerHTML =
+        '<p class="bk-file">' + esc(fname) + (when ? ' · اتعملت في ' + esc(when) : '') + '</p>'
+      + '<ul>' + rows.map(function(r){
+          return '<li><span>' + r[0] + '</span><b>' + r[1] + '</b></li>';
+        }).join('') + '</ul>'
+      + (hasData
+          ? '<p class="bk-warn danger">هيستبدل اللي عندك دلوقتي ('
+            + esc(num(cur.entries)) + ' حركة، ' + esc(num(cur.goals)) + ' هدف، '
+            + esc(num(cur.obls)) + ' التزام، ' + esc(num(cur.budgets)) + ' ميزانية). مفيش دمج، والبيانات اللي عندك هتتشال.</p>'
+          : '<p class="bk-warn">مفيش بيانات عندك دلوقتي، فالاستيراد هيملا التطبيق من الملف.</p>')
+      + '<div class="bk-acts">'
+      + '<button type="button" class="bk-btn" id="bkConfirm">استبدل بياناتي</button>'
+      + '<button type="button" class="bk-btn ghost" id="bkCancel">إلغاء</button>'
+      + '</div>';
+    $('bkPrev').classList.remove('hidden');
+    pendingBackup = d;
+    bkStatus('', '');
+  }
+
+  function reloadAll(){
+    load();
+    loadCats();
+    loadBudgets();
+    loadGoals();
+    loadObls();
+    loadSal();
+    $('salAmount').value = sal.amount > 0 ? sal.amount : '';
+    setType('expense');
+    render();
+  }
+
+  function snapshotNow(){
+    return {
+      entries: JSON.stringify({ v: 1, entries: entries }),
+      cats: JSON.stringify({ v: 1, expense: customCats.expense, income: customCats.income }),
+      budgets: JSON.stringify({ v: 1, items: budgets }),
+      goals: JSON.stringify({ v: 1, goals: goals }),
+      obls: JSON.stringify({ v: 1, items: obls }),
+      sal: JSON.stringify({ v: 1, amount: sal.amount, pct: sal.pct })
+    };
+  }
+
+  function restoreSnapshot(sn){
+    try {
+      localStorage.setItem(KEY, sn.entries);
+      localStorage.setItem(CATS_KEY, sn.cats);
+      localStorage.setItem(BUD_KEY, sn.budgets);
+      localStorage.setItem(GOAL_KEY, sn.goals);
+      localStorage.setItem(OBL_KEY, sn.obls);
+      localStorage.setItem(SAL_KEY, sn.sal);
+      reloadAll();
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function applyBackup(d){
+    var c = backupCounts(d);
+    var when = d.exportedAt ? bkDate(d.exportedAt) : '';
+    undoSnapshot = snapshotNow();
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ v: 1, entries: d.entries }));
+      localStorage.setItem(CATS_KEY, JSON.stringify({
+        v: 1,
+        expense: (d.cats && d.cats.expense) || [],
+        income: (d.cats && d.cats.income) || []
+      }));
+      localStorage.setItem(BUD_KEY, JSON.stringify({ v: 1, items: d.budgets || {} }));
+      localStorage.setItem(GOAL_KEY, JSON.stringify({ v: 1, goals: d.goals || [] }));
+      localStorage.setItem(OBL_KEY, JSON.stringify({ v: 1, items: d.obligations || [] }));
+      localStorage.setItem(SAL_KEY, JSON.stringify({
+        v: 1,
+        amount: (d.salary && d.salary.amount) || 0,
+        pct: (d.salary && d.salary.pct) || SAL_DEF
+      }));
+    } catch (err) {
+      undoSnapshot = null;
+      bkStatus('مش عارف أكتب البيانات على الجهاز ده.', 'err');
+      return;
+    }
+    pendingBackup = null;
+    reloadAll();
+    $('bkPrev').innerHTML =
+        '<p class="bk-warn">اترجعت نسخة ' + (when ? esc(when) + ' · ' : '') + esc(num(c.entries)) + ' حركة، '
+      + esc(num(c.goals)) + ' هدف، ' + esc(num(c.obls)) + ' التزام.</p>'
+      + '<div class="bk-acts"><button type="button" class="bk-btn ghost" id="bkUndo">تراجع عن الاستيراد</button></div>';
+    $('bkPrev').classList.remove('hidden');
+    bkStatus('البيانات اترجعت من الملف.', 'ok');
+  }
+
+  $('btnExport').addEventListener('click', doExport);
+  $('btnImport').addEventListener('click', function(){
+    var f = $('bkFile');
+    f.value = '';
+    bkStatus('', '');
+    f.click();
+  });
+
+  $('bkFile').addEventListener('change', function(ev){
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      var d = null;
+      try { d = JSON.parse(String(rd.result)); } catch (e) {
+        $('bkPrev').classList.add('hidden');
+        bkStatus('الملف ده مش مقروء، مش نسخة صالحة.', 'err');
+        return;
+      }
+      var bad = validBackup(d);
+      if (bad) {
+        $('bkPrev').classList.add('hidden');
+        pendingBackup = null;
+        bkStatus(bad, 'err');
+        return;
+      }
+      showPreview(d, f.name || 'backup.json');
+    };
+    rd.onerror = function(){ bkStatus('مش عارف أقرا الملف ده.', 'err'); };
+    rd.readAsText(f);
+  });
+
+  $('bkPrev').addEventListener('click', function(ev){
+    var t = ev.target;
+    if (t.closest && t.closest('#bkConfirm')) {
+      if (!pendingBackup) return;
+      applyBackup(pendingBackup);
+      return;
+    }
+    if (t.closest && t.closest('#bkCancel')) {
+      pendingBackup = null;
+      $('bkPrev').classList.add('hidden');
+      $('bkPrev').innerHTML = '';
+      bkStatus('', '');
+      return;
+    }
+    if (t.closest && t.closest('#bkUndo')) {
+      if (!undoSnapshot) return;
+      var ok = restoreSnapshot(undoSnapshot);
+      undoSnapshot = null;
+      $('bkPrev').classList.add('hidden');
+      $('bkPrev').innerHTML = '';
+      bkStatus(ok ? 'رجعت بياناتك اللي كانت قبل الاستيراد.' : 'مش عارف أرجع البيانات القديمة.', ok ? 'ok' : 'err');
+    }
   });
 
   function render(){
