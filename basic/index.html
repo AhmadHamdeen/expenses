@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="AH Expenses">
 <meta name="theme-color" content="#0B0B0C">
+<meta name="app-version" content="2026-12-23.1">
 <meta name="format-detection" content="telephone=no">
 <title>مصاريفي — النسخة الأساسية</title>
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
@@ -318,6 +319,12 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .q-form .q-f{display:block;margin:0}
 .q-acts{grid-column:1/-1;display:flex;gap:8px}
 .q-acts .mini{flex:1}
+.upd-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:70;display:flex;align-items:center;gap:10px;
+  background:var(--accent);color:var(--on-accent);border-radius:13px;padding:10px 12px;
+  box-shadow:0 10px 26px rgba(11,11,12,.28);font-size:13px}
+.upd-bar .upd-t{flex:1;line-height:1.5;font-weight:600}
+.upd-bar .upd-go{font:inherit;font-size:13px;font-weight:700;color:var(--accent);background:#fff;border:0;border-radius:10px;padding:9px 14px;cursor:pointer}
+.upd-bar .upd-x{font:inherit;font-size:12px;color:rgba(255,255,255,.8);background:none;border:0;padding:6px;cursor:pointer}
 .toast{position:fixed;inset-inline:12px;bottom:14px;z-index:60;display:flex;align-items:center;gap:10px;background:#1d1f1c;color:#fff;border-radius:13px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13px}
 .toast .t-msg{flex:1;line-height:1.5}
 .toast .t-undo{font:inherit;font-size:13px;font-weight:700;color:#9fe3b0;background:none;border:0;padding:4px 2px;cursor:pointer}
@@ -833,6 +840,12 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 </div>
 
 <div id="printSheet" aria-hidden="true"></div>
+
+<div class="upd-bar hidden" id="updBar" role="status">
+  <span class="upd-t">فيه نسخة جديدة من التطبيق</span>
+  <button type="button" class="upd-go" id="updGo">تحديث</button>
+  <button type="button" class="upd-x" id="updLater" aria-label="بعدين">✕</button>
+</div>
 
 <div class="toast hidden" id="toast" role="status"></div>
 
@@ -1680,6 +1693,58 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       if (ev.target.closest && ev.target.closest('.t-x')) t.classList.add('hidden');
     });
   })();
+
+  /* ---------- تحديث النسخة (service worker) ---------- */
+  var swReg = null, swWaiting = null, swReloading = false;
+
+  function showUpdateBar(worker){
+    swWaiting = worker;
+    var bar = $('updBar');
+    if (bar) bar.classList.remove('hidden');
+  }
+
+  function hideUpdateBar(){
+    var bar = $('updBar');
+    if (bar) bar.classList.add('hidden');
+  }
+
+  function initSW(){
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+
+    navigator.serviceWorker.register('sw.js', { scope: './' }).then(function(reg){
+      swReg = reg;
+      if (reg.waiting && navigator.serviceWorker.controller) showUpdateBar(reg.waiting);
+      reg.addEventListener('updatefound', function(){
+        var nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', function(){
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdateBar(nw);
+        });
+      });
+    }).catch(function(){});
+
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if (swReloading) { swReloading = false; location.reload(); }
+    });
+
+    document.addEventListener('visibilitychange', function(){
+      if (document.visibilityState === 'visible' && swReg) swReg.update().catch(function(){});
+    });
+
+    setInterval(function(){
+      if (swReg) swReg.update().catch(function(){});
+    }, 30 * 60 * 1000);
+
+    var go = $('updGo'), later = $('updLater');
+    if (go) go.addEventListener('click', function(){
+      if (!swWaiting) { location.reload(); return; }
+      swReloading = true;
+      swWaiting.postMessage({ type: 'SKIP_WAITING' });
+      setTimeout(function(){ if (swReloading) { swReloading = false; location.reload(); } }, 2500);
+    });
+    if (later) later.addEventListener('click', hideUpdateBar);
+  }
 
   /* ---------- العرض ---------- */
   function sumOf(list, t){
@@ -3891,6 +3956,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   dateIn.value = todayISO();
   dateIn.max = todayISO();
   render();
+  initSW();
 })();
 </script>
 </body>
