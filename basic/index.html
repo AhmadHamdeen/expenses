@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="AH Expenses">
 <meta name="theme-color" content="#0B0B0C">
-<meta name="app-version" content="2026-12-23.1">
+<meta name="app-version" content="2026-12-23.2">
 <meta name="format-detection" content="telephone=no">
 <title>مصاريفي — النسخة الأساسية</title>
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
@@ -319,6 +319,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .q-form .q-f{display:block;margin:0}
 .q-acts{grid-column:1/-1;display:flex;gap:8px}
 .q-acts .mini{flex:1}
+.foot .ver{display:inline-block;margin-inline-start:6px;font-size:10.5px;color:var(--muted);opacity:.75}
 .upd-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:70;display:flex;align-items:center;gap:10px;
   background:var(--accent);color:var(--on-accent);border-radius:13px;padding:10px 12px;
   box-shadow:0 10px 26px rgba(11,11,12,.28);font-size:13px}
@@ -835,7 +836,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
   </div>
 
-  <p class="foot">البيانات محفوظة على الجهاز ده بس.</p>
+  <p class="foot">البيانات محفوظة على الجهاز ده بس.<span class="ver" id="appVer"></span></p>
 
 </div>
 
@@ -3956,6 +3957,10 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   dateIn.value = todayISO();
   dateIn.max = todayISO();
   render();
+  (function(){
+    var mv = document.querySelector('meta[name="app-version"]');
+    if (mv && $('appVer')) $('appVer').textContent = '· نسخة ' + mv.content;
+  })();
   initSW();
 })();
 </script>
