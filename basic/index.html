@@ -270,6 +270,28 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .sl-two .v{display:block;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .sl-note{margin:8px 0 0;font-size:11px;color:var(--muted);line-height:1.65}
 
+/* التحديات */
+.ch-row{padding:11px 0;border-bottom:1px solid var(--line-2)}
+.ch-row:first-child{padding-top:0}
+.ch-row:last-child{border-bottom:0;padding-bottom:0}
+.ch-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.ch-name{font-size:14px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-pct{font-size:12.5px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ch-meta{margin:6px 0 0;font-size:11.5px;color:var(--muted);line-height:1.75;font-variant-numeric:tabular-nums}
+.ch-meta b{color:var(--text);font-weight:700}
+.ch-meta .good{color:var(--accent);font-weight:700}
+.ch-meta .bad{color:var(--neg);font-weight:700}
+.ch-acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.ch-acts button{font:inherit;font-size:12px;font-weight:700;border-radius:10px;height:34px;padding:0 11px;cursor:pointer;white-space:nowrap}
+.ch-acts .b-main{color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line)}
+.ch-acts .b-drop{color:var(--text-2);background:#fff;border:1px solid var(--line)}
+.ch-addrow{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:8px}
+.ch-addrow input{min-height:44px;background:#fff;padding:8px 10px}
+.ch-tpl{display:grid;gap:8px;margin-top:12px}
+.ch-tpl button{font:inherit;font-size:13.5px;font-weight:700;text-align:start;color:var(--accent);background:var(--surface-2);border:1px dashed var(--accent-line);border-radius:11px;min-height:46px;padding:8px 12px;cursor:pointer;line-height:1.5}
+.ch-tpl button span{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:2px}
+.ch-done{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;color:var(--accent);background:var(--accent-soft);margin-top:6px}
+
 /* كشف التسريبات */
 .lk-row{padding:11px 0;border-bottom:1px solid var(--line-2)}
 .lk-row:first-child{padding-top:0}
@@ -650,6 +672,26 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       </div>
       <p class="plan-note">بدور على المصاريف اللي بتتكرر كل شهر بنفس المبلغ تقريبًا، وبقولك تكلفتها في السنة. مش بسمّي حاجة اشتراك غير لما توافق.</p>
       <div id="lkList"></div>
+    </section>
+
+    <section class="card plan-card" aria-labelledby="chTitle">
+      <div class="plan-head">
+        <h2 id="chTitle">التحديات والمكافآت</h2>
+        <span class="plan-sub" id="chSub"></span>
+      </div>
+      <p class="plan-note">تحديات بتتحسب من بياناتك. الأساسيات (أكل، دوا، إيجار) مش جزء من التوفير — التحدي عن الزيادة بس.</p>
+      <div id="chList"></div>
+      <div class="ch-tpl" id="chTemplates"></div>
+      <div class="goal-form hidden" id="chForm">
+        <div class="g-full"><input id="chName" type="text" maxlength="34" placeholder="اسم التحدي" aria-label="اسم التحدي" autocomplete="off"></div>
+        <div><span class="flabel">المبلغ المستهدف</span><input id="chTarget" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-label="المبلغ المستهدف"></div>
+        <div><span class="flabel">المدة بالأيام</span><input id="chDays" type="number" inputmode="numeric" min="1" max="365" value="30" aria-label="المدة بالأيام"></div>
+        <div class="g-actions">
+          <button type="button" class="mini" id="chSave">ابدأ التحدي</button>
+          <button type="button" class="mini ghost" id="chCancel">إلغاء</button>
+        </div>
+        <p class="cat-msg hidden g-full" id="chMsg" role="status"></p>
+      </div>
     </section>
 
   </div>
@@ -1956,6 +1998,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   function renderPlan(){
     renderBudgets();
     renderLeaks();
+    renderChallenges();
     renderWishlist();
     renderObligations();
     renderGoals();
@@ -2154,6 +2197,284 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     sal.pct[k] = Math.round(v * 10) / 10;
     saveSal();
     renderSalary();
+  });
+
+  /* ---------- التحديات ---------- */
+  var CH_KEY = 'masareef.basic.challenges.v1';
+  var chs = [];
+  var chAddId = null;
+
+  function loadChs(){
+    chs = [];
+    try {
+      var raw = localStorage.getItem(CH_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      var arr = (data && Array.isArray(data.items)) ? data.items : (Array.isArray(data) ? data : []);
+      chs = arr.filter(function(c){
+        return c && typeof c.name === 'string' && c.name;
+      }).map(function(c){
+        return {
+          id: (typeof c.id === 'string' && c.id) ? c.id : uid(),
+          type: (c.type === 'cut' || c.type === 'save' || c.type === 'custom') ? c.type : 'budget',
+          name: c.name.slice(0, 34),
+          cat: (typeof c.cat === 'string') ? c.cat : '',
+          target: Math.max(0, Number(c.target) || 0),
+          days: Math.max(1, Math.round(Number(c.days) || 30)),
+          start: (/^\d{4}-\d{2}-\d{2}$/.test(c.start || '')) ? c.start : todayISO(),
+          saved: Math.max(0, Number(c.saved) || 0),
+          baseline: Math.max(0, Number(c.baseline) || 0),
+          createdAt: Number(c.createdAt) || 0
+        };
+      });
+    } catch (err) { chs = []; }
+  }
+
+  function saveChs(){
+    try { localStorage.setItem(CH_KEY, JSON.stringify({ v: 1, items: chs })); } catch (err) { }
+  }
+
+  function monthKeyOffset(n){
+    var d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() + n);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1);
+  }
+
+  function avgMonthExpense(cat, months){
+    var total = 0, used = 0;
+    for (var i = 1; i <= months; i++) {
+      var mk = monthKeyOffset(-i);
+      var sum = 0, any = false;
+      entries.forEach(function(e){
+        if (e.type !== 'expense' || e.date.slice(0, 7) !== mk) return;
+        if (cat && (e.category || '') !== cat) return;
+        sum += e.amount; any = true;
+      });
+      if (any) { total += sum; used++; }
+    }
+    return used ? money(total / used) : 0;
+  }
+
+  function catSpentThisMonth(cat){
+    var m = monthKey(), sum = 0;
+    entries.forEach(function(e){
+      if (e.type !== 'expense' || e.date.slice(0, 7) !== m) return;
+      if (cat && (e.category || '') !== cat) return;
+      sum += e.amount;
+    });
+    return money(sum);
+  }
+
+  function dayTotal(iso){
+    var sum = 0;
+    entries.forEach(function(e){
+      if (e.type === 'expense' && e.date === iso) sum += e.amount;
+    });
+    return sum;
+  }
+
+  function chProgress(c){
+    var now = new Date();
+    var start = parseISO(c.start);
+    var daysIn = Math.max(0, Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - start) / 86400000));
+
+    if (c.type === 'budget') {
+      var bCats = Object.keys(budgets);
+      var budgetTotal = bCats.reduce(function(s, k){ return s + budgets[k]; }, 0);
+      var daily = budgetTotal ? budgetTotal / daysInMonth(now.getFullYear(), now.getMonth()) : 0;
+      var streak = 0, d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      for (var i = 0; i < 400; i++) {
+        var iso = isoOf(d);
+        if (iso < c.start) break;
+        if (daily > 0 && dayTotal(iso) <= daily) streak++;
+        else break;
+        d.setDate(d.getDate() - 1);
+      }
+      var overCats = bCats.filter(function(k){ return (spentByCat()[k] || 0) > budgets[k]; });
+      return {
+        pct: Math.min(1, (daysIn + 1) / c.days),
+        meta: 'اليوم <b>' + esc(num(Math.min(c.days, daysIn + 1))) + '</b> من ' + esc(num(c.days))
+            + (daily > 0 ? ' · حدك اليومي ' + esc(num(money(daily))) + ' ج.م' : ' · محتاج ميزانية علشان أحسب')
+            + '<br>' + (streak > 0
+                ? '<span class="good">' + esc(num(streak)) + ' يوم متتالي جوه الحد</span>'
+                : (dayTotal(isoOf(now)) > 0 ? '<span class="bad">النهاردة فوق الحد اليومي</span>' : 'لسه محتاج تسجل مصروف النهاردة'))
+            + (overCats.length ? ' · <span class="bad">خرجت عن: ' + esc(overCats.join('، ')) + '</span>' : ''),
+        done: daysIn + 1 >= c.days
+      };
+    }
+
+    if (c.type === 'cut') {
+      var base = c.baseline || avgMonthExpense(c.cat, 3);
+      var spent = catSpentThisMonth(c.cat);
+      var target = money(base * 0.7);
+      var saved = money(Math.max(0, base - spent));
+      var over = spent > target;
+      return {
+        pct: target > 0 ? Math.min(1, spent / target) : 0,
+        inverse: true,
+        over: over,
+        meta: base > 0
+          ? esc(c.cat || 'كل المصاريف') + ' · المعتاد <b>' + esc(num(base)) + '</b> ج.م في الشهر · هدفك تخلص تحت <b>' + esc(num(target)) + '</b> ج.م'
+            + '<br>صرفت <b>' + esc(num(spent)) + '</b> ج.م لحد دلوقتي'
+            + (over ? ' · <span class="bad">عديت الهدف بـ ' + esc(num(money(spent - target))) + ' ج.م</span>'
+                    : (saved > 0 ? ' · <span class="good">موفّر ' + esc(num(saved)) + ' ج.م عن المعتاد</span>' : ''))
+          : 'مفيش شهور كافية لنفس التصنيف علشان أحسب المعتاد.',
+        done: base > 0 && daysIn >= c.days && !over
+      };
+    }
+
+    var savedAmt = c.saved;
+    var pct = c.target > 0 ? Math.min(1, savedAmt / c.target) : 0;
+    var daysLeft = c.days - daysIn;
+    return {
+      pct: pct,
+      meta: 'جمعت <b>' + esc(num(savedAmt)) + '</b> من <b>' + esc(num(c.target)) + '</b> ج.م'
+          + (daysLeft > 0 ? ' · فاضل <b>' + esc(num(daysLeft)) + '</b> يوم' : ' · المدة خلصت'),
+      done: c.target > 0 && savedAmt >= c.target
+    };
+  }
+
+  var CH_TPL = [
+    { type: 'budget', name: '٣٠ يوم جوه الميزانية', hint: 'متعديش الحد اليومي لمدة شهر', days: 30 },
+    { type: 'cut', name: 'قلّل مصروف طعام ٣٠٪', hint: 'مقارنة بمتوسط آخر ٣ شهور', days: 30, cat: 'طعام' },
+    { type: 'save', name: 'ابنِ صندوق الطوارئ', hint: '٣ شهور من مصروفك المعتاد', days: 90 }
+  ];
+
+  function startTemplate(i){
+    var t = CH_TPL[i];
+    var target = 0;
+    if (t.type === 'save') {
+      target = money(avgMonthExpense('', 3) * 3) || 0;
+    }
+    var c = {
+      id: uid(), type: t.type, name: t.name, cat: t.cat || '', target: target,
+      days: t.days, start: todayISO(), saved: 0,
+      baseline: t.type === 'cut' ? avgMonthExpense(t.cat || '', 3) : 0,
+      createdAt: Date.now()
+    };
+    chs.push(c);
+    saveChs();
+    renderChallenges();
+  }
+
+  function renderChallenges(){
+    var el = $('chList'), tpl = $('chTemplates');
+    var active = chs.filter(function(c){ return !chProgress(c).done; });
+    var done = chs.filter(function(c){ return chProgress(c).done; });
+    $('chSub').textContent = active.length ? esc(num(active.length)) + ' شغال' : '';
+
+    if (!chs.length) {
+      el.innerHTML = '<div class="empty"><b>مفيش تحديات لسه</b><p>اختار تحدي من اللي تحت، أو اعمل واحد بمزاجك. التقدم بيتحسب لوحده من حركاتك.</p></div>';
+    } else {
+      el.innerHTML = chs.map(function(c){
+        var p = chProgress(c);
+        var addRow = (chAddId === c.id && (c.type === 'save' || c.type === 'custom'))
+          ? '<div class="ch-addrow"><input type="number" inputmode="decimal" min="0" step="0.01" id="chAddAmt" placeholder="المبلغ اللي ضفته" aria-label="المبلغ اللي ضفته"><button type="button" class="mini" data-chsave="' + c.id + '">تم</button></div>'
+          : '';
+        return '<div class="ch-row">'
+          + '<div class="ch-top"><span class="ch-name">' + esc(c.name) + '</span>'
+          + '<span class="ch-pct">' + (p.inverse ? 'صرفت ' : '') + '<bdi>' + esc(num(Math.round(p.pct * 100))) + '٪</bdi></span></div>'
+          + '<div class="bud-track"><span class="bud-fill' + (p.over ? ' over' : (p.done ? '' : ' warn')) + '" style="width:' + Math.round(p.pct * 100) + '%"></span></div>'
+          + '<p class="ch-meta">' + p.meta + '</p>'
+          + (p.done ? '<span class="ch-done">تم ✓</span>' : '')
+          + '<div class="ch-acts">'
+          + ((c.type === 'save' || c.type === 'custom')
+              ? '<button type="button" class="b-main" data-chadd="' + c.id + '">' + (chAddId === c.id ? 'إلغاء' : '＋ أضفت مبلغ') + '</button>'
+              : '')
+          + '<button type="button" class="b-drop" data-chdel="' + c.id + '">حذف</button>'
+          + '</div>' + addRow + '</div>';
+      }).join('');
+    }
+
+    var taken = {};
+    chs.forEach(function(c){ taken[c.name] = 1; });
+    tpl.innerHTML = CH_TPL.map(function(t, i){
+      if (taken[t.name]) return '';
+      return '<button type="button" data-tpl="' + i + '">' + esc(t.name) + '<span>' + esc(t.hint) + '</span></button>';
+    }).join('') + '<button type="button" data-tpl="new">＋ تحدي من عندك<span>اسم ومبلغ ومدة، والتقدم بإيدك</span></button>';
+  }
+
+  var chForm = $('chForm'), chNameIn = $('chName'), chTargetIn = $('chTarget'),
+      chDaysIn = $('chDays'), chMsg = $('chMsg');
+
+  function showChMsg(text, cls){
+    chMsg.textContent = text;
+    chMsg.className = 'cat-msg g-full ' + (cls || '');
+  }
+
+  $('chTemplates').addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('button[data-tpl]') : null;
+    if (!b) return;
+    var v = b.getAttribute('data-tpl');
+    if (v === 'new') {
+      chForm.classList.remove('hidden');
+      chMsg.className = 'cat-msg g-full hidden';
+      chNameIn.value = '';
+      chTargetIn.value = '';
+      chDaysIn.value = '30';
+      try { chNameIn.focus(); } catch (e) { }
+      return;
+    }
+    startTemplate(parseInt(v, 10) || 0);
+  });
+
+  $('chCancel').addEventListener('click', function(){ chForm.classList.add('hidden'); });
+
+  $('chSave').addEventListener('click', function(){
+    var name = cleanCatName(chNameIn.value) || 'تحدي';
+    var target = parseFloat(String(chTargetIn.value).replace(',', '.'));
+    if (!isFinite(target) || target <= 0) { showChMsg('اكتب المبلغ المستهدف.', 'err'); chTargetIn.focus(); return; }
+    var days = Math.round(Number(chDaysIn.value));
+    if (!isFinite(days) || days < 1) days = 30;
+    if (days > 365) days = 365;
+    chs.push({
+      id: uid(), type: 'custom', name: name, cat: '', target: money(target),
+      days: days, start: todayISO(), saved: 0, baseline: 0, createdAt: Date.now()
+    });
+    saveChs();
+    chForm.classList.add('hidden');
+    renderChallenges();
+  });
+
+  $('chList').addEventListener('click', function(ev){
+    var t = ev.target;
+    var add = t.closest ? t.closest('button[data-chadd]') : null;
+    if (add) {
+      var id = add.getAttribute('data-chadd');
+      chAddId = (chAddId === id) ? null : id;
+      renderChallenges();
+      if (chAddId) { var inp = $('chAddAmt'); if (inp) { try { inp.focus(); } catch (e) { } } }
+      return;
+    }
+    var sv = t.closest ? t.closest('button[data-chsave]') : null;
+    if (sv) {
+      var cid = sv.getAttribute('data-chsave');
+      var inp2 = $('chAddAmt');
+      var v = inp2 ? parseFloat(String(inp2.value).replace(',', '.')) : NaN;
+      if (!isFinite(v) || v <= 0) { if (inp2) inp2.focus(); return; }
+      chs = chs.map(function(c){
+        if (c.id !== cid) return c;
+        c.saved = money(c.saved + money(v));
+        return c;
+      });
+      chAddId = null;
+      saveChs();
+      renderChallenges();
+      return;
+    }
+    var del = t.closest ? t.closest('button[data-chdel]') : null;
+    if (del) {
+      var did = del.getAttribute('data-chdel');
+      var item = null;
+      chs.forEach(function(c){ if (c.id === did) item = c; });
+      if (!item) return;
+      if (!window.confirm('تحذف تحدي «' + item.name + '»؟')) return;
+      chs = chs.filter(function(c){ return c.id !== did; });
+      if (chAddId === did) chAddId = null;
+      saveChs();
+      renderChallenges();
+    }
   });
 
   /* ---------- كشف التسريبات ---------- */
@@ -2475,6 +2796,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       obligations: obls,
       wishlist: wish,
       leaks: leakMarks,
+      challenges: chs,
       salary: { amount: sal.amount, pct: sal.pct }
     };
   }
@@ -2645,6 +2967,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     loadSal();
     loadWish();
     loadLeaks();
+    loadChs();
     $('salAmount').value = sal.amount > 0 ? sal.amount : '';
     setType('expense');
     render();
@@ -2659,6 +2982,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       obls: JSON.stringify({ v: 1, items: obls }),
       wish: JSON.stringify({ v: 1, items: wish }),
       leaks: JSON.stringify({ v: 1, marks: leakMarks }),
+      chs: JSON.stringify({ v: 1, items: chs }),
       sal: JSON.stringify({ v: 1, amount: sal.amount, pct: sal.pct })
     };
   }
@@ -2672,6 +2996,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       localStorage.setItem(OBL_KEY, sn.obls);
       localStorage.setItem(WL_KEY, sn.wish);
       localStorage.setItem(LEAK_KEY, sn.leaks);
+      localStorage.setItem(CH_KEY, sn.chs);
       localStorage.setItem(SAL_KEY, sn.sal);
       reloadAll();
       return true;
@@ -2695,6 +3020,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       localStorage.setItem(OBL_KEY, JSON.stringify({ v: 1, items: d.obligations || [] }));
       localStorage.setItem(WL_KEY, JSON.stringify({ v: 1, items: d.wishlist || [] }));
       localStorage.setItem(LEAK_KEY, JSON.stringify({ v: 1, marks: d.leaks || {} }));
+      localStorage.setItem(CH_KEY, JSON.stringify({ v: 1, items: d.challenges || [] }));
       localStorage.setItem(SAL_KEY, JSON.stringify({
         v: 1,
         amount: (d.salary && d.salary.amount) || 0,
@@ -2790,6 +3116,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   loadSal();
   loadWish();
   loadLeaks();
+  loadChs();
   if (sal.amount > 0) $('salAmount').value = sal.amount;
   setType('expense');
   dateIn.value = todayISO();
