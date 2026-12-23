@@ -270,6 +270,21 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .sl-two .v{display:block;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .sl-note{margin:8px 0 0;font-size:11px;color:var(--muted);line-height:1.65}
 
+/* المحاكي */
+.sim-in{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.sim-in .f{display:block}
+.sim-in .flabel{font-size:11px;margin-bottom:4px}
+.sim-in input{min-height:42px;padding:8px;font-size:14px;font-weight:700;text-align:left;font-variant-numeric:tabular-nums}
+.sim-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.sim-table th{font-size:11px;font-weight:600;color:var(--muted);text-align:start;padding:0 0 6px;border-bottom:1px solid var(--line-2)}
+.sim-table td{font-size:12.5px;padding:8px 0;border-bottom:1px solid var(--line-2);text-align:start}
+.sim-table tr:last-child td{border-bottom:0}
+.sim-table td.n{font-weight:700}
+.sim-table td.real{color:var(--accent);font-weight:700}
+.sim-table td.less{color:var(--neg)}
+.sim-notes{margin:10px 0 0;font-size:11px;color:var(--muted);line-height:1.75}
+.sim-notes b{color:var(--text-2)}
+
 /* التحديات */
 .ch-row{padding:11px 0;border-bottom:1px solid var(--line-2)}
 .ch-row:first-child{padding-top:0}
@@ -692,6 +707,20 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         </div>
         <p class="cat-msg hidden g-full" id="chMsg" role="status"></p>
       </div>
+    </section>
+
+    <section class="card plan-card" aria-labelledby="simTitle">
+      <div class="plan-head">
+        <h2 id="simTitle">المستقبل بالأرقام</h2>
+        <span class="plan-sub" id="simSub"></span>
+      </div>
+      <p class="plan-note">لو حجزت مبلغ كل شهر، يبقى كام بعد سنة و٣ و٥ و١٠ سنين — بالاسمي وبعد ما نحسب الغلا.</p>
+      <div class="sim-in">
+        <label class="f"><span class="flabel">كل شهر</span><input id="simMonthly" type="number" inputmode="decimal" min="0" step="50" placeholder="0" aria-label="المبلغ الشهري"></label>
+        <label class="f"><span class="flabel">عائد سنوي ٪</span><input id="simRate" type="number" inputmode="decimal" min="0" max="40" step="0.5" aria-label="العائد السنوي"></label>
+        <label class="f"><span class="flabel">تضخم سنوي ٪</span><input id="simInfl" type="number" inputmode="decimal" min="0" max="60" step="0.5" aria-label="التضخم السنوي"></label>
+      </div>
+      <div id="simBody"></div>
     </section>
 
   </div>
@@ -1999,6 +2028,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     renderBudgets();
     renderLeaks();
     renderChallenges();
+    renderSim();
     renderWishlist();
     renderObligations();
     renderGoals();
@@ -2197,6 +2227,85 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     sal.pct[k] = Math.round(v * 10) / 10;
     saveSal();
     renderSalary();
+  });
+
+  /* ---------- المحاكي ---------- */
+  var SIM_KEY = 'masareef.basic.sim.v1';
+  var sim = { monthly: 0, rate: 10, infl: 10 };
+  var SIM_YEARS = [1, 3, 5, 10];
+
+  function loadSim(){
+    sim = { monthly: 0, rate: 10, infl: 10 };
+    try {
+      var raw = localStorage.getItem(SIM_KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (!d) return;
+      sim.monthly = Math.max(0, Number(d.monthly) || 0);
+      sim.rate = Math.min(40, Math.max(0, Number(d.rate) || 0));
+      sim.infl = Math.min(60, Math.max(0, Number(d.infl) || 0));
+    } catch (err) { }
+  }
+
+  function saveSim(){
+    try { localStorage.setItem(SIM_KEY, JSON.stringify({ v: 1, monthly: sim.monthly, rate: sim.rate, infl: sim.infl })); } catch (err) { }
+  }
+
+  function fvNominal(monthly, annualPct, years){
+    var n = years * 12, r = annualPct / 100 / 12;
+    if (!r) return monthly * n;
+    return monthly * (Math.pow(1 + r, n) - 1) / r;
+  }
+
+  function renderSim(){
+    var m = sim.monthly;
+    if (!(m > 0)) {
+      var pctSum = (Number(sal.pct.sav) || 0);
+      var guess = sal.amount > 0 ? Math.round(sal.amount * pctSum / 100) : 0;
+      $('simBody').innerHTML = '<div class="empty"><b>اكتب مبلغ شهري</b><p>'
+        + (guess > 0 ? 'على حسب توزيع راتبك، مخصص الادخار عندك ' + esc(num(guess)) + ' ج.م في الشهر — تقدر تبدأ بيه.'
+                     : 'حط أي مبلغ تقدر عليه، ولو صغير — الأرقام هتوضح الفرق.')
+        + '</p></div>';
+      $('simSub').textContent = '';
+      return;
+    }
+    var rows = SIM_YEARS.map(function(y){
+      var nom = fvNominal(m, sim.rate, y);
+      var real = nom / Math.pow(1 + sim.infl / 100, y);
+      var put = m * 12 * y;
+      return { y: y, nom: nom, real: real, put: put };
+    });
+    $('simSub').textContent = 'لو حجزت ' + esc(num(m)) + ' ج.م كل شهر';
+    $('simBody').innerHTML =
+        '<table class="sim-table"><thead><tr><th>بعد</th><th>حطيت</th><th>بالاسمي</th><th>بقيمة النهاردة</th></tr></thead><tbody>'
+      + rows.map(function(r){
+          return '<tr><td>' + (r.y === 1 ? 'سنة' : r.y === 3 ? '٣ سنين' : r.y === 5 ? '٥ سنين' : esc(num(r.y)) + ' سنين') + '</td>'
+            + '<td>' + esc(num(money(r.put))) + '</td>'
+            + '<td class="n">' + esc(num(money(r.nom))) + '</td>'
+            + '<td class="real' + (r.real < r.put ? ' less' : '') + '">' + esc(num(money(r.real))) + '</td></tr>';
+        }).join('')
+      + '</tbody></table>'
+      + '<p class="sim-notes">الحساب بيفترض إنك بتحجز نفس المبلغ كل شهر من غير ما تسحبه، بعائد <b>' + esc(num(sim.rate)) + '٪</b> في السنة وتضخم <b>' + esc(num(sim.infl)) + '٪</b>، '
+      + 'ومفيش مصاريف ولا ضرائب. العمود الأخير بيوريك القيمة بفلوس النهاردة بعد الغلا. '
+      + 'دي أرقام تقديرية للتوضيح، مش وعد بعائد، والعائد الحقيقي ممكن يزيد أو يقل أو يبقى خسارة.</p>';
+  }
+
+  function syncSimInputs(){
+    $('simMonthly').value = sim.monthly > 0 ? sim.monthly : '';
+    $('simRate').value = sim.rate;
+    $('simInfl').value = sim.infl;
+  }
+
+  ['simMonthly', 'simRate', 'simInfl'].forEach(function(id){
+    $(id).addEventListener('change', function(){
+      var v = parseFloat(String(this.value).replace(',', '.'));
+      if (!isFinite(v) || v < 0) v = 0;
+      if (id === 'simMonthly') sim.monthly = money(v);
+      else if (id === 'simRate') sim.rate = Math.min(40, v);
+      else sim.infl = Math.min(60, v);
+      saveSim();
+      renderSim();
+    });
   });
 
   /* ---------- التحديات ---------- */
@@ -2797,6 +2906,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       wishlist: wish,
       leaks: leakMarks,
       challenges: chs,
+      sim: sim,
       salary: { amount: sal.amount, pct: sal.pct }
     };
   }
@@ -2968,6 +3078,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     loadWish();
     loadLeaks();
     loadChs();
+    loadSim();
+    syncSimInputs();
     $('salAmount').value = sal.amount > 0 ? sal.amount : '';
     setType('expense');
     render();
@@ -2983,6 +3095,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       wish: JSON.stringify({ v: 1, items: wish }),
       leaks: JSON.stringify({ v: 1, marks: leakMarks }),
       chs: JSON.stringify({ v: 1, items: chs }),
+      sim: JSON.stringify({ v: 1, monthly: sim.monthly, rate: sim.rate, infl: sim.infl }),
       sal: JSON.stringify({ v: 1, amount: sal.amount, pct: sal.pct })
     };
   }
@@ -2997,6 +3110,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       localStorage.setItem(WL_KEY, sn.wish);
       localStorage.setItem(LEAK_KEY, sn.leaks);
       localStorage.setItem(CH_KEY, sn.chs);
+      localStorage.setItem(SIM_KEY, sn.sim);
       localStorage.setItem(SAL_KEY, sn.sal);
       reloadAll();
       return true;
@@ -3021,6 +3135,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       localStorage.setItem(WL_KEY, JSON.stringify({ v: 1, items: d.wishlist || [] }));
       localStorage.setItem(LEAK_KEY, JSON.stringify({ v: 1, marks: d.leaks || {} }));
       localStorage.setItem(CH_KEY, JSON.stringify({ v: 1, items: d.challenges || [] }));
+      localStorage.setItem(SIM_KEY, JSON.stringify({ v: 1, monthly: (d.sim && d.sim.monthly) || 0, rate: (d.sim && d.sim.rate) || 10, infl: (d.sim && d.sim.infl) || 10 }));
       localStorage.setItem(SAL_KEY, JSON.stringify({
         v: 1,
         amount: (d.salary && d.salary.amount) || 0,
@@ -3117,7 +3232,9 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   loadWish();
   loadLeaks();
   loadChs();
+  loadSim();
   if (sal.amount > 0) $('salAmount').value = sal.amount;
+  syncSimInputs();
   setType('expense');
   dateIn.value = todayISO();
   dateIn.max = todayISO();
