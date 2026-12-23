@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="AH Expenses">
 <meta name="theme-color" content="#0B0B0C">
-<meta name="app-version" content="2026-12-23.8">
+<meta name="app-version" content="2026-12-23.9">
 <meta name="format-detection" content="telephone=no">
 <title>مصاريفي — النسخة الأساسية</title>
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
@@ -135,6 +135,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .rep-list{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line-2)}
 .rep-list .list-head{margin-bottom:6px}
 .rep-list h3{margin:0;font-size:13.5px;font-weight:700;color:var(--text)}
+.rep-sel{width:100%;font:inherit;font-size:15px;color:var(--text);background:#FBFCFC;border:1px solid var(--line);border-radius:11px;padding:11px 12px;min-height:48px;margin:0 0 10px}
 .rep-search-row{display:flex;align-items:stretch;gap:8px;margin:0 0 10px}
 .rep-search-row input{flex:1 1 auto;min-width:0}
 .rep-search-clear{flex:0 0 auto;min-width:66px;padding:0 12px;min-height:48px}
@@ -642,6 +643,10 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         <button type="button" class="pchip" data-period="lastMonth">الشهر اللي فات</button>
         <button type="button" class="pchip" data-period="year">السنة</button>
       </div>
+      <label class="flabel rep-q-label" for="repCat">التصنيف</label>
+      <select id="repCat" class="rep-sel" aria-label="فلتر التصنيف">
+        <option value="all">كل التصنيفات</option>
+      </select>
       <label class="flabel rep-q-label" for="repSearch">بحث بالكلمة المفتاحية</label>
       <div class="rep-search-row">
         <input id="repSearch" type="search" aria-label="بحث في التصنيفات أو الملاحظات" placeholder="ابحث في التصنيفات أو الملاحظات" autocomplete="off">
@@ -907,6 +912,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   var view = 'mov';
   var period = 'month';
   var repQuery = '';
+  var repCat = 'all';
+  var repCatSig = '';
   var repListShown = 4;
   var repListKey = '';
 
@@ -1510,7 +1517,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   /* ---------- تصدير التقرير: PDF + Excel ---------- */
   function reportRows(){
     var r = periodRange(period);
-    var list = entries.filter(function(e){ return e.date >= r.from && e.date <= r.to && matchesQuery(e); });
+    var list = entries.filter(function(e){ return e.date >= r.from && e.date <= r.to && matchesCat(e) && matchesQuery(e); });
     var sorted = list.slice().sort(function(a, b){
       if (a.date !== b.date) return a.date < b.date ? 1 : -1;
       return (b.createdAt || 0) - (a.createdAt || 0);
@@ -1894,6 +1901,12 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     return String(repQuery || '').trim().toLowerCase();
   }
 
+  function catOf(e){ return e.category || 'بدون تصنيف'; }
+
+  function matchesCat(e){
+    return repCat === 'all' || catOf(e) === repCat;
+  }
+
   function matchesQuery(e){
     var q = repQ();
     if (!q) return true;
@@ -1903,7 +1916,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
   function expensesIn(r){
     return entries.filter(function(e){
-      return e.type === 'expense' && e.date >= r.from && e.date <= r.to && matchesQuery(e);
+      return e.type === 'expense' && e.date >= r.from && e.date <= r.to && matchesCat(e) && matchesQuery(e);
     });
   }
 
@@ -2293,17 +2306,38 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     $('heatBody').innerHTML = html;
   }
 
+  function fillRepCat(){
+    var sel = $('repCat');
+    if (!sel) return;
+    var seen = {}, items = [];
+    entries.forEach(function(e){
+      var c = catOf(e);
+      if (!seen[c]) { seen[c] = 1; items.push(c); }
+    });
+    items.sort(function(a, b){ return a.localeCompare(b, 'ar'); });
+    var sig = items.join('|');
+    if (sig === repCatSig) { sel.value = repCat; return; }
+    repCatSig = sig;
+    var html = '<option value="all">كل التصنيفات</option>';
+    items.forEach(function(c){ html += '<option value="' + esc(c) + '">' + esc(c) + '</option>'; });
+    sel.innerHTML = html;
+    if (repCat !== 'all' && items.indexOf(repCat) < 0) repCat = 'all';
+    sel.value = repCat;
+  }
+
   function renderReport(){
     updateExpSub();
+    fillRepCat();
     var r = periodRange(period);
-    var list = entries.filter(function(e){ return e.date >= r.from && e.date <= r.to && matchesQuery(e); });
+    var list = entries.filter(function(e){ return e.date >= r.from && e.date <= r.to && matchesCat(e) && matchesQuery(e); });
     var exp = sumOf(list, 'expense');
     var inc = sumOf(list, 'income');
     var net = inc - exp;
 
     $('repRange').textContent = rangeLabel(r.from, r.to)
       + (list.length ? ' · ' + plural(list.length)
-         : (repQ() ? ' · مفيش نتايج لـ «' + repQuery.trim() + '»' : ' · مفيش حركات'));
+         : (repQ() ? ' · مفيش نتايج لـ «' + repQuery.trim() + '»'
+            : (repCat !== 'all' ? ' · مفيش حركات في «' + repCat + '»' : ' · مفيش حركات')));
     $('repStats').innerHTML =
         statCard('إجمالي المصروف', signed(-exp) + ' ج.م')
       + statCard('إجمالي الدخل', signed(inc) + ' ج.م', inc > 0 ? 'inc' : '')
@@ -2333,10 +2367,10 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     var sec = $('repListSec');
     if (!sec) return;
     var q = repQ();
-    if (!q) { sec.classList.add('hidden'); return; }
+    if (!q && repCat === 'all') { sec.classList.add('hidden'); return; }
     sec.classList.remove('hidden');
 
-    var key = q + '|' + period;
+    var key = q + '|' + period + '|' + repCat;
     if (key !== repListKey) { repListKey = key; repListShown = 4; }
 
     var sorted = list.slice().sort(function(a, b){
@@ -2409,6 +2443,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     for (var i = 0; i < all.length; i++) {
       all[i].classList.toggle('is-on', all[i] === b);
     }
+    renderReport();
+  });
+
+  $('repCat').addEventListener('change', function(){
+    repCat = $('repCat').value || 'all';
     renderReport();
   });
 
