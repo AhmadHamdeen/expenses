@@ -22,6 +22,8 @@
   --neg:#B4472F; --neg-soft:#FDF3F0; --neg-line:#F3DDD6;
   --track:#EFF3F1;
   --focus:rgba(31,111,92,.12);
+  --pie-1:#1F6F5C; --pie-2:#C08A2E; --pie-3:#2F7E9E; --pie-4:#B4472F;
+  --pie-5:#6A5F9E; --pie-6:#7A8C2F; --pie-7:#A8526E; --pie-8:#5C7A8A;
 }
 html{background:var(--bg);-webkit-text-size-adjust:100%}
 body{
@@ -107,17 +109,52 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .pchip{font:inherit;font-size:13.5px;font-weight:600;color:var(--text-2);background:#FBFCFC;border:1px solid var(--line);border-radius:999px;min-height:38px;padding:0 13px;cursor:pointer;white-space:nowrap}
 .pchip.is-on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .rep-range{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
-.rep-rows{border-top:1px solid var(--line-2)}
-.rep-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line-2)}
-.rep-row:last-child{border-bottom:0;padding-bottom:2px}
-.rep-row .rl{font-size:14px;font-weight:600;color:var(--text-2)}
-.rep-row .rv{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.rep-row .rv.exp{color:var(--neg)}
-.rep-row .rv.inc{color:var(--accent)}
-.rep-row.total .rl{font-size:15px;font-weight:700;color:var(--text)}
-.rep-row.total .rv{font-size:19px}
-.rep-row .rv.pos{color:var(--accent)}
-.rep-row .rv.neg{color:var(--neg)}
+.rep-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rstat{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px}
+.rstat .l{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.rstat .v{display:block;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rstat .v.inc{color:var(--accent)}
+.rstat .v.neg{color:var(--neg)}
+.pie-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+.pie-donut{position:relative;width:152px;height:152px;flex:0 0 auto}
+.pie-donut svg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
+.pie-bg{fill:none;stroke:var(--track);stroke-width:14}
+.pie-seg{fill:none;stroke-width:14;stroke-linecap:butt}
+.pie-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;pointer-events:none}
+.pie-cap{font-size:10px;color:var(--muted)}
+.pie-total{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.pie-cur{font-size:10px;color:var(--muted);font-weight:600}
+.pie-legend{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column}
+.pl-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line-2)}
+.pl-row:last-child{border-bottom:0;padding-bottom:0}
+.pl-dot{flex:0 0 auto;width:9px;height:9px;border-radius:3px}
+.pl-name{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-val{flex:0 0 auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl-val b{font-weight:700;color:var(--text)}
+.pl-pct{flex:0 0 34px;text-align:left;font-size:11px;color:var(--muted);white-space:nowrap}
+.rep-sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--line-2)}
+.rep-sec h3{margin:0 0 10px;font-size:13.5px;font-weight:700;color:var(--text-2)}
+.cat-row{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.cat-row:last-child{margin-bottom:0}
+.cat-name{flex:0 0 72px;font-size:13px;font-weight:600;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-track{flex:1 1 auto;height:10px;background:var(--track);border-radius:99px;overflow:hidden}
+.cat-fill{display:block;height:100%;background:var(--accent);border-radius:99px;min-width:5px}
+.cat-val{flex:0 0 auto;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dmax{margin:0 0 4px;font-size:11px;color:var(--muted)}
+.dchart{display:flex;align-items:flex-end;gap:3px;height:104px}
+.dcol{flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.dbar{width:100%;background:var(--accent);border-radius:4px 4px 2px 2px;min-height:3px}
+.dbar.zero{background:var(--track);min-height:2px}
+.dlabels{display:flex;gap:3px;margin-top:6px}
+.dlab{flex:1 1 0;min-width:0;text-align:center;font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.analysis .an-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-2);font-size:13.5px}
+.analysis .an-row:last-child{border-bottom:0;padding-bottom:0}
+.an-k{flex:0 0 auto;color:var(--muted)}
+.an-v{min-width:0;font-weight:600;text-align:left}
+.an-v.pos{color:var(--accent)}
+.an-v.neg{color:var(--neg)}
+.an-note{margin:8px 0 0;font-size:11.5px;color:var(--muted)}
+.rep-none{margin-top:14px;padding:14px;text-align:center;font-size:12.5px;color:var(--muted);background:var(--surface-2);border:1px dashed var(--line);border-radius:12px}
 
 @media (min-width:700px){
   .wrap{max-width:520px;padding-top:22px}
@@ -210,11 +247,26 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         <button type="button" class="pchip" data-period="year">السنة</button>
       </div>
       <p class="rep-range" id="repRange">—</p>
-      <div class="rep-rows">
-        <div class="rep-row"><span class="rl">مصروف</span><span class="rv exp" id="repExp">٠ ج.م</span></div>
-        <div class="rep-row"><span class="rl">دخل</span><span class="rv inc" id="repInc">٠ ج.م</span></div>
-        <div class="rep-row total"><span class="rl">الفرق</span><span class="rv" id="repNet">٠ ج.م</span></div>
+      <div class="rep-stats" id="repStats"></div>
+
+      <div id="repCharts">
+        <div class="rep-sec">
+          <h3 id="pieTitle">الإنفاق بالتصنيف</h3>
+          <div id="pieHost"></div>
+        </div>
+
+        <div class="rep-sec" id="dailySec">
+          <h3 id="dailyTitle">الإنفاق اليومي</h3>
+          <div id="dailyChart"></div>
+        </div>
+
+        <div class="rep-sec" id="analysisSec">
+          <h3>تحليل</h3>
+          <div class="analysis" id="analysis"></div>
+          <p class="an-note" id="anNote"></p>
+        </div>
       </div>
+
     </section>
 
   </div>
@@ -509,6 +561,185 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     return DTF.format(f) + ' – ' + DTF.format(t);
   }
 
+  function expensesIn(r){
+    return entries.filter(function(e){
+      return e.type === 'expense' && e.date >= r.from && e.date <= r.to;
+    });
+  }
+
+  function catTotals(list){
+    var totals = {}, order = [];
+    list.forEach(function(e){
+      var c = e.category || 'بدون تصنيف';
+      if (!totals[c]) { totals[c] = 0; order.push(c); }
+      totals[c] += e.amount;
+    });
+    order.sort(function(a, b){ return totals[b] - totals[a]; });
+    return { totals: totals, order: order };
+  }
+
+  function renderPie(list){
+    var host = $('pieHost'), note = $('pieTitle');
+    if (!list.length) {
+      note.textContent = 'الإنفاق بالتصنيف';
+      host.innerHTML = '<div class="rep-none">مفيش مصروف في الفترة دي.</div>';
+      return;
+    }
+    var t = catTotals(list);
+    var total = t.order.reduce(function(s, c){ return s + t.totals[c]; }, 0);
+
+    var R = 46, C = 2 * Math.PI * R, off = 0;
+    var segs = '<circle class="pie-bg" cx="60" cy="60" r="' + R + '"></circle>';
+    var leg = '';
+    t.order.forEach(function(k, i){
+      var v = t.totals[k];
+      var frac = total > 0 ? v / total : 0;
+      var len = C * frac;
+      var gap = t.order.length > 1 ? Math.min(2.4, len * 0.15) : 0;
+      var dash = Math.max(0.8, len - gap);
+      var col = 'var(--pie-' + (i % 8 + 1) + ')';
+      segs += '<circle class="pie-seg" cx="60" cy="60" r="' + R + '" stroke="' + col + '"'
+            + ' stroke-dasharray="' + dash.toFixed(2) + ' ' + (C - dash).toFixed(2) + '"'
+            + ' stroke-dashoffset="' + (-off).toFixed(2) + '"></circle>';
+      off += len;
+      leg += '<li class="pl-row">'
+           + '<span class="pl-dot" style="background:' + col + '"></span>'
+           + '<span class="pl-name">' + esc(k) + '</span>'
+           + '<span class="pl-val"><b>' + esc(num(v)) + '</b> ج.م</span>'
+           + '<span class="pl-pct"><bdi>' + esc(num(Math.round(frac * 100))) + '٪</bdi></span>'
+           + '</li>';
+    });
+
+    note.textContent = t.order.length === 1 ? 'الإنفاق بالتصنيف · تصنيف واحد' : 'الإنفاق بالتصنيف · ' + num(t.order.length) + ' تصنيفات';
+    host.innerHTML = '<div class="pie-wrap"><div class="pie-donut">'
+      + '<svg viewBox="0 0 120 120" role="img" aria-label="' + esc('توزيع الإنفاق على ' + t.order.length + ' تصنيف') + '">'
+      + segs + '</svg>'
+      + '<div class="pie-center"><span class="pie-cap">إجمالي الإنفاق</span>'
+      + '<span class="pie-total">' + esc(num(total)) + '</span>'
+      + '<span class="pie-cur">ج.م</span></div>'
+      + '</div>'
+      + '<ul class="pie-legend">' + leg + '</ul></div>';
+  }
+
+  function renderDailyChart(r){
+    var sec = $('dailySec');
+    var useMonths = period === 'year';
+    var from = parseISO(r.from), to = parseISO(r.to);
+    var labels = [], values = [], i, iso, sum, cur;
+
+    if (useMonths) {
+      var y = to.getFullYear();
+      for (i = 0; i <= to.getMonth(); i++) {
+        sum = 0;
+        entries.forEach(function(e){
+          if (e.type !== 'expense') return;
+          var p = e.date.split('-');
+          if (+p[0] === y && (+p[1] - 1) === i) sum += e.amount;
+        });
+        labels.push(num(i + 1));
+        values.push(sum);
+      }
+    } else {
+      var days = Math.round((to - from) / 86400000) + 1;
+      if (days < 2) { sec.classList.add('hidden'); $('dailyChart').innerHTML = ''; return; }
+      for (cur = new Date(from); cur <= to; cur.setDate(cur.getDate() + 1)) {
+        iso = isoOf(cur);
+        sum = 0;
+        entries.forEach(function(e){
+          if (e.type === 'expense' && e.date === iso) sum += e.amount;
+        });
+        labels.push(num(cur.getDate()));
+        values.push(sum);
+      }
+    }
+
+    sec.classList.remove('hidden');
+    $('dailyTitle').textContent = useMonths ? 'الإنفاق الشهري' : 'الإنفاق اليومي';
+
+    var max = Math.max.apply(null, values);
+    var every = values.length <= 12 ? 1 : 5;
+    var bars = values.map(function(v){
+      var h = max ? Math.round(v / max * 100) : 0;
+      return '<div class="dcol"><div class="dbar' + (v ? '' : ' zero') + '" style="height:' + (v ? Math.max(h, 3) : 2) + '%"></div></div>';
+    }).join('');
+    var labs = labels.map(function(l, idx){
+      var show = (idx % every === 0) || idx === labels.length - 1;
+      return '<div class="dlab">' + (show ? l : '') + '</div>';
+    }).join('');
+
+    $('dailyChart').innerHTML = '<p class="dmax">أعلى ' + (useMonths ? 'شهر' : 'يوم') + ': ' + esc(num(max)) + ' ج.م</p>'
+      + '<div class="dchart">' + bars + '</div>'
+      + '<div class="dlabels">' + labs + '</div>';
+  }
+
+  function prevRange(){
+    var now = new Date();
+    var y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+    if (period === 'today') {
+      var a = new Date(y, m, d - 1);
+      return { from: isoOf(a), to: isoOf(a) };
+    }
+    if (period === 'week') {
+      return { from: isoOf(new Date(y, m, d - 13)), to: isoOf(new Date(y, m, d - 7)) };
+    }
+    if (period === 'month') {
+      var lastDay = new Date(y, m, 0).getDate();
+      return { from: isoOf(new Date(y, m - 1, 1)), to: isoOf(new Date(y, m - 1, Math.min(d, lastDay))) };
+    }
+    if (period === 'lastMonth') {
+      return { from: isoOf(new Date(y, m - 2, 1)), to: isoOf(new Date(y, m - 1, 0)) };
+    }
+    var ly = y - 1;
+    var lastDayLy = new Date(ly, m + 1, 0).getDate();
+    return { from: isoOf(new Date(ly, 0, 1)), to: isoOf(new Date(ly, m, Math.min(d, lastDayLy))) };
+  }
+
+  function renderAnalysis(list){
+    var t = catTotals(list);
+    var rows = [];
+
+    if (t.order.length) {
+      var topCat = t.order[0];
+      var total = t.order.reduce(function(s, c){ return s + t.totals[c]; }, 0);
+      var pct = total ? Math.round(t.totals[topCat] / total * 100) : 0;
+      rows.push({ k: 'أكبر تصنيف', v: esc(topCat) + ' · ' + esc(num(t.totals[topCat])) + ' ج.م (<bdi>' + esc(num(pct)) + '٪</bdi>)' });
+    }
+
+    var big = null;
+    list.forEach(function(e){ if (!big || e.amount > big.amount) big = e; });
+    if (big) {
+      var d = parseISO(big.date);
+      rows.push({ k: 'أكبر حركة', v: esc(big.category || 'بدون تصنيف') + ' · ' + esc(num(big.amount)) + ' ج.م · ' + esc(DTF.format(d)) });
+    }
+
+    var cur = list.reduce(function(s, e){ return s + e.amount; }, 0);
+    var pr = prevRange();
+    var prev = expensesIn(pr).reduce(function(s, e){ return s + e.amount; }, 0);
+    var cmpText, cmpClass = '';
+    if (!prev && !cur) {
+      cmpText = 'مفيش إنفاق في الفترتين';
+    } else if (!prev) {
+      cmpText = 'مفيش إنفاق في الفترة اللي قبلها';
+      cmpClass = 'pos';
+    } else {
+      var diff = Math.round((cur - prev) / prev * 100);
+      if (diff === 0) cmpText = 'زي الفترة اللي قبلها (' + esc(num(prev)) + ' ج.م)';
+      else if (diff > 0) { cmpText = 'أعلى <bdi>' + esc(num(Math.abs(diff))) + '٪</bdi> من اللي قبلها (' + esc(num(prev)) + ' ج.م)'; cmpClass = 'neg'; }
+      else { cmpText = 'أقل <bdi>' + esc(num(Math.abs(diff))) + '٪</bdi> من اللي قبلها (' + esc(num(prev)) + ' ج.م)'; cmpClass = 'pos'; }
+    }
+    rows.push({ k: 'مقارنة بالفترة اللي قبلها', v: cmpText, cls: cmpClass });
+
+    $('analysis').innerHTML = rows.map(function(r){
+      return '<div class="an-row"><span class="an-k">' + r.k + '</span><span class="an-v ' + (r.cls || '') + '">' + r.v + '</span></div>';
+    }).join('');
+    $('anNote').textContent = 'المقارنة مع ' + rangeLabel(pr.from, pr.to);
+  }
+
+  function statCard(label, value, cls){
+    return '<div class="rstat"><span class="l">' + label + '</span>'
+         + '<span class="v ' + (cls || '') + '">' + value + '</span></div>';
+  }
+
   function renderReport(){
     var r = periodRange(period);
     var list = entries.filter(function(e){ return e.date >= r.from && e.date <= r.to; });
@@ -516,12 +747,25 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     var inc = sumOf(list, 'income');
     var net = inc - exp;
 
-    $('repExp').textContent = signed(-exp) + ' ج.م';
-    $('repInc').textContent = signed(inc) + ' ج.م';
-    var netEl = $('repNet');
-    netEl.textContent = signed(net) + ' ج.م';
-    netEl.className = 'rv' + (net > 0 ? ' pos' : (net < 0 ? ' neg' : ''));
     $('repRange').textContent = rangeLabel(r.from, r.to) + (list.length ? ' · ' + plural(list.length) : ' · مفيش حركات');
+    $('repStats').innerHTML =
+        statCard('إجمالي المصروف', signed(-exp) + ' ج.م')
+      + statCard('إجمالي الدخل', signed(inc) + ' ج.م', inc > 0 ? 'inc' : '')
+      + statCard('الصافي', signed(net) + ' ج.م', net > 0 ? 'inc' : (net < 0 ? 'neg' : ''))
+      + statCard('عدد الحركات', num(list.length));
+
+    var spent = expensesIn(r);
+    if (!spent.length) {
+      renderPie([]);
+      $('dailySec').classList.add('hidden');
+      $('analysisSec').classList.add('hidden');
+      return;
+    }
+
+    $('analysisSec').classList.remove('hidden');
+    renderPie(spent);
+    renderDailyChart(r);
+    renderAnalysis(spent);
   }
 
   $('repChips').addEventListener('click', function(ev){
