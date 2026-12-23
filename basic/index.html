@@ -225,6 +225,50 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .goal-addrow{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:8px}
 .goal-addrow input{min-height:44px;background:#fff;padding:8px 10px}
 
+/* الالتزامات */
+.obl-tot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px}
+.obl-tot .o-l{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.obl-tot .o-v{display:block;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.obl-remind:empty{display:none}
+.obl-remind{margin:0 0 12px}
+.obl-remind .or-row{display:flex;gap:7px;align-items:flex-start;background:#FBF3E2;border:1px solid #EEDDB6;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:12.5px;font-weight:700;line-height:1.55}
+.obl-remind .or-row.late{background:var(--neg-soft);border-color:var(--neg-line);color:var(--neg)}
+.obl-row{padding:11px 0;border-bottom:1px solid var(--line-2)}
+.obl-row:first-child{padding-top:0}
+.obl-row:last-child{border-bottom:0;padding-bottom:0}
+.obl-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.obl-name{font-size:14px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.obl-amt{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.obl-meta{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.obl-meta .soon{color:#8A6114;font-weight:700}
+.obl-meta .late{color:var(--neg);font-weight:700}
+.obl-meta .paid{color:var(--accent);font-weight:700}
+
+/* توزيع الراتب */
+.sal-in{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.sal-in .sal-lbl{flex:0 0 auto;font-size:12.5px;font-weight:600;color:var(--text-2)}
+.sal-in input{flex:1 1 auto;min-height:44px;font-size:16px;font-weight:700;text-align:left;padding:8px 10px;font-variant-numeric:tabular-nums}
+.sal-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.sal-dot{flex:0 0 auto;width:9px;height:9px;border-radius:3px}
+.sal-name{flex:1 1 auto;min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sal-pct{flex:0 0 auto;display:flex;align-items:center;gap:3px;background:#FBFCFC;border:1px solid var(--line);border-radius:9px;padding:0 6px;height:34px}
+.sal-pct input{width:42px;border:0;background:transparent;padding:0;min-height:0;font-size:13px;font-weight:700;text-align:left;font-variant-numeric:tabular-nums}
+.sal-pct input:focus{outline:none;box-shadow:none;border:0;background:transparent}
+.sal-pct span{font-size:12px;color:var(--muted);font-weight:600}
+.sal-amt{flex:0 0 78px;text-align:left;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sal-bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--track);margin:2px 0 8px}
+.sal-bar span{display:block;height:100%}
+.sal-total{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);margin-bottom:12px;font-variant-numeric:tabular-nums}
+.sal-total.bad{color:var(--neg);font-weight:700}
+.sl-big{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:12px;padding:12px}
+.sl-big .l{display:block;font-size:11.5px;color:var(--text-2);margin-bottom:2px}
+.sl-big .v{display:block;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.sl-big .v.neg{color:var(--neg)}
+.sl-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sl-two .l{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+.sl-two .v{display:block;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.sl-note{margin:8px 0 0;font-size:11px;color:var(--muted);line-height:1.65}
+
 @media (min-width:700px){
   .wrap{max-width:680px;padding-top:22px}
   .head h1{font-size:24px}
@@ -392,6 +436,29 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       <div id="budList"></div>
     </section>
 
+    <section class="card plan-card" aria-labelledby="oblTitle">
+      <div class="plan-head">
+        <h2 id="oblTitle">الالتزامات والاشتراكات</h2>
+        <span class="plan-sub" id="oblSub"></span>
+      </div>
+      <p class="plan-note">كل شهر في نفس اليوم، وهنفكرك قبلها. مش بتتخصم لوحدها من الحركات.</p>
+      <div class="obl-tot" id="oblTotals"></div>
+      <div class="obl-remind" id="oblRemind"></div>
+      <div id="oblList"></div>
+      <button type="button" class="cat-add" id="btnNewObl">＋ التزام جديد</button>
+      <div class="goal-form hidden" id="oblForm">
+        <div class="g-full"><input id="oblName" type="text" maxlength="30" placeholder="اسم الالتزام (مثلاً: نتفليكس)" aria-label="اسم الالتزام" autocomplete="off"></div>
+        <div><span class="flabel">المبلغ</span><input id="oblAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-label="المبلغ"></div>
+        <div><span class="flabel">يوم الاستحقاق</span><input id="oblDay" type="number" inputmode="numeric" min="1" max="31" value="1" aria-label="يوم الاستحقاق"></div>
+        <div class="g-full"><span class="flabel">فكرني قبلها بكام يوم</span><input id="oblRemindIn" type="number" inputmode="numeric" min="0" max="30" value="3" aria-label="فكرني قبلها بكام يوم"></div>
+        <div class="g-actions">
+          <button type="button" class="mini" id="oblSave">حفظ الالتزام</button>
+          <button type="button" class="mini ghost" id="oblCancel">إلغاء</button>
+        </div>
+        <p class="cat-msg hidden g-full" id="oblMsg" role="status"></p>
+      </div>
+    </section>
+
     <section class="card plan-card" aria-labelledby="goalTitle">
       <div class="plan-head">
         <h2 id="goalTitle">أهداف الادخار</h2>
@@ -411,6 +478,20 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         </div>
         <p class="cat-msg hidden g-full" id="goalMsg" role="status"></p>
       </div>
+    </section>
+
+    <section class="card plan-card" aria-labelledby="salTitle">
+      <div class="plan-head">
+        <h2 id="salTitle">توزيع الراتب</h2>
+        <span class="plan-sub" id="salSub"></span>
+      </div>
+      <p class="plan-note">قسّم الراتب على النسب اللي تريحك، وإحنا نحسبلك فاضل لك كام في اليوم والأسبوع.</p>
+      <div class="sal-in">
+        <span class="sal-lbl">الراتب</span>
+        <input id="salAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-label="الراتب">
+      </div>
+      <div id="salAlloc"></div>
+      <div id="salLeft"></div>
     </section>
 
   </div>
@@ -581,6 +662,74 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
   function saveGoals(){
     try { localStorage.setItem(GOAL_KEY, JSON.stringify({ v: 1, goals: goals })); } catch (err) { }
+  }
+
+  /* ---------- الالتزامات والراتب: تخزين ---------- */
+  var OBL_KEY = 'masareef.basic.obligations.v1';
+  var SAL_KEY = 'masareef.basic.salary.v1';
+  var obls = [];
+  var SAL_DEF = { ess: 50, sav: 20, var: 15, fun: 10, emg: 5 };
+  var sal = { amount: 0, pct: { ess: 50, sav: 20, var: 15, fun: 10, emg: 5 } };
+  var SAL_PARTS = [
+    { k: 'ess', n: 'أساسيات', c: 'var(--pie-1)' },
+    { k: 'sav', n: 'ادخار', c: 'var(--pie-2)' },
+    { k: 'var', n: 'احتياجات متغيرة', c: 'var(--pie-3)' },
+    { k: 'fun', n: 'ترفيه', c: 'var(--pie-5)' },
+    { k: 'emg', n: 'طوارئ', c: 'var(--pie-4)' }
+  ];
+
+  function loadObls(){
+    obls = [];
+    try {
+      var raw = localStorage.getItem(OBL_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      var arr = (data && Array.isArray(data.items)) ? data.items : (Array.isArray(data) ? data : []);
+      obls = arr.filter(function(o){
+        return o && isFinite(Number(o.amount)) && Number(o.amount) > 0;
+      }).map(function(o){
+        var day = Math.round(Number(o.dueDay));
+        if (!isFinite(day) || day < 1) day = 1;
+        if (day > 31) day = 31;
+        var rem = Math.round(Number(o.remind));
+        if (!isFinite(rem) || rem < 0) rem = 3;
+        if (rem > 30) rem = 30;
+        return {
+          id: (typeof o.id === 'string' && o.id) ? o.id : uid(),
+          name: (typeof o.name === 'string' && o.name.trim()) ? o.name.trim().slice(0, 30) : 'التزام',
+          amount: money(Number(o.amount)),
+          dueDay: day,
+          remind: rem,
+          paidMonth: (typeof o.paidMonth === 'string') ? o.paidMonth : '',
+          createdAt: (typeof o.createdAt === 'number') ? o.createdAt : 0
+        };
+      });
+    } catch (err) { obls = []; }
+  }
+
+  function saveObls(){
+    try { localStorage.setItem(OBL_KEY, JSON.stringify({ v: 1, items: obls })); } catch (err) { }
+  }
+
+  function loadSal(){
+    sal = { amount: 0, pct: { ess: 50, sav: 20, var: 15, fun: 10, emg: 5 } };
+    try {
+      var raw = localStorage.getItem(SAL_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (!data) return;
+      var amt = Number(data.amount);
+      sal.amount = (isFinite(amt) && amt > 0) ? money(amt) : 0;
+      var p = data.pct || {};
+      SAL_PARTS.forEach(function(part){
+        var v = Number(p[part.k]);
+        sal.pct[part.k] = (isFinite(v) && v >= 0 && v <= 100) ? Math.round(v * 10) / 10 : SAL_DEF[part.k];
+      });
+    } catch (err) { }
+  }
+
+  function saveSal(){
+    try { localStorage.setItem(SAL_KEY, JSON.stringify({ v: 1, amount: sal.amount, pct: sal.pct })); } catch (err) { }
   }
 
   /* ---------- الفورم ---------- */
@@ -1208,17 +1357,38 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     });
     over.sort(function(a, b){ return b.pct - a.pct; });
     near.sort(function(a, b){ return b.pct - a.pct; });
-    var lines = [];
+
+    var lines = [], urgent = over.length > 0;
     over.slice(0, 2).forEach(function(s){
       lines.push('تعديت ميزانية ' + esc(s.cat) + ' بـ ' + esc(num(money(s.spent - s.lim))) + ' ج.م');
     });
     near.slice(0, over.length ? 1 : 2).forEach(function(s){
       lines.push(esc(s.cat) + ' قربت من الميزانية · فاضل ' + esc(num(money(s.lim - s.spent))) + ' ج.م');
     });
+
+    var late = [], soon = [];
+    obls.forEach(function(o){
+      var i = dueInfo(o);
+      if (i.state === 'late') late.push({ o: o, i: i });
+      else if (i.state === 'soon') soon.push({ o: o, i: i });
+    });
+    late.sort(function(a, b){ return a.i.days - b.i.days; });
+    soon.sort(function(a, b){ return a.i.days - b.i.days; });
+    if (late.length) {
+      urgent = true;
+      var L0 = late[0];
+      lines.push('«' + esc(L0.o.name) + '» فات ميعاده ' + (L0.i.days === 1 ? 'يوم' : esc(num(L0.i.days)) + ' أيام') + ' · ' + esc(num(L0.o.amount)) + ' ج.م');
+    } else if (soon.length) {
+      var S0 = soon[0];
+      var when = S0.i.days === 0 ? 'النهاردة' : (S0.i.days === 1 ? 'بكرة' : 'بعد ' + esc(num(S0.i.days)) + ' أيام');
+      lines.push('«' + esc(S0.o.name) + '» ' + when + ' · ' + esc(num(S0.o.amount)) + ' ج.م');
+    }
+
     if (!lines.length) { el.innerHTML = ''; el.className = 'bud-alert hidden'; return; }
-    el.className = 'bud-alert' + (over.length ? ' over' : '');
-    el.innerHTML = '<span class="ba-ico">' + (over.length ? '⚠' : '◔') + '</span>'
-      + '<span class="ba-t">' + lines[0] + (lines[1] ? '<span>' + lines[1] + '</span>' : '') + '</span>';
+    lines = lines.slice(0, 3);
+    el.className = 'bud-alert' + (urgent ? ' over' : '');
+    el.innerHTML = '<span class="ba-ico">' + (urgent ? '⚠' : '◔') + '</span>'
+      + '<span class="ba-t">' + lines.map(function(l, i){ return i === 0 ? l : '<span>' + l + '</span>'; }).join('') + '</span>';
   }
 
   function goalDays(dateStr){
@@ -1280,9 +1450,138 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     }).join('');
   }
 
+  /* ---------- الالتزامات: عرض ---------- */
+  function daysInMonth(y, m){ return new Date(y, m + 1, 0).getDate(); }
+
+  function dueInfo(o){
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+    var today = new Date(y, m, d);
+    if (o.paidMonth === monthKey()) {
+      var nm = new Date(y, m + 1, 1);
+      var nd = Math.min(o.dueDay, daysInMonth(nm.getFullYear(), nm.getMonth()));
+      return { state: 'paid', date: new Date(nm.getFullYear(), nm.getMonth(), nd), days: null };
+    }
+    var due = new Date(y, m, Math.min(o.dueDay, daysInMonth(y, m)));
+    var diff = Math.round((due - today) / 86400000);
+    if (diff < 0) return { state: 'late', date: due, days: -diff };
+    if (diff <= (o.remind || 0)) return { state: 'soon', date: due, days: diff };
+    return { state: 'ok', date: due, days: diff };
+  }
+
+  function dueText(info){
+    if (info.state === 'paid') return { txt: 'مدفوع الشهر ده · الجاي ' + DTF.format(info.date), cls: 'paid' };
+    if (info.state === 'late') {
+      return { txt: 'فات ' + (info.days === 1 ? 'يوم' : num(info.days) + ' أيام'), cls: 'late' };
+    }
+    if (info.days === 0) return { txt: 'النهاردة', cls: info.state === 'soon' ? 'soon' : '' };
+    if (info.days === 1) return { txt: 'بكرة · ' + DTF.format(info.date), cls: info.state === 'soon' ? 'soon' : '' };
+    return { txt: 'فاضل ' + num(info.days) + ' أيام · ' + DTF.format(info.date), cls: info.state === 'soon' ? 'soon' : '' };
+  }
+
+  function renderObligations(){
+    var monthly = obls.reduce(function(s, o){ return s + o.amount; }, 0);
+    $('oblSub').textContent = obls.length ? '' : '';
+    $('oblTotals').innerHTML =
+        '<div><span class="o-l">الإجمالي الشهري</span><span class="o-v">' + esc(num(monthly)) + ' ج.م</span></div>'
+      + '<div><span class="o-l">الإجمالي السنوي</span><span class="o-v">' + esc(num(money(monthly * 12))) + ' ج.م</span></div>';
+
+    var rows = obls.map(function(o){ return { o: o, info: dueInfo(o) }; });
+    var rank = { late: 0, soon: 1, ok: 2, paid: 3 };
+    rows.sort(function(a, b){
+      if (rank[a.info.state] !== rank[b.info.state]) return rank[a.info.state] - rank[b.info.state];
+      var da = a.info.date ? a.info.date.getTime() : 0, db = b.info.date ? b.info.date.getTime() : 0;
+      if (da !== db) return da - db;
+      return a.o.createdAt - b.o.createdAt;
+    });
+
+    var rem = rows.filter(function(r){ return r.info.state === 'late' || r.info.state === 'soon'; }).slice(0, 3);
+    $('oblRemind').innerHTML = rem.map(function(r){
+      var t = dueText(r.info);
+      var when = r.info.state === 'late' ? ('فات ' + (r.info.days === 1 ? 'يوم' : num(r.info.days) + ' أيام'))
+               : (r.info.days === 0 ? 'النهاردة' : 'بعد ' + (r.info.days === 1 ? 'يوم' : num(r.info.days) + ' أيام'));
+      return '<div class="or-row' + (r.info.state === 'late' ? ' late' : '') + '">'
+        + '<span>' + (r.info.state === 'late' ? '⚠' : '⏰') + '</span>'
+        + '<span>' + esc(r.o.name) + ' · ' + when + ' · ' + esc(num(r.o.amount)) + ' ج.م</span></div>';
+    }).join('');
+
+    if (!obls.length) {
+      $('oblList').innerHTML = '<div class="empty"><b>لسه مفيش التزامات</b><p>ضيف الاشتراكات والفواتير الثابتة (نتفليكس، النت، الإيجار) وهنفكرك قبل ميعادها.</p></div>';
+      return;
+    }
+
+    $('oblList').innerHTML = rows.map(function(r){
+      var o = r.o, t = dueText(r.info);
+      return '<div class="obl-row">'
+        + '<div class="obl-top"><span class="obl-name">' + esc(o.name) + '</span>'
+        + '<span class="obl-amt">' + esc(num(o.amount)) + ' ج.م</span></div>'
+        + '<div class="obl-meta"><span class="' + t.cls + '">' + esc(t.txt) + '</span>'
+        + '<span>يوم ' + esc(num(o.dueDay)) + ' كل شهر</span></div>'
+        + '<div class="goal-acts">'
+        + (r.info.state === 'paid' ? '' : '<button type="button" class="g-add" data-oblpaid="' + o.id + '">دفعته</button>')
+        + '<button type="button" class="g-del" data-obldel="' + o.id + '">حذف</button>'
+        + '</div></div>';
+    }).join('');
+  }
+
+  /* ---------- الراتب: عرض ---------- */
+  function renderSalary(){
+    var S = sal.amount || 0;
+    var pctSum = SAL_PARTS.reduce(function(s, p){ return s + (Number(sal.pct[p.k]) || 0); }, 0);
+    var alloc = SAL_PARTS.map(function(p){
+      var v = Number(sal.pct[p.k]) || 0;
+      var amt = S * v / 100;
+      return '<div class="sal-row">'
+        + '<span class="sal-dot" style="background:' + p.c + '"></span>'
+        + '<span class="sal-name">' + esc(p.n) + '</span>'
+        + '<label class="sal-pct"><input type="number" inputmode="decimal" min="0" max="100" step="1" data-pct="' + p.k + '" value="' + v + '" aria-label="' + esc('نسبة ' + p.n) + '"><span>٪</span></label>'
+        + '<span class="sal-amt">' + esc(num(money(amt))) + ' ج.م</span></div>';
+    }).join('');
+
+    var bar = SAL_PARTS.map(function(p){
+      var v = Number(sal.pct[p.k]) || 0;
+      return v > 0 ? '<span style="width:' + (v / Math.max(100, pctSum) * 100).toFixed(2) + '%;background:' + p.c + '"></span>' : '';
+    }).join('');
+
+    var bad = Math.abs(pctSum - 100) > 0.5;
+    $('salSub').textContent = S > 0 ? '' : '';
+    $('salAlloc').innerHTML = alloc
+      + '<div class="sal-bar">' + bar + '</div>'
+      + '<div class="sal-total' + (bad ? ' bad' : '') + '"><span>مجموع النسب</span><span><bdi>' + esc(num(Math.round(pctSum * 10) / 10)) + '٪</bdi>'
+      + (bad ? ' — خليها ١٠٠٪' : '') + '</span></div>';
+
+    if (S <= 0) {
+      $('salLeft').innerHTML = '<div class="empty"><b>اكتب الراتب فوق</b><p>بعد ما تكتب المبلغ، هنوزعه على الخمس بنود ونقولك فاضل لك كام في اليوم والأسبوع.</p></div>';
+      return;
+    }
+
+    var spendable = money(S * ((Number(sal.pct.ess) || 0) + (Number(sal.pct['var']) || 0) + (Number(sal.pct.fun) || 0)) / 100);
+    var m = monthKey();
+    var spent = entries.reduce(function(s, e){
+      return (e.type === 'expense' && e.date.slice(0, 7) === m) ? s + e.amount : s;
+    }, 0);
+    var left = money(spendable - spent);
+    var now = new Date();
+    var daysLeft = daysInMonth(now.getFullYear(), now.getMonth()) - now.getDate() + 1;
+    if (daysLeft < 1) daysLeft = 1;
+    var perDay = left > 0 ? Math.floor(left / daysLeft) : 0;
+    var perWeek = left > 0 ? Math.floor(left / daysLeft * 7) : 0;
+
+    $('salLeft').innerHTML =
+        '<div class="sl-big"><span class="l">' + (left > 0 ? 'فاضل لك تصرفه الشهر ده' : 'خلص المتاح للصرف') + '</span>'
+      + '<span class="v' + (left > 0 ? '' : ' neg') + '">' + esc(num(left)) + ' ج.م</span>'
+      + '<div class="sl-two">'
+      + '<div><span class="l">في اليوم</span><span class="v">' + esc(num(perDay)) + ' ج.م</span></div>'
+      + '<div><span class="l">في الأسبوع</span><span class="v">' + esc(num(perWeek)) + ' ج.م</span></div>'
+      + '</div></div>'
+      + '<p class="sl-note">المتاح للصرف ' + esc(num(spendable)) + ' ج.م (أساسيات + متغيرة + ترفيه)، اتصرف منه '
+      + esc(num(money(spent))) + ' ج.م، وفاضل ' + esc(num(daysLeft)) + ' يوم في الشهر. الادخار والطوارئ مش داخلين في المتاح.</p>';
+  }
+
   function renderPlan(){
     renderBudgets();
+    renderObligations();
     renderGoals();
+    renderSalary();
     renderBudAlert();
   }
 
@@ -1396,6 +1695,89 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     }
   });
 
+  /* الالتزامات: إضافة وحذف ودفع */
+  var oblForm = $('oblForm'), oblNameIn = $('oblName'), oblAmountIn = $('oblAmount'),
+      oblDayIn = $('oblDay'), oblRemindIn = $('oblRemindIn'), oblMsg = $('oblMsg');
+
+  function showOblMsg(text, cls){
+    oblMsg.textContent = text;
+    oblMsg.className = 'cat-msg g-full ' + (cls || '');
+  }
+
+  function openOblForm(){
+    oblForm.classList.remove('hidden');
+    oblMsg.className = 'cat-msg g-full hidden';
+    oblNameIn.value = '';
+    oblAmountIn.value = '';
+    oblDayIn.value = String(new Date().getDate());
+    oblRemindIn.value = '3';
+    try { oblNameIn.focus(); } catch (e) { }
+  }
+
+  $('btnNewObl').addEventListener('click', function(){
+    if (oblForm.classList.contains('hidden')) openOblForm(); else oblForm.classList.add('hidden');
+  });
+  $('oblCancel').addEventListener('click', function(){ oblForm.classList.add('hidden'); });
+
+  $('oblSave').addEventListener('click', function(){
+    var name = cleanCatName(oblNameIn.value) || 'التزام';
+    var amt = parseFloat(String(oblAmountIn.value).replace(',', '.'));
+    if (!isFinite(amt) || amt <= 0) { showOblMsg('اكتب المبلغ الأول.', 'err'); oblAmountIn.focus(); return; }
+    var day = Math.round(Number(oblDayIn.value));
+    if (!isFinite(day) || day < 1) day = 1;
+    if (day > 31) day = 31;
+    var rem = Math.round(Number(oblRemindIn.value));
+    if (!isFinite(rem) || rem < 0) rem = 3;
+    if (rem > 30) rem = 30;
+    obls.push({ id: uid(), name: name, amount: money(amt), dueDay: day, remind: rem, paidMonth: '', createdAt: Date.now() });
+    saveObls();
+    oblForm.classList.add('hidden');
+    renderPlan();
+  });
+
+  $('oblList').addEventListener('click', function(ev){
+    var t = ev.target;
+    var pd = t.closest ? t.closest('button[data-oblpaid]') : null;
+    if (pd) {
+      var id = pd.getAttribute('data-oblpaid');
+      obls = obls.map(function(o){ if (o.id === id) o.paidMonth = monthKey(); return o; });
+      saveObls();
+      renderPlan();
+      return;
+    }
+    var dl = t.closest ? t.closest('button[data-obldel]') : null;
+    if (dl) {
+      var did = dl.getAttribute('data-obldel');
+      var item = null;
+      obls.forEach(function(o){ if (o.id === did) item = o; });
+      if (!item) return;
+      if (!window.confirm('تحذف «' + item.name + '»؟')) return;
+      obls = obls.filter(function(o){ return o.id !== did; });
+      saveObls();
+      renderPlan();
+    }
+  });
+
+  /* الراتب: المبلغ والنسب */
+  $('salAmount').addEventListener('change', function(){
+    var v = parseFloat(String(this.value).replace(',', '.'));
+    sal.amount = (isFinite(v) && v > 0) ? money(v) : 0;
+    saveSal();
+    renderSalary();
+  });
+
+  $('salAlloc').addEventListener('change', function(ev){
+    var inp = ev.target.closest ? ev.target.closest('input[data-pct]') : null;
+    if (!inp) return;
+    var k = inp.getAttribute('data-pct');
+    var v = parseFloat(String(inp.value).replace(',', '.'));
+    if (!isFinite(v) || v < 0) v = 0;
+    if (v > 100) v = 100;
+    sal.pct[k] = Math.round(v * 10) / 10;
+    saveSal();
+    renderSalary();
+  });
+
   function render(){
     renderTotals();
     renderList();
@@ -1407,6 +1789,9 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   loadCats();
   loadBudgets();
   loadGoals();
+  loadObls();
+  loadSal();
+  if (sal.amount > 0) $('salAmount').value = sal.amount;
   setType('expense');
   dateIn.value = todayISO();
   dateIn.max = todayISO();
