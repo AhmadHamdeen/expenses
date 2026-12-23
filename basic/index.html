@@ -269,6 +269,49 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .sl-two .v{display:block;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .sl-note{margin:8px 0 0;font-size:11px;color:var(--muted);line-height:1.65}
 
+/* الصحة المالية */
+.health{display:flex;gap:14px;align-items:center}
+.hs-ring{position:relative;flex:0 0 auto;width:92px;height:92px}
+.hs-ring svg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
+.hs-ring .hs-bg{fill:none;stroke:var(--track);stroke-width:9}
+.hs-ring .hs-val{fill:none;stroke-width:9;stroke-linecap:round}
+.hs-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.hs-num b{font-size:25px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.hs-num span{font-size:9.5px;color:var(--muted);margin-top:2px}
+.hs-side{flex:1 1 auto;min-width:0}
+.hs-side .t{font-size:14px;font-weight:700;margin-bottom:3px}
+.hs-side p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.65}
+.hs-badge{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;margin-top:6px}
+.hs-badge.g{color:var(--accent);background:var(--accent-soft)}
+.hs-badge.y{color:#8A6114;background:#FBF3E2}
+.hs-badge.r{color:var(--neg);background:var(--neg-soft)}
+.hs-row{padding:9px 0;border-bottom:1px solid var(--line-2)}
+.hs-row:last-child{border-bottom:0;padding-bottom:0}
+.hs-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:5px}
+.hs-name{font-size:13px;font-weight:700}
+.hs-pts{font-size:11.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hs-track{height:8px;background:var(--track);border-radius:99px;overflow:hidden}
+.hs-fill{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.hs-fill.mid{background:#C08A2E}
+.hs-fill.low{background:var(--neg)}
+.hs-why{margin:5px 0 0;font-size:11px;color:var(--muted);line-height:1.6}
+
+/* خريطة الإنفاق */
+.heat-row{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center;margin-bottom:3px}
+.heat-day{font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
+.heat-cells{display:grid;grid-template-columns:repeat(24,1fr);gap:2px}
+.heat-c{height:14px;border-radius:3px;background:var(--track)}
+.heat-c.l1{background:#CFE3DB}
+.heat-c.l2{background:#8FC0AE}
+.heat-c.l3{background:#4E9682}
+.heat-c.l4{background:var(--accent)}
+.heat-hours{display:grid;grid-template-columns:repeat(24,1fr);gap:2px}
+.heat-h{font-size:8.5px;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;direction:ltr}
+.heat-legend{display:flex;align-items:center;gap:5px;margin-top:9px;font-size:10.5px;color:var(--muted)}
+.heat-legend i{display:inline-block;width:11px;height:11px;border-radius:3px}
+.heat-insight{margin:9px 0 0;font-size:12px;color:var(--text-2);line-height:1.75}
+.heat-insight b{color:var(--text);font-weight:700}
+
 @media (min-width:700px){
   .wrap{max-width:680px;padding-top:22px}
   .head h1{font-size:24px}
@@ -299,6 +342,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   .pie-legend{display:flex;flex-direction:column}
   .dchart{height:150px}
   .analysis .an-row{font-size:14px}
+  #healthBody .hs-factors{display:grid;grid-template-columns:1fr 1fr;column-gap:30px;align-items:start}
+  #healthBody .hs-row:nth-child(1),#healthBody .hs-row:nth-child(2){padding-top:0}
+  .health{gap:18px}
+  .hs-ring{width:104px;height:104px}
+  .heat-c{height:18px}
   .foot{margin-top:20px}
 }
 </style>
@@ -403,6 +451,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       <p class="rep-range" id="repRange">—</p>
       <div class="rep-stats" id="repStats"></div>
 
+      <div class="rep-sec" id="healthSec">
+        <h3 id="healthTitle">الصحة المالية</h3>
+        <div id="healthBody"></div>
+      </div>
+
       <div id="repCharts">
         <div class="rep-sec">
           <h3 id="pieTitle">الإنفاق بالتصنيف</h3>
@@ -419,6 +472,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
           <div class="analysis" id="analysis"></div>
           <p class="an-note" id="anNote"></p>
         </div>
+      </div>
+
+      <div class="rep-sec" id="heatSec">
+        <h3 id="heatTitle">خريطة الإنفاق</h3>
+        <div id="heatBody"></div>
       </div>
 
     </section>
@@ -1204,6 +1262,219 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
          + '<span class="v ' + (cls || '') + '">' + value + '</span></div>';
   }
 
+  /* ---------- الصحة المالية ---------- */
+  function healthLabel(score){
+    if (score >= 80) return { t: 'ممتاز', cls: 'g', c: 'var(--accent)', note: 'وضعك المالي متماسك الشهر ده، كمّل كده.' };
+    if (score >= 60) return { t: 'كويس', cls: 'g', c: 'var(--accent)', note: 'ماشي كويس، فيه نقطة أو اتنين لو ظبطتهم تبقى أحسن.' };
+    if (score >= 40) return { t: 'محتاج شغل', cls: 'y', c: '#C08A2E', note: 'فيه ضغط على ميزانيتك الشهر ده، بص على النقاط اللي تحت.' };
+    return { t: 'مقلق', cls: 'r', c: 'var(--neg)', note: 'المصروف أو الالتزامات أعلى من طاقتك الشهر ده.' };
+  }
+
+  function frow(name, pts, max, why){
+    var pct = max ? pts / max : 0;
+    var cls = pct >= 0.7 ? '' : (pct >= 0.4 ? ' mid' : ' low');
+    return '<div class="hs-row"><div class="hs-top"><span class="hs-name">' + esc(name) + '</span>'
+      + '<span class="hs-pts">' + esc(num(pts)) + ' / ' + esc(num(max)) + '</span></div>'
+      + '<div class="hs-track"><span class="hs-fill' + cls + '" style="width:' + Math.round(pct * 100) + '%"></span></div>'
+      + '<p class="hs-why">' + why + '</p></div>';
+  }
+
+  function renderHealth(){
+    var body = $('healthBody');
+    var m = monthKey();
+    var mine = entries.filter(function(e){ return e.date.slice(0, 7) === m; });
+    $('healthTitle').textContent = 'الصحة المالية · ' + MONTH_LONG.format(new Date());
+
+    if (!mine.length) {
+      body.innerHTML = '<div class="rep-none">سجّل حركات الشهر ده علشان نحسبلك درجة صحتك المالية.</div>';
+      return;
+    }
+
+    var inc = sumOf(mine, 'expense');
+    var income = sumOf(mine, 'income');
+    var exp = inc;
+    var spent = spentByCat();
+    var rows = [];
+    var score = 0;
+
+    /* ١) الادخار */
+    var p1, w1;
+    if (income <= 0) {
+      p1 = 0;
+      w1 = 'مفيش دخل مسجل الشهر ده، فمش قادرين نحسب نسبة الادخار.';
+    } else {
+      var rate = (income - exp) / income;
+      p1 = Math.max(0, Math.min(20, Math.round(20 * Math.min(1, Math.max(0, rate) / 0.2))));
+      w1 = rate > 0
+        ? 'ادخرت <bdi>' + esc(num(Math.round(rate * 100))) + '٪</bdi> من دخل الشهر (الهدف ٢٠٪).'
+        : 'صرفت أكتر من اللي دخل الشهر ده.';
+    }
+    score += p1; rows.push(frow('الادخار', p1, 20, w1));
+
+    /* ٢) الميزانية */
+    var bCats = Object.keys(budgets);
+    var p2, w2;
+    if (!bCats.length) {
+      p2 = 10;
+      w2 = 'مفيش ميزانيات محددة لسه، حددها من تاب التخطيط.';
+    } else {
+      var within = 0;
+      bCats.forEach(function(c){ if ((spent[c] || 0) <= budgets[c]) within++; });
+      p2 = Math.round(20 * within / bCats.length);
+      w2 = esc(num(within)) + ' من ' + esc(num(bCats.length)) + ' تصنيف جوه الميزانية الشهر ده.';
+    }
+    score += p2; rows.push(frow('الميزانية', p2, 20, w2));
+
+    /* ٣) الالتزامات */
+    var p3, w3;
+    if (!obls.length) {
+      p3 = 10;
+      w3 = 'مفيش التزامات مسجلة، ضيفها علشان تتفكر قبل ميعادها.';
+    } else {
+      var lateN = 0;
+      obls.forEach(function(o){ if (dueInfo(o).state === 'late') lateN++; });
+      p3 = Math.max(0, 20 - lateN * 7);
+      w3 = lateN ? esc(num(lateN)) + ' التزام فات ميعاده.' : 'كل التزاماتك في ميعادها.';
+    }
+    score += p3; rows.push(frow('الالتزامات', p3, 20, w3));
+
+    /* ٤) الأهداف */
+    var p4, w4;
+    if (!goals.length) {
+      p4 = 5;
+      w4 = 'مفيش أهداف ادخار، هدف واحد بسيط بيفرق.';
+    } else {
+      var avg = 0;
+      goals.forEach(function(g){ avg += Math.min(1, g.saved / g.target); });
+      avg = avg / goals.length;
+      p4 = Math.max(2, Math.round(20 * avg));
+      w4 = 'متوسط تقدمك في ' + esc(num(goals.length)) + ' أهداف ' + '<bdi>' + esc(num(Math.round(avg * 100))) + '٪</bdi>.';
+    }
+    score += p4; rows.push(frow('أهداف الادخار', p4, 20, w4));
+
+    /* ٥) إيقاع الصرف */
+    var p5, w5;
+    var pctSum = (Number(sal.pct.ess) || 0) + (Number(sal.pct['var']) || 0) + (Number(sal.pct.fun) || 0);
+    var envelope = sal.amount > 0 ? money(sal.amount * pctSum / 100) : 0;
+    if (!envelope && bCats.length) {
+      envelope = bCats.reduce(function(s, c){ return s + budgets[c]; }, 0);
+    }
+    if (!envelope) {
+      p5 = 10;
+      w5 = 'مش محددلك راتب ولا ميزانيات، فمفيش إيقاع نقارن بيه.';
+    } else {
+      var now = new Date();
+      var dim = daysInMonth(now.getFullYear(), now.getMonth());
+      var expected = Math.round(envelope * (now.getDate() / dim));
+      if (exp <= expected) {
+        p5 = 20;
+        w5 = 'صرفت ' + esc(num(money(exp))) + ' ج.م من أصل ' + esc(num(money(expected))) + ' ج.م متوقعة لحد النهاردة.';
+      } else {
+        p5 = Math.max(0, Math.round(20 * (1 - (exp - expected) / Math.max(expected, 1))));
+        w5 = 'صرفت ' + esc(num(money(exp))) + ' ج.م، والمتوقع لحد النهاردة ' + esc(num(money(expected))) + ' ج.م.';
+      }
+    }
+    score += p5; rows.push(frow('إيقاع الصرف', p5, 20, w5));
+
+    score = Math.max(0, Math.min(100, score));
+    var L = healthLabel(score);
+    var R = 42, C = 2 * Math.PI * R, dash = C * score / 100;
+
+    body.innerHTML =
+        '<div class="health">'
+      + '<div class="hs-ring"><svg viewBox="0 0 100 100" role="img" aria-label="' + esc('درجة ' + score + ' من ١٠٠') + '">'
+      + '<circle class="hs-bg" cx="50" cy="50" r="' + R + '"></circle>'
+      + '<circle class="hs-val" cx="50" cy="50" r="' + R + '" stroke="' + L.c + '" stroke-dasharray="' + dash.toFixed(2) + ' ' + (C - dash).toFixed(2) + '"></circle>'
+      + '</svg><div class="hs-num"><b>' + esc(num(score)) + '</b><span>من ١٠٠</span></div></div>'
+      + '<div class="hs-side"><div class="t">' + esc(L.t) + '</div><p>' + esc(L.note) + '</p>'
+      + '<span class="hs-badge ' + L.cls + '">' + esc(MONTH_LONG.format(new Date())) + '</span></div>'
+      + '</div>'
+      + '<div class="hs-factors">' + rows.join('') + '</div>';
+  }
+
+  /* ---------- خريطة الإنفاق ---------- */
+  function hourLabel(h){
+    h = ((h % 24) + 24) % 24;
+    if (h === 0) return '١٢ ص';
+    if (h < 12) return num(h) + ' ص';
+    if (h === 12) return '١٢ م';
+    return num(h - 12) + ' م';
+  }
+
+  function weekOrder(){
+    var t = new Date();
+    var start = new Date(t.getFullYear(), t.getMonth(), t.getDate() - ((t.getDay() + 1) % 7));
+    var out = [];
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      out.push({ day: d.getDay(), name: WD.format(d) });
+    }
+    return out;
+  }
+
+  function renderHeat(list){
+    var sec = $('heatSec');
+    var exps = list.filter(function(e){ return e.type === 'expense'; });
+    if (!exps.length) { sec.classList.add('hidden'); $('heatBody').innerHTML = ''; return; }
+    sec.classList.remove('hidden');
+
+    var grid = {}, max = 0, noTime = 0;
+    exps.forEach(function(e){
+      if (!e.createdAt) { noTime++; return; }
+      var wd = parseISO(e.date).getDay();
+      var h = new Date(e.createdAt).getHours();
+      var k = wd + ':' + h;
+      grid[k] = (grid[k] || 0) + e.amount;
+      if (grid[k] > max) max = grid[k];
+    });
+
+    var days = weekOrder();
+    var html = '';
+    days.forEach(function(d){
+      var cells = '';
+      for (var h = 0; h < 24; h++) {
+        var v = grid[d.day + ':' + h] || 0;
+        var lvl = v > 0 ? Math.max(1, Math.ceil(v / max * 4)) : 0;
+        cells += '<span class="heat-c' + (lvl ? ' l' + lvl : '') + '"'
+               + (v > 0 ? ' title="' + esc(d.name + ' ' + hourLabel(h) + ' · ' + num(v) + ' ج.م') + '"' : '')
+               + '></span>';
+      }
+      html += '<div class="heat-row"><span class="heat-day">' + esc(d.name) + '</span><div class="heat-cells">' + cells + '</div></div>';
+    });
+    var hrs = '';
+    for (var i = 0; i < 24; i++) hrs += '<span class="heat-h">' + (i % 6 === 0 ? i : '') + '</span>';
+    html += '<div class="heat-row"><span class="heat-day"></span><div class="heat-hours">' + hrs + '</div></div>';
+
+    html += '<div class="heat-legend"><span>أقل</span>'
+      + '<i class="heat-c l1"></i><i class="heat-c l2"></i><i class="heat-c l3"></i><i class="heat-c l4"></i>'
+      + '<span>أكتر</span></div>';
+
+    var byDay = {}, byHour = {};
+    Object.keys(grid).forEach(function(k){
+      var p = k.split(':');
+      byDay[p[0]] = (byDay[p[0]] || 0) + grid[k];
+      byHour[p[1]] = (byHour[p[1]] || 0) + grid[k];
+    });
+    var topDay = null, topHour = null;
+    Object.keys(byDay).forEach(function(k){ if (topDay === null || byDay[k] > byDay[topDay]) topDay = k; });
+    Object.keys(byHour).forEach(function(k){ if (topHour === null || byHour[k] > byHour[topHour]) topHour = k; });
+
+    var ins = [];
+    if (topDay !== null) {
+      var dn = '';
+      days.forEach(function(d){ if (String(d.day) === String(topDay)) dn = d.name; });
+      ins.push('أكتر يوم بتصرف فيه <b>' + esc(dn) + '</b> · ' + esc(num(money(byDay[topDay]))) + ' ج.م');
+    }
+    if (topHour !== null) {
+      ins.push('أكتر ساعة <b>' + esc(hourLabel(+topHour)) + '</b> · ' + esc(num(money(byHour[topHour]))) + ' ج.م');
+    }
+    html += '<p class="heat-insight">' + ins.join('<br>') + '</p>';
+    html += '<p class="an-note">الساعات حسب وقت ما سجّلت الحركة.'
+      + (noTime ? ' (' + esc(num(noTime)) + ' حركة قديمة ملهاش وقت، محسوبة في الإجماليات بس)' : '') + '</p>';
+
+    $('heatBody').innerHTML = html;
+  }
+
   function renderReport(){
     var r = periodRange(period);
     var list = entries.filter(function(e){ return e.date >= r.from && e.date <= r.to; });
@@ -1219,10 +1490,12 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       + statCard('عدد الحركات', num(list.length));
 
     var spent = expensesIn(r);
+    renderHealth();
     if (!spent.length) {
       renderPie([]);
       $('dailySec').classList.add('hidden');
       $('analysisSec').classList.add('hidden');
+      renderHeat([]);
       return;
     }
 
@@ -1230,6 +1503,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     renderPie(spent);
     renderDailyChart(r);
     renderAnalysis(spent);
+    renderHeat(spent);
   }
 
   $('repChips').addEventListener('click', function(ev){
