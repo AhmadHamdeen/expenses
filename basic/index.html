@@ -172,6 +172,59 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .an-note{margin:8px 0 0;font-size:11.5px;color:var(--muted)}
 .rep-none{margin-top:14px;padding:14px;text-align:center;font-size:12.5px;color:var(--muted);background:var(--surface-2);border:1px dashed var(--line);border-radius:12px}
 
+/* التخطيط: الميزانية والأهداف */
+.viewseg{grid-template-columns:repeat(3,1fr)}
+.plan-card{margin-bottom:14px}
+.plan-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+.plan-head h2{font-size:15px}
+.plan-sub{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.plan-note{margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.6}
+.bud-row{padding:11px 0;border-bottom:1px solid var(--line-2)}
+.bud-row:first-child{padding-top:0}
+.bud-row:last-child{border-bottom:0;padding-bottom:0}
+.bud-head{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.bud-name{flex:1 1 auto;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bud-set{flex:0 0 auto;display:flex;align-items:center;gap:4px;background:#FBFCFC;border:1px solid var(--line);border-radius:9px;padding:0 8px;height:36px}
+.bud-set input{width:66px;border:0;background:transparent;padding:0;min-height:0;font-size:14px;font-weight:700;text-align:left;font-variant-numeric:tabular-nums}
+.bud-set input:focus{outline:none;box-shadow:none;background:transparent;border:0}
+.bud-set span{font-size:11px;color:var(--muted);font-weight:600}
+.bud-track{height:10px;background:var(--track);border-radius:99px;overflow:hidden}
+.bud-fill{display:block;height:100%;background:var(--accent);border-radius:99px;min-width:0}
+.bud-fill.warn{background:#C08A2E}
+.bud-fill.over{background:var(--neg)}
+.bud-meta{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;margin-top:6px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bud-meta b{font-weight:700;color:var(--text)}
+.bud-badge{font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.bud-badge.warn{color:#8A6114;background:#FBF3E2}
+.bud-badge.over{color:var(--neg);background:var(--neg-soft)}
+.bud-alert{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:start;font:inherit;color:inherit;margin:0 0 12px;background:#FBF3E2;border:1px solid #EEDDB6;border-radius:12px;padding:10px 12px;cursor:pointer}
+.bud-alert.over{background:var(--neg-soft);border-color:var(--neg-line)}
+.bud-alert .ba-ico{flex:0 0 auto;font-size:14px;line-height:1.4}
+.bud-alert .ba-t{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;line-height:1.6}
+.bud-alert .ba-t span{display:block;font-weight:400;font-size:11.5px;color:var(--text-2);margin-top:2px}
+.goal-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px}
+.goal-form .g-full{grid-column:1 / -1}
+.goal-form input{min-height:44px;background:#fff;padding:8px 10px}
+.goal-form .g-actions{grid-column:1 / -1;display:grid;grid-template-columns:1fr auto;gap:6px}
+.goal-form .mini,.goal-addrow .mini{font:inherit;font-size:14px;font-weight:700;color:var(--on-accent);background:var(--accent);border:1px solid var(--accent);border-radius:11px;min-height:44px;padding:0 12px;cursor:pointer;white-space:nowrap}
+.goal-form .mini.ghost{color:var(--text-2);background:#fff;border-color:var(--line)}
+.goal-row{padding:11px 0;border-bottom:1px solid var(--line-2)}
+.goal-row:first-child{padding-top:0}
+.goal-row:last-child{border-bottom:0;padding-bottom:0}
+.goal-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
+.goal-name{font-size:14px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.goal-pct{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.goal-meta{margin-top:6px;font-size:11.5px;color:var(--muted);line-height:1.75;font-variant-numeric:tabular-nums}
+.goal-meta b{font-weight:700;color:var(--text)}
+.goal-meta .need{color:var(--accent);font-weight:700}
+.goal-meta .late{color:var(--neg);font-weight:700}
+.goal-acts{display:flex;gap:6px;margin-top:8px}
+.goal-acts button{font:inherit;font-size:12.5px;font-weight:700;border-radius:10px;height:36px;padding:0 12px;cursor:pointer;white-space:nowrap}
+.goal-acts .g-add{color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line)}
+.goal-acts .g-del{color:var(--neg);background:var(--neg-soft);border:1px solid var(--neg-line);margin-inline-start:auto}
+.goal-addrow{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:8px}
+.goal-addrow input{min-height:44px;background:#fff;padding:8px 10px}
+
 @media (min-width:700px){
   .wrap{max-width:680px;padding-top:22px}
   .head h1{font-size:24px}
@@ -186,10 +239,14 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   .head{padding-bottom:18px}
   .head h1{font-size:26px}
   .viewseg{max-width:420px}
-  #viewMov{display:grid;grid-template-columns:minmax(340px,400px) 1fr;gap:20px;align-items:start}
+  #viewMov{display:grid;grid-template-columns:minmax(340px,400px) 1fr;gap:12px 20px;align-items:start}
   #viewMov .stats{grid-column:1;grid-row:1;margin-bottom:0}
-  #viewMov #entryForm{grid-column:1;grid-row:2}
-  #viewMov .list-sec{grid-column:2;grid-row:1 / span 2;margin-top:0}
+  #viewMov #budAlert{grid-column:1;grid-row:2}
+  #viewMov #entryForm{grid-column:1;grid-row:3}
+  #viewMov .list-sec{grid-column:2;grid-row:1 / span 3;margin-top:0}
+  #viewPlan{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  .plan-card{margin-bottom:0}
+  .goal-acts button{font-size:13px}
   .rep-card{padding:18px 20px}
   #repCharts{display:grid;grid-template-columns:minmax(320px,380px) 1fr;gap:18px 30px;align-items:start}
   #repCharts .rep-sec{margin-top:0;border-top:0;padding-top:0}
@@ -216,6 +273,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   <div class="seg viewseg" id="viewSeg" role="tablist" aria-label="الأقسام">
     <button type="button" class="seg-btn is-active" data-view="mov" role="tab" aria-selected="true">الحركات</button>
     <button type="button" class="seg-btn" data-view="rep" role="tab" aria-selected="false">التقرير</button>
+    <button type="button" class="seg-btn" data-view="plan" role="tab" aria-selected="false">التخطيط</button>
   </div>
 
   <div id="viewMov">
@@ -230,6 +288,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       <span class="val" id="monthVal">٠<span class="cur">ج.م</span></span>
     </div>
   </section>
+
+  <button type="button" class="bud-alert hidden" id="budAlert" aria-live="polite"></button>
 
   <form class="card" id="entryForm" autocomplete="off" novalidate>
     <div class="seg" id="typeSeg" role="group" aria-label="نوع الحركة">
@@ -317,6 +377,40 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         </div>
       </div>
 
+    </section>
+
+  </div>
+
+  <div id="viewPlan" class="hidden">
+
+    <section class="card plan-card" aria-labelledby="budTitle">
+      <div class="plan-head">
+        <h2 id="budTitle">الميزانية الشهرية</h2>
+        <span class="plan-sub" id="budMonth">—</span>
+      </div>
+      <p class="plan-note">حدّد مبلغ لكل تصنيف، وهنبهك لما تقرب من الحد أو تعديه.</p>
+      <div id="budList"></div>
+    </section>
+
+    <section class="card plan-card" aria-labelledby="goalTitle">
+      <div class="plan-head">
+        <h2 id="goalTitle">أهداف الادخار</h2>
+        <span class="plan-sub" id="goalSum"></span>
+      </div>
+      <p class="plan-note">هدف بمبلغ وتاريخ، وإحنا نحسبلك محتاج تدخر كام في الشهر.</p>
+      <div id="goalList"></div>
+      <button type="button" class="cat-add" id="btnNewGoal">＋ هدف جديد</button>
+      <div class="goal-form hidden" id="goalForm">
+        <div class="g-full"><input id="goalName" type="text" maxlength="30" placeholder="اسم الهدف (مثلاً: لابتوب)" aria-label="اسم الهدف" autocomplete="off"></div>
+        <div><input id="goalTarget" type="number" inputmode="decimal" min="0" step="0.01" placeholder="المبلغ المطلوب" aria-label="المبلغ المطلوب"></div>
+        <div><input id="goalSaved" type="number" inputmode="decimal" min="0" step="0.01" placeholder="ادخرته لحد دلوقتي" aria-label="ادخرته لحد دلوقتي"></div>
+        <div class="g-full"><span class="flabel">تاريخ الهدف</span><input id="goalDate" type="date" aria-label="تاريخ الهدف"></div>
+        <div class="g-actions">
+          <button type="button" class="mini" id="goalSave">حفظ الهدف</button>
+          <button type="button" class="mini ghost" id="goalCancel">إلغاء</button>
+        </div>
+        <p class="cat-msg hidden g-full" id="goalMsg" role="status"></p>
+      </div>
     </section>
 
   </div>
@@ -434,6 +528,59 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     try {
       localStorage.setItem(CATS_KEY, JSON.stringify({ v: 1, expense: customCats.expense, income: customCats.income }));
     } catch (err) { }
+  }
+
+  /* ---------- الميزانية والأهداف ---------- */
+  var BUD_KEY = 'masareef.basic.budgets.v1';
+  var GOAL_KEY = 'masareef.basic.goals.v1';
+  var budgets = {};
+  var goals = [];
+  var goalAddId = null;
+
+  function money(v){ return Math.round(v * 100) / 100; }
+
+  function loadBudgets(){
+    budgets = {};
+    try {
+      var raw = localStorage.getItem(BUD_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      var items = (data && data.items) || {};
+      Object.keys(items).forEach(function(k){
+        var name = cleanCatName(k), v = Number(items[k]);
+        if (name && isFinite(v) && v > 0) budgets[name] = money(v);
+      });
+    } catch (err) { budgets = {}; }
+  }
+
+  function saveBudgets(){
+    try { localStorage.setItem(BUD_KEY, JSON.stringify({ v: 1, items: budgets })); } catch (err) { }
+  }
+
+  function loadGoals(){
+    goals = [];
+    try {
+      var raw = localStorage.getItem(GOAL_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      var arr = (data && Array.isArray(data.goals)) ? data.goals : (Array.isArray(data) ? data : []);
+      goals = arr.filter(function(g){
+        return g && isFinite(Number(g.target)) && Number(g.target) > 0;
+      }).map(function(g){
+        return {
+          id: (typeof g.id === 'string' && g.id) ? g.id : uid(),
+          name: (typeof g.name === 'string' && g.name.trim()) ? g.name.trim().slice(0, 30) : 'هدف',
+          target: money(Number(g.target)),
+          saved: (isFinite(Number(g.saved)) && Number(g.saved) > 0) ? money(Number(g.saved)) : 0,
+          date: (typeof g.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(g.date)) ? g.date : '',
+          createdAt: (typeof g.createdAt === 'number') ? g.createdAt : 0
+        };
+      });
+    } catch (err) { goals = []; }
+  }
+
+  function saveGoals(){
+    try { localStorage.setItem(GOAL_KEY, JSON.stringify({ v: 1, goals: goals })); } catch (err) { }
   }
 
   /* ---------- الفورم ---------- */
@@ -948,9 +1095,10 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   });
 
   function setView(v){
-    view = v === 'rep' ? 'rep' : 'mov';
+    view = (v === 'rep' || v === 'plan') ? v : 'mov';
     $('viewMov').classList.toggle('hidden', view !== 'mov');
     $('viewRep').classList.toggle('hidden', view !== 'rep');
+    $('viewPlan').classList.toggle('hidden', view !== 'plan');
     var btns = $('viewSeg').querySelectorAll('.seg-btn');
     for (var i = 0; i < btns.length; i++) {
       var on = btns[i].getAttribute('data-view') === view;
@@ -958,6 +1106,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
     }
     if (view === 'rep') renderReport();
+    if (view === 'plan') renderPlan();
     window.scrollTo(0, 0);
   }
 
@@ -982,15 +1131,282 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     render();
   });
 
+  /* ---------- شاشة التخطيط ---------- */
+  var MONTH_LONG = new Intl.DateTimeFormat('ar-EG', { month: 'long' });
+
+  function monthKey(){ return todayISO().slice(0, 7); }
+
+  function spentByCat(){
+    var m = monthKey(), out = {};
+    entries.forEach(function(e){
+      if (e.type !== 'expense' || e.date.slice(0, 7) !== m) return;
+      var c = e.category || 'بدون تصنيف';
+      out[c] = (out[c] || 0) + e.amount;
+    });
+    return out;
+  }
+
+  function budStatus(cat, spent){
+    var lim = budgets[cat] || 0;
+    if (!lim) return { cat: cat, lim: 0, spent: spent, pct: 0, state: 'none' };
+    var pct = spent / lim;
+    return {
+      cat: cat, lim: lim, spent: spent, pct: pct,
+      state: pct >= 1 ? 'over' : (pct >= 0.8 ? 'warn' : 'ok')
+    };
+  }
+
+  function renderBudgets(){
+    var spent = spentByCat();
+    var cats = catsFor('expense').slice();
+    cats.sort(function(a, b){
+      var A = budgets[a] ? 1 : 0, B = budgets[b] ? 1 : 0;
+      if (A !== B) return B - A;
+      if (A) {
+        var ra = (spent[a] || 0) / budgets[a], rb = (spent[b] || 0) / budgets[b];
+        if (ra !== rb) return rb - ra;
+      } else {
+        var sa = spent[a] || 0, sb = spent[b] || 0;
+        if (sa !== sb) return sb - sa;
+      }
+      return 0;
+    });
+    $('budMonth').textContent = MONTH_LONG.format(new Date());
+    $('budList').innerHTML = cats.map(function(c){
+      var s = budStatus(c, spent[c] || 0);
+      var lim = budgets[c] || 0;
+      var w = lim ? Math.min(100, Math.round(s.pct * 100)) : 0;
+      var fill = s.state === 'over' ? ' over' : (s.state === 'warn' ? ' warn' : '');
+      var meta, badge = '';
+      if (!lim) {
+        meta = (spent[c] || 0) > 0 ? 'صرفت <b>' + num(spent[c]) + '</b> ج.م الشهر ده' : 'مفيش ميزانية لسه';
+      } else if (s.state === 'over') {
+        meta = 'صرفت <b>' + num(s.spent) + '</b> من ' + num(lim) + ' ج.م';
+        badge = '<span class="bud-badge over">تعديت بـ ' + num(money(s.spent - lim)) + ' ج.م</span>';
+      } else {
+        meta = 'صرفت <b>' + num(s.spent) + '</b> من ' + num(lim) + ' ج.م · فاضل ' + num(money(lim - s.spent)) + ' ج.م';
+        if (s.state === 'warn') badge = '<span class="bud-badge warn">قربت · <bdi>' + num(Math.round(s.pct * 100)) + '٪</bdi></span>';
+      }
+      return '<div class="bud-row">'
+        + '<div class="bud-head"><span class="bud-name">' + esc(c) + '</span>'
+        + '<label class="bud-set"><input type="number" inputmode="decimal" min="0" step="0.01" data-bud="' + esc(c) + '" value="' + (lim ? lim : '') + '" placeholder="بدون" aria-label="' + esc('ميزانية ' + c) + '"><span>ج.م</span></label>'
+        + '</div>'
+        + '<div class="bud-track"><span class="bud-fill' + fill + '" style="width:' + w + '%"></span></div>'
+        + '<div class="bud-meta"><span>' + meta + '</span>' + badge + '</div>'
+        + '</div>';
+    }).join('');
+  }
+
+  function renderBudAlert(){
+    var el = $('budAlert');
+    var spent = spentByCat();
+    var over = [], near = [];
+    Object.keys(budgets).forEach(function(c){
+      var s = budStatus(c, spent[c] || 0);
+      if (s.state === 'over') over.push(s);
+      else if (s.state === 'warn') near.push(s);
+    });
+    over.sort(function(a, b){ return b.pct - a.pct; });
+    near.sort(function(a, b){ return b.pct - a.pct; });
+    var lines = [];
+    over.slice(0, 2).forEach(function(s){
+      lines.push('تعديت ميزانية ' + esc(s.cat) + ' بـ ' + esc(num(money(s.spent - s.lim))) + ' ج.م');
+    });
+    near.slice(0, over.length ? 1 : 2).forEach(function(s){
+      lines.push(esc(s.cat) + ' قربت من الميزانية · فاضل ' + esc(num(money(s.lim - s.spent))) + ' ج.م');
+    });
+    if (!lines.length) { el.innerHTML = ''; el.className = 'bud-alert hidden'; return; }
+    el.className = 'bud-alert' + (over.length ? ' over' : '');
+    el.innerHTML = '<span class="ba-ico">' + (over.length ? '⚠' : '◔') + '</span>'
+      + '<span class="ba-t">' + lines[0] + (lines[1] ? '<span>' + lines[1] + '</span>' : '') + '</span>';
+  }
+
+  function goalDays(dateStr){
+    if (!dateStr) return null;
+    var d = parseISO(dateStr), t = new Date();
+    t.setHours(0, 0, 0, 0);
+    return Math.round((d - t) / 86400000);
+  }
+
+  function renderGoals(){
+    var el = $('goalList');
+    if (!goals.length) {
+      el.className = '';
+      el.innerHTML = '<div class="empty"><b>لسه مفيش أهداف</b><p>اضغط «هدف جديد»، اكتب المبلغ والتاريخ، وهنحسبلك محتاج تدخر كام في الشهر.</p></div>';
+      $('goalSum').textContent = '';
+      return;
+    }
+    var savedSum = 0, targetSum = 0;
+    goals.forEach(function(g){ savedSum += g.saved; targetSum += g.target; });
+    $('goalSum').textContent = 'ادخرت ' + num(savedSum) + ' من ' + num(targetSum) + ' ج.م';
+
+    var sorted = goals.slice().sort(function(a, b){
+      var da = a.date || '9999-12-31', db = b.date || '9999-12-31';
+      if (da !== db) return da < db ? -1 : 1;
+      return a.createdAt - b.createdAt;
+    });
+
+    el.className = 'goal-list';
+    el.innerHTML = sorted.map(function(g){
+      var pct = g.target ? Math.min(1, g.saved / g.target) : 0;
+      var left = money(Math.max(0, g.target - g.saved));
+      var days = goalDays(g.date);
+      var meta;
+      if (left <= 0) {
+        meta = '<span class="need">وصلت للهدف ✓</span>';
+      } else if (days === null) {
+        meta = 'باقي <b>' + num(left) + '</b> ج.م';
+      } else if (days < 0) {
+        meta = 'باقي <b>' + num(left) + '</b> ج.م · <span class="late">الموعد فات</span>';
+      } else {
+        var months = Math.max(1, Math.ceil(days / 30));
+        var per = Math.ceil(left / months);
+        meta = 'باقي <b>' + num(left) + '</b> ج.م · ' + (months === 1 ? 'شهر واحد' : num(months) + ' شهور')
+             + ' · <span class="need">محتاج ' + num(per) + ' ج.م في الشهر</span>';
+      }
+      var when = g.date ? ' · لحد ' + esc(DTF.format(parseISO(g.date))) : '';
+      var addRow = (goalAddId === g.id)
+        ? '<div class="goal-addrow"><input type="number" inputmode="decimal" min="0" step="0.01" id="goalAddAmt" placeholder="المبلغ اللي ضفته" aria-label="المبلغ اللي ضفته"><button type="button" class="mini" data-gsave="' + g.id + '">تم</button></div>'
+        : '';
+      return '<div class="goal-row">'
+        + '<div class="goal-top"><span class="goal-name">' + esc(g.name) + '</span>'
+        + '<span class="goal-pct"><bdi>' + num(Math.round(pct * 100)) + '٪</bdi></span></div>'
+        + '<div class="bud-track"><span class="bud-fill" style="width:' + Math.round(pct * 100) + '%"></span></div>'
+        + '<div class="goal-meta">ادخرت <b>' + num(g.saved) + '</b> من <b>' + num(g.target) + '</b> ج.م' + when + '<br>' + meta + '</div>'
+        + '<div class="goal-acts">'
+        + '<button type="button" class="g-add" data-gadd="' + g.id + '">' + (goalAddId === g.id ? 'إلغاء' : '＋ أضفت مبلغ') + '</button>'
+        + '<button type="button" class="g-del" data-gdel="' + g.id + '">حذف</button>'
+        + '</div>' + addRow + '</div>';
+    }).join('');
+  }
+
+  function renderPlan(){
+    renderBudgets();
+    renderGoals();
+    renderBudAlert();
+  }
+
+  /* الميزانية: حفظ عند التغيير */
+  $('budList').addEventListener('change', function(ev){
+    var inp = ev.target.closest ? ev.target.closest('input[data-bud]') : null;
+    if (!inp) return;
+    var name = inp.getAttribute('data-bud');
+    var v = parseFloat(String(inp.value).replace(',', '.'));
+    if (isFinite(v) && v > 0) budgets[name] = money(v);
+    else delete budgets[name];
+    saveBudgets();
+    renderPlan();
+  });
+
+  /* ضغط التنبيه يوديك على التخطيط */
+  $('budAlert').addEventListener('click', function(){ setView('plan'); });
+
+  /* الأهداف */
+  var goalForm = $('goalForm'), goalNameIn = $('goalName'), goalTargetIn = $('goalTarget'),
+      goalSavedIn = $('goalSaved'), goalDateIn = $('goalDate'), goalMsg = $('goalMsg');
+
+  function showGoalMsg(text, cls){
+    goalMsg.textContent = text;
+    goalMsg.className = 'cat-msg g-full ' + (cls || '');
+  }
+
+  function defaultGoalDate(){
+    var d = new Date();
+    d.setMonth(d.getMonth() + 6);
+    return isoOf(d);
+  }
+
+  function openGoalForm(){
+    goalForm.classList.remove('hidden');
+    goalMsg.className = 'cat-msg g-full hidden';
+    goalNameIn.value = '';
+    goalTargetIn.value = '';
+    goalSavedIn.value = '';
+    goalDateIn.value = defaultGoalDate();
+    try { goalNameIn.focus(); } catch (e) { }
+  }
+
+  function closeGoalForm(){
+    goalForm.classList.add('hidden');
+    goalNameIn.value = '';
+    goalTargetIn.value = '';
+    goalSavedIn.value = '';
+  }
+
+  $('btnNewGoal').addEventListener('click', function(){
+    if (goalForm.classList.contains('hidden')) openGoalForm(); else closeGoalForm();
+  });
+  $('goalCancel').addEventListener('click', closeGoalForm);
+
+  $('goalSave').addEventListener('click', function(){
+    var name = cleanCatName(goalNameIn.value) || 'هدف';
+    var target = parseFloat(String(goalTargetIn.value).replace(',', '.'));
+    if (!isFinite(target) || target <= 0) {
+      showGoalMsg('اكتب المبلغ المطلوب الأول.', 'err');
+      goalTargetIn.focus();
+      return;
+    }
+    var saved = parseFloat(String(goalSavedIn.value).replace(',', '.'));
+    if (!isFinite(saved) || saved < 0) saved = 0;
+    var day = (goalDateIn.value || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) day = defaultGoalDate();
+    goals.push({ id: uid(), name: name, target: money(target), saved: money(saved), date: day, createdAt: Date.now() });
+    saveGoals();
+    closeGoalForm();
+    renderPlan();
+  });
+
+  $('goalList').addEventListener('click', function(ev){
+    var t = ev.target;
+    var add = t.closest ? t.closest('button[data-gadd]') : null;
+    if (add) {
+      var id = add.getAttribute('data-gadd');
+      goalAddId = (goalAddId === id) ? null : id;
+      renderGoals();
+      if (goalAddId) { var inp = $('goalAddAmt'); if (inp) { try { inp.focus(); } catch (e) { } } }
+      return;
+    }
+    var sv = t.closest ? t.closest('button[data-gsave]') : null;
+    if (sv) {
+      var gid = sv.getAttribute('data-gsave');
+      var inp2 = $('goalAddAmt');
+      var v = inp2 ? parseFloat(String(inp2.value).replace(',', '.')) : NaN;
+      if (!isFinite(v) || v <= 0) { if (inp2) inp2.focus(); return; }
+      goals = goals.map(function(g){
+        if (g.id !== gid) return g;
+        g.saved = money(g.saved + money(v));
+        return g;
+      });
+      goalAddId = null;
+      saveGoals();
+      renderPlan();
+      return;
+    }
+    var del = t.closest ? t.closest('button[data-gdel]') : null;
+    if (del) {
+      var did = del.getAttribute('data-gdel');
+      var item = null;
+      goals.forEach(function(g){ if (g.id === did) item = g; });
+      if (!item) return;
+      if (!window.confirm('تحذف هدف «' + item.name + '»؟')) return;
+      goals = goals.filter(function(g){ return g.id !== did; });
+      if (goalAddId === did) goalAddId = null;
+      saveGoals();
+      renderPlan();
+    }
+  });
+
   function render(){
     renderTotals();
     renderList();
     renderReport();
+    renderPlan();
   }
 
-  /* ---------- تشغيل ---------- */
   load();
   loadCats();
+  loadBudgets();
+  loadGoals();
   setType('expense');
   dateIn.value = todayISO();
   dateIn.max = todayISO();
