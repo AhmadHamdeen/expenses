@@ -70,6 +70,22 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .chip{appearance:none;-webkit-appearance:none;font:inherit;font-size:14.5px;font-weight:600;color:var(--text-2);background:#FBFCFC;border:1px solid var(--line);border-radius:11px;min-height:44px;padding:0 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip.is-on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.cat-add{display:block;width:100%;margin-top:8px;font:inherit;font-size:14px;font-weight:700;color:var(--accent);background:var(--surface-2);border:1px dashed var(--accent-line);border-radius:11px;min-height:44px;padding:0 10px;cursor:pointer}
+.cat-add:active{background:var(--accent-soft)}
+.cat-new{margin-top:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px}
+.cat-new .row-in{display:grid;grid-template-columns:1fr auto auto;gap:6px}
+.cat-new input{min-height:44px;background:#fff;padding:8px 10px}
+.cat-new .mini{font:inherit;font-size:14px;font-weight:700;color:var(--on-accent);background:var(--accent);border:1px solid var(--accent);border-radius:11px;min-height:44px;padding:0 12px;cursor:pointer;white-space:nowrap}
+.cat-new .mini.ghost{color:var(--text-2);background:#fff;border-color:var(--line)}
+.cat-msg{margin:8px 0 0;font-size:12.5px;font-weight:600;line-height:1.6}
+.cat-msg.ok{color:var(--accent)}
+.cat-msg.err{color:var(--neg)}
+.cat-manage{margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+.cat-manage:empty{display:none;margin:0;padding:0;border:0}
+.cat-manage .cm-t{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.cat-manage .cm-list{display:flex;flex-wrap:wrap;gap:6px}
+.cat-manage .cm-item{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--text-2);background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 5px 4px 10px}
+.cat-manage .cm-x{width:24px;height:24px;display:flex;align-items:center;justify-content:center;font:inherit;font-size:12px;line-height:1;color:var(--neg);background:var(--neg-soft);border:1px solid var(--neg-line);border-radius:50%;cursor:pointer;padding:0}
 .form-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:2px}
 .add{width:100%;font:inherit;font-size:16px;font-weight:700;color:var(--on-accent);background:var(--accent);border:1px solid var(--accent);border-radius:12px;min-height:50px;cursor:pointer}
 .btn-ghost{font:inherit;font-size:15px;font-weight:600;color:var(--text-2);background:#fff;border:1px solid var(--line);border-radius:12px;min-height:50px;padding:0 18px;cursor:pointer}
@@ -208,6 +224,16 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     <div class="field">
       <span class="flabel">التصنيف</span>
       <div class="chips" id="catChips" role="group" aria-label="التصنيف"></div>
+      <button type="button" class="cat-add" id="btnAddCat">＋ تصنيف جديد</button>
+      <div class="cat-new hidden" id="catNew">
+        <div class="row-in">
+          <input id="catName" type="text" maxlength="24" placeholder="اسم التصنيف" aria-label="اسم التصنيف الجديد" autocomplete="off">
+          <button type="button" class="mini" id="catSave">إضافة</button>
+          <button type="button" class="mini ghost" id="catCancel">إلغاء</button>
+        </div>
+        <div class="cat-manage" id="catManage"></div>
+        <p class="cat-msg hidden" id="catMsg" role="status"></p>
+      </div>
     </div>
 
     <label class="field">
@@ -280,9 +306,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   'use strict';
 
   var KEY = 'masareef.basic.v1';
+  var CATS_KEY = 'masareef.basic.cats.v1';
   var EXPENSE_CATS = ['طعام', 'مواصلات', 'فواتير', 'بيت', 'أخرى'];
   var INCOME_CATS = ['دخل'];
   var MAX_ROWS = 30;
+  var customCats = { expense: [], income: [] };
 
   var $ = function(id){ return document.getElementById(id); };
   var form = $('entryForm'), amountIn = $('amount'), noteIn = $('note'), dateIn = $('date'),
@@ -352,8 +380,51 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     try { localStorage.setItem(KEY, JSON.stringify({ v: 1, entries: entries })); } catch (err) { }
   }
 
+  /* ---------- تصنيفاتك ---------- */
+  function cleanCatName(s){
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, 24).trim();
+  }
+
+  function loadCats(){
+    customCats = { expense: [], income: [] };
+    try {
+      var raw = localStorage.getItem(CATS_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      ['expense', 'income'].forEach(function(k){
+        var arr = (data && Array.isArray(data[k])) ? data[k] : [];
+        var seen = {};
+        arr.forEach(function(c){
+          c = cleanCatName(c);
+          if (!c || seen[c]) return;
+          seen[c] = 1;
+          customCats[k].push(c);
+        });
+      });
+    } catch (err) {
+      customCats = { expense: [], income: [] };
+    }
+  }
+
+  function saveCats(){
+    try {
+      localStorage.setItem(CATS_KEY, JSON.stringify({ v: 1, expense: customCats.expense, income: customCats.income }));
+    } catch (err) { }
+  }
+
   /* ---------- الفورم ---------- */
-  function catsFor(t){ return t === 'income' ? INCOME_CATS : EXPENSE_CATS; }
+  function catsFor(t){
+    var base = (t === 'income' ? INCOME_CATS : EXPENSE_CATS);
+    var seen = {}, out = [];
+    base.forEach(function(c){ if (!seen[c]) { seen[c] = 1; out.push(c); } });
+    (customCats[t] || []).forEach(function(c){ if (c && !seen[c]) { seen[c] = 1; out.push(c); } });
+    entries.forEach(function(e){
+      if (e.type !== t) return;
+      var c = e.category || '';
+      if (c && !seen[c]) { seen[c] = 1; out.push(c); }
+    });
+    return out;
+  }
 
   function renderChips(){
     var list = catsFor(type);
@@ -387,6 +458,79 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     if (!c) return;
     cat = c.getAttribute('data-cat');
     renderChips();
+  });
+
+  /* ---------- إضافة تصنيف جديد ---------- */
+  var catNameIn = $('catName'), catNew = $('catNew'), catMsg = $('catMsg'), catManage = $('catManage');
+
+  function showCatMsg(text, cls){
+    catMsg.textContent = text;
+    catMsg.className = 'cat-msg ' + (cls || '');
+    catMsg.classList.remove('hidden');
+  }
+
+  function renderCatManage(){
+    var list = customCats[type] || [];
+    if (!list.length) { catManage.innerHTML = ''; return; }
+    catManage.innerHTML = '<div class="cm-t">تصنيفاتك المضافة</div><div class="cm-list">'
+      + list.map(function(c){
+          return '<span class="cm-item">' + esc(c)
+               + '<button type="button" class="cm-x" data-del="' + esc(c) + '" aria-label="' + esc('حذف ' + c) + '">✕</button></span>';
+        }).join('')
+      + '</div>';
+  }
+
+  function openCatPanel(){
+    catNew.classList.remove('hidden');
+    catMsg.classList.add('hidden');
+    renderCatManage();
+    try { catNameIn.focus(); } catch (e) { }
+  }
+
+  function closeCatPanel(){
+    catNew.classList.add('hidden');
+    catMsg.classList.add('hidden');
+    catNameIn.value = '';
+  }
+
+  function addCategory(){
+    var name = cleanCatName(catNameIn.value);
+    if (!name) { showCatMsg('اكتب اسم التصنيف الأول.', 'err'); catNameIn.focus(); return; }
+    if (catsFor(type).indexOf(name) >= 0) { showCatMsg('«' + name + '» موجود في القايمة بالفعل.', 'err'); catNameIn.focus(); return; }
+    customCats[type].push(name);
+    saveCats();
+    cat = name;
+    renderChips();
+    renderCatManage();
+    catNameIn.value = '';
+    showCatMsg('اتضاف «' + name + '» ومختار دلوقتي.', 'ok');
+    try { catNameIn.focus(); } catch (e) { }
+  }
+
+  $('btnAddCat').addEventListener('click', function(){
+    if (catNew.classList.contains('hidden')) openCatPanel(); else closeCatPanel();
+  });
+  $('catSave').addEventListener('click', addCategory);
+  $('catCancel').addEventListener('click', closeCatPanel);
+  catNameIn.addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter') { ev.preventDefault(); addCategory(); }
+  });
+  catManage.addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('button[data-del]') : null;
+    if (!b) return;
+    var name = b.getAttribute('data-del');
+    var used = entries.filter(function(e){ return e.type === type && (e.category || '') === name; }).length;
+    if (used) {
+      showCatMsg('مش هينفع تشيل «' + name + '» لأنه مستخدم في ' + plural(used) + '. غيّر الحركات دي الأول.', 'err');
+      return;
+    }
+    if (!window.confirm('تحذف «' + name + '» من قايمة التصنيفات؟')) return;
+    customCats[type] = customCats[type].filter(function(c){ return c !== name; });
+    saveCats();
+    if (cat === name) cat = catsFor(type)[0];
+    renderChips();
+    renderCatManage();
+    showCatMsg('اتشال «' + name + '» من القايمة.', 'ok');
   });
 
   form.addEventListener('submit', function(ev){
@@ -822,6 +966,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
   /* ---------- تشغيل ---------- */
   load();
+  loadCats();
   setType('expense');
   dateIn.value = todayISO();
   dateIn.max = todayISO();
