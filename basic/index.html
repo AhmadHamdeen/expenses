@@ -284,6 +284,20 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .sim-table td.less{color:var(--neg)}
 .sim-notes{margin:10px 0 0;font-size:11px;color:var(--muted);line-height:1.75}
 .sim-notes b{color:var(--text-2)}
+.ac-bar{height:6px;background:var(--line-2);border-radius:99px;overflow:hidden;margin:2px 0 12px}
+.ac-bar span{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s}
+.ac-item{border:1px solid var(--line-2);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.ac-item.done{border-color:var(--accent-line);background:var(--surface-2)}
+.ac-head{display:flex;gap:10px;align-items:flex-start;width:100%;font:inherit;text-align:start;background:transparent;border:0;padding:12px;cursor:pointer;min-height:52px}
+.ac-num{flex:0 0 22px;height:22px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.ac-item.done .ac-num{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ac-tt{display:block;flex:1}
+.ac-tt b{display:block;font-size:13.5px;line-height:1.5}
+.ac-tt span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+.ac-body{padding:0 12px 12px;border-top:1px solid var(--line-2);margin-top:2px}
+.ac-body p{margin:10px 0;font-size:12.5px;line-height:1.85;color:var(--text-2)}
+.ac-done{font:inherit;font-size:12.5px;font-weight:700;color:var(--accent);background:var(--surface-2);border:1px dashed var(--accent-line);border-radius:11px;min-height:42px;padding:0 14px;cursor:pointer;width:100%}
+.ac-done.on{background:var(--accent);border-style:solid;border-color:var(--accent);color:var(--on-accent)}
 
 /* التحديات */
 .ch-row{padding:11px 0;border-bottom:1px solid var(--line-2)}
@@ -721,6 +735,16 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         <label class="f"><span class="flabel">تضخم سنوي ٪</span><input id="simInfl" type="number" inputmode="decimal" min="0" max="60" step="0.5" aria-label="التضخم السنوي"></label>
       </div>
       <div id="simBody"></div>
+    </section>
+
+    <section class="card plan-card" aria-labelledby="acTitle">
+      <div class="plan-head">
+        <h2 id="acTitle">أكاديمية الاستثمار</h2>
+        <span class="plan-sub" id="acSub"></span>
+      </div>
+      <p class="plan-note">دروس قصيرة من الصفر بأمثلة من السوق المصري. محتوى تعليمي مبسط، مش نصيحة استثمارية — ومفيش عائد مضمون في أي حاجة.</p>
+      <div class="ac-bar"><span id="acBar"></span></div>
+      <div id="acList"></div>
     </section>
 
   </div>
@@ -2308,6 +2332,88 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     });
   });
 
+  /* ---------- أكاديمية الاستثمار ---------- */
+  var AC_KEY = 'masareef.basic.academy.v1';
+  var aca = { done: {} };
+  var acOpen = {};
+
+  var AC_LESSONS = [
+    { id: 'why', t: 'ليه نحوش أصلًا؟', s: 'الفلوس السايبة بتقل قيمتها',
+      body: 'لو الأسعار بتغلى ١٠٪ في السنة، الـ ١٬٠٠٠ جنيه اللي في الدرج بعد ٥ سنين هتشتري حاجة كانت بتتكلف ٦٢٠ جنيه النهاردة. يعني السكون مش أمان، هو خسارة بطيئة.\nأول حاجة بنحوش لها: صندوق طوارئ يكفي ٣ لـ ٦ شهور من مصاريفك، عشان متضطرش تبيع أي حاجة في وقت غلط.' },
+    { id: 'savings', t: 'الادخار مش الاستثمار', s: 'الادخار بيحفظ، الاستثمار بيحاول ينمّي',
+      body: 'الادخار: فلوس في مكان آمن وسهل تسحبها، زي حساب التوفير أو الشهادة.\nالاستثمار: تحط فلوسك في حاجة قيمتها بتتغير، زي أسهم أو ذهب أو عقار، أملًا في عائد أعلى — وممكن تخسر.\nالترتيب المنطقي: طوارئ الأول، وبعدين استثمار بالفلوس اللي مش هتحتاجها قريب.' },
+    { id: 'risk', t: 'المخاطرة والعائد', s: 'مفيش عائد من غير مخاطرة — ومفيش عائد مضمون',
+      body: 'أي حد يقولك «عائد مضمون ٣٠٪» في حاجة بتتغير، اسأله مين اللي بيضمن. الشهادات في البنوك ليها عائد معلن لأنها مربوطة بجهة منظمة، لكن الأسهم مفيش حد يضمنها.\nالقاعدة: كل ما العائد المتوقع يعلى، احتمالية الخسارة في أي سنة بتعلى معاه. والعائد اللي بيتقال في أي مكان «متوقع» أو «تاريخي»، مش وعد.' },
+    { id: 'diversify', t: 'متتحطش كل فلوسك في حاجة واحدة', s: 'التنويع بيقلل الوجع',
+      body: 'لو كل فلوسك في سهم واحد وقع ٣٠٪، خسرت ٣٠٪ من كل حاجة. لو موزّعين على أسهم مختلفة + ذهب + شهادة، نفس اليوم بيبقى أهدى بكتير.\nالتنويع مش معناه ١٠ حاجات عشوائية، معناه متخليش مصيرك مربوط بحاجة واحدة أو بسوق واحد.' },
+    { id: 'tools', t: 'الأدوات المتاحة في مصر', s: 'شهادات، صناديق، بورصة، ذهب، دولار، عقار',
+      body: '• شهادات وودائع البنوك: عائد معلن ومدة محددة، أقل مخاطرة، بس العائد ممكن يبقى أقل من التضخم.\n• صناديق الاستثمار وصناديق المؤشرات: بتشتري سلة أسهم أو سندات بإدارة شركة مرخصة، وتناسب اللي مش عايز يختار أسهم بنفسه.\n• البورصة المصرية (EGX): تشتري أسهم شركات مدرجة، تقلّب أعلى ومحتاج تفهم اللي بتشتريه.\n• الذهب: بيحفظ قيمته مع الوقت، وبيتأثر بسعر الدولار والطلب.\n• الدولار والعملات: حماية من تغيّر سعر الصرف، مش استثمار بينمو.\n• العقار: مبالغ كبيرة، سيولة أقل، ومحتاج وقت ومصاريف.\nمفيش أداة «أحسن» لكل الناس — على حسب المدة اللي تقدر تستنى والمخاطرة اللي تنام بيها مرتاح.' },
+    { id: 'time', t: 'الوقت أهم من المبلغ', s: 'الفايدة المركبة بتشتغل معاك',
+      body: 'العائد بيتحسب على الفلوس + العائد اللي قبله. عشان كده البداية بدري بمبلغ صغير بتفرق أكتر من البداية متأخر بمبلغ كبير.\nجرّب في كارت «المستقبل بالأرقام» فوق: غيّر عدد السنين والمبلغ وشوف الفرق بنفسك. الأرقام هناك تقديرية ومش وعد بعائد.' },
+    { id: 'fees', t: 'المصاريف والرسوم', s: 'بتاكل من العائد بهدوء',
+      body: 'عمولة شراء وبيع، مصاريف إدارة الصندوق، ومصاريف الحساب — كلها بتتخصم من العائد. ٢٪ مصاريف في السنة بتفرق كتير على ١٠ سنين.\nقبل ما تحط فلوسك اسأل: العمولة كام؟ مصاريف الإدارة كام؟ فيه رسوم على السحب أو الإغلاق؟' },
+    { id: 'mistakes', t: 'أخطاء المبتدئين', s: '٦ أخطاء بتتكرر',
+      body: '١) الشراء بالكلام المسموع من غير ما تفهم.\n٢) اللحاق بالسوق بعد ما يكون طلع.\n٣) حط فلوس هتحتاجها قريب في حاجة بتتقلب.\n٤) السحب في أول نزلة خوفًا.\n٥) التركيز في حاجة واحدة.\n٦) الاستعجال: انتظار نتيجة في شهر بدل سنوات.' },
+    { id: 'start', t: 'إزاي تبدأ', s: 'خطوات صغيرة بالترتيب',
+      body: '١) سجّل مصاريفك شهرين على الأقل (التطبيق ده بيعملها لوحده).\n٢) كوّن صندوق طوارئ ٣-٦ شهور من مصاريفك.\n٣) سدّد أي دين فوايده عالية.\n٤) ابدأ بمبلغ صغير منتظم في أداة فهمتها.\n٥) راجع كل ٦ شهور، ومتغيّرش الخطة كل أسبوع.' }
+  ];
+
+  function loadAca(){
+    aca = { done: {} };
+    try {
+      var raw = localStorage.getItem(AC_KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (d && d.done && typeof d.done === 'object') aca.done = d.done;
+    } catch (err) { }
+  }
+
+  function saveAca(){
+    try { localStorage.setItem(AC_KEY, JSON.stringify({ v: 1, done: aca.done })); } catch (err) { }
+  }
+
+  function acDoneCount(){
+    var n = 0;
+    AC_LESSONS.forEach(function(l){ if (aca.done[l.id]) n++; });
+    return n;
+  }
+
+  function renderAca(){
+    var n = acDoneCount(), total = AC_LESSONS.length;
+    if ($('acSub')) $('acSub').textContent = n > 0 ? 'خلصت ' + num(n) + ' من ' + num(total) : '';
+    if ($('acBar')) $('acBar').style.width = (total ? Math.round(n * 100 / total) : 0) + '%';
+    $('acList').innerHTML = AC_LESSONS.map(function(l, i){
+      var done = !!aca.done[l.id], open = !!acOpen[l.id];
+      return '<div class="ac-item' + (done ? ' done' : '') + '">'
+        + '<button type="button" class="ac-head" data-ac-open="' + l.id + '" aria-expanded="' + (open ? 'true' : 'false') + '">'
+        + '<span class="ac-num">' + (done ? '✓' : num(i + 1)) + '</span>'
+        + '<span class="ac-tt"><b>' + esc(l.t) + '</b><span>' + esc(l.s) + '</span></span>'
+        + '</button>'
+        + (open ? '<div class="ac-body"><p>' + l.body.split('\n').join('<br>') + '</p>'
+            + '<button type="button" class="ac-done' + (done ? ' on' : '') + '" data-ac-done="' + l.id + '">'
+            + (done ? 'خلصت ✓' : 'علّم إنك خلصت') + '</button></div>' : '')
+        + '</div>';
+    }).join('');
+  }
+
+  $('acList').addEventListener('click', function(ev){
+    var t = ev.target;
+    var o = t.closest ? t.closest('[data-ac-open]') : null;
+    if (o) {
+      var oid = o.getAttribute('data-ac-open');
+      acOpen[oid] = !acOpen[oid];
+      renderAca();
+      return;
+    }
+    var db = t.closest ? t.closest('[data-ac-done]') : null;
+    if (db) {
+      var lid = db.getAttribute('data-ac-done');
+      aca.done[lid] = !aca.done[lid];
+      saveAca();
+      renderAca();
+    }
+  });
+
   /* ---------- التحديات ---------- */
   var CH_KEY = 'masareef.basic.challenges.v1';
   var chs = [];
@@ -2907,6 +3013,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       leaks: leakMarks,
       challenges: chs,
       sim: sim,
+      academy: aca.done,
       salary: { amount: sal.amount, pct: sal.pct }
     };
   }
@@ -3018,6 +3125,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       goals: (d.goals || []).length,
       obls: (d.obligations || []).length,
       wish: (d.wishlist || []).length,
+      academy: Object.keys(d.academy || {}).length,
       salary: (d.salary && Number(d.salary.amount)) || 0
     };
   }
@@ -3079,7 +3187,9 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     loadLeaks();
     loadChs();
     loadSim();
+    loadAca();
     syncSimInputs();
+    renderAca();
     $('salAmount').value = sal.amount > 0 ? sal.amount : '';
     setType('expense');
     render();
@@ -3096,6 +3206,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       leaks: JSON.stringify({ v: 1, marks: leakMarks }),
       chs: JSON.stringify({ v: 1, items: chs }),
       sim: JSON.stringify({ v: 1, monthly: sim.monthly, rate: sim.rate, infl: sim.infl }),
+      aca: JSON.stringify({ v: 1, done: aca.done }),
       sal: JSON.stringify({ v: 1, amount: sal.amount, pct: sal.pct })
     };
   }
@@ -3111,6 +3222,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       localStorage.setItem(LEAK_KEY, sn.leaks);
       localStorage.setItem(CH_KEY, sn.chs);
       localStorage.setItem(SIM_KEY, sn.sim);
+      localStorage.setItem(AC_KEY, sn.aca);
       localStorage.setItem(SAL_KEY, sn.sal);
       reloadAll();
       return true;
@@ -3136,6 +3248,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       localStorage.setItem(LEAK_KEY, JSON.stringify({ v: 1, marks: d.leaks || {} }));
       localStorage.setItem(CH_KEY, JSON.stringify({ v: 1, items: d.challenges || [] }));
       localStorage.setItem(SIM_KEY, JSON.stringify({ v: 1, monthly: (d.sim && d.sim.monthly) || 0, rate: (d.sim && d.sim.rate) || 10, infl: (d.sim && d.sim.infl) || 10 }));
+      localStorage.setItem(AC_KEY, JSON.stringify({ v: 1, done: d.academy || {} }));
       localStorage.setItem(SAL_KEY, JSON.stringify({
         v: 1,
         amount: (d.salary && d.salary.amount) || 0,
@@ -3233,6 +3346,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   loadLeaks();
   loadChs();
   loadSim();
+  loadAca();
+  renderAca();
   if (sal.amount > 0) $('salAmount').value = sal.amount;
   syncSimInputs();
   setType('expense');
