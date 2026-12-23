@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="AH Expenses">
 <meta name="theme-color" content="#0B0B0C">
-<meta name="app-version" content="2026-12-23.5">
+<meta name="app-version" content="2026-12-23.6">
 <meta name="format-detection" content="telephone=no">
 <title>مصاريفي — النسخة الأساسية</title>
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
@@ -130,6 +130,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .pchip{font:inherit;font-size:13.5px;font-weight:600;color:var(--text-2);background:#FBFCFC;border:1px solid var(--line);border-radius:999px;min-height:38px;padding:0 13px;cursor:pointer;white-space:nowrap}
 .pchip.is-on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .rep-range{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.rep-search-row{display:flex;align-items:stretch;gap:8px;margin:0 0 10px}
+.rep-search-row input{flex:1 1 auto;min-width:0}
+.rep-search-clear{flex:0 0 auto;min-width:66px;padding:0 12px;min-height:48px}
+.rep-search-clear:disabled{opacity:.5;cursor:default}
+.rep-q-label{margin:0 0 6px}
 .rep-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .rstat{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px}
 .rstat .l{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
@@ -632,6 +637,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         <button type="button" class="pchip" data-period="lastMonth">الشهر اللي فات</button>
         <button type="button" class="pchip" data-period="year">السنة</button>
       </div>
+      <label class="flabel rep-q-label" for="repSearch">بحث بالكلمة المفتاحية</label>
+      <div class="rep-search-row">
+        <input id="repSearch" type="search" aria-label="بحث في التصنيفات أو الملاحظات" placeholder="ابحث في التصنيفات أو الملاحظات" autocomplete="off">
+        <button type="button" class="btn-ghost rep-search-clear" id="repSearchClear" disabled>مسح</button>
+      </div>
       <p class="rep-range" id="repRange">—</p>
       <div class="rep-stats" id="repStats"></div>
 
@@ -879,6 +889,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   var addBtn = $('addBtn'), cancelBtn = $('cancelBtn');
   var view = 'mov';
   var period = 'month';
+  var repQuery = '';
 
   var NF = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2, minimumFractionDigits: 0 });
   var DTF = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long' });
@@ -1480,7 +1491,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   /* ---------- تصدير التقرير: PDF + Excel ---------- */
   function reportRows(){
     var r = periodRange(period);
-    var list = entries.filter(function(e){ return e.date >= r.from && e.date <= r.to; });
+    var list = entries.filter(function(e){ return e.date >= r.from && e.date <= r.to && matchesQuery(e); });
     var sorted = list.slice().sort(function(a, b){
       if (a.date !== b.date) return a.date < b.date ? 1 : -1;
       return (b.createdAt || 0) - (a.createdAt || 0);
@@ -1856,9 +1867,20 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     return DTF.format(f) + ' – ' + DTF.format(t);
   }
 
+  function repQ(){
+    return String(repQuery || '').trim().toLowerCase();
+  }
+
+  function matchesQuery(e){
+    var q = repQ();
+    if (!q) return true;
+    return String(e.category || '').toLowerCase().indexOf(q) >= 0
+        || String(e.note || '').toLowerCase().indexOf(q) >= 0;
+  }
+
   function expensesIn(r){
     return entries.filter(function(e){
-      return e.type === 'expense' && e.date >= r.from && e.date <= r.to;
+      return e.type === 'expense' && e.date >= r.from && e.date <= r.to && matchesQuery(e);
     });
   }
 
@@ -2251,12 +2273,14 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   function renderReport(){
     updateExpSub();
     var r = periodRange(period);
-    var list = entries.filter(function(e){ return e.date >= r.from && e.date <= r.to; });
+    var list = entries.filter(function(e){ return e.date >= r.from && e.date <= r.to && matchesQuery(e); });
     var exp = sumOf(list, 'expense');
     var inc = sumOf(list, 'income');
     var net = inc - exp;
 
-    $('repRange').textContent = rangeLabel(r.from, r.to) + (list.length ? ' · ' + plural(list.length) : ' · مفيش حركات');
+    $('repRange').textContent = rangeLabel(r.from, r.to)
+      + (list.length ? ' · ' + plural(list.length)
+         : (repQ() ? ' · مفيش نتايج لـ «' + repQuery.trim() + '»' : ' · مفيش حركات'));
     $('repStats').innerHTML =
         statCard('إجمالي المصروف', signed(-exp) + ' ج.م')
       + statCard('إجمالي الدخل', signed(inc) + ' ج.م', inc > 0 ? 'inc' : '')
@@ -2289,6 +2313,20 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       all[i].classList.toggle('is-on', all[i] === b);
     }
     renderReport();
+  });
+
+  $('repSearch').addEventListener('input', function(){
+    repQuery = $('repSearch').value;
+    $('repSearchClear').disabled = !String(repQuery).trim();
+    renderReport();
+  });
+
+  $('repSearchClear').addEventListener('click', function(){
+    repQuery = '';
+    $('repSearch').value = '';
+    $('repSearchClear').disabled = true;
+    renderReport();
+    $('repSearch').focus();
   });
 
   function setView(v){
