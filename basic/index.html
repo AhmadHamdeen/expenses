@@ -173,7 +173,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .rep-none{margin-top:14px;padding:14px;text-align:center;font-size:12.5px;color:var(--muted);background:var(--surface-2);border:1px dashed var(--line);border-radius:12px}
 
 /* التخطيط: الميزانية والأهداف */
-.viewseg{grid-template-columns:repeat(3,1fr)}
+.viewseg{grid-template-columns:repeat(4,1fr)}
+.viewseg .seg-btn{font-size:14px}
 .plan-card{margin-bottom:14px}
 .plan-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
 .plan-head h2{font-size:15px}
@@ -268,6 +269,24 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .sl-two .l{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
 .sl-two .v{display:block;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .sl-note{margin:8px 0 0;font-size:11px;color:var(--muted);line-height:1.65}
+
+/* كشف التسريبات */
+.lk-row{padding:11px 0;border-bottom:1px solid var(--line-2)}
+.lk-row:first-child{padding-top:0}
+.lk-row:last-child{border-bottom:0;padding-bottom:0}
+.lk-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.lk-name{font-size:14px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk-year{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lk-meta{margin:5px 0 0;font-size:11.5px;color:var(--muted);line-height:1.7;font-variant-numeric:tabular-nums}
+.lk-meta b{color:var(--text);font-weight:700}
+.lk-jump{margin:6px 0 0;font-size:11.5px;font-weight:700;color:var(--neg);background:var(--neg-soft);border:1px solid var(--neg-line);border-radius:9px;padding:6px 9px;line-height:1.6}
+.lk-badge{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;margin-top:6px}
+.lk-badge.yes{color:var(--accent);background:var(--accent-soft)}
+.lk-badge.ask{color:#8A6114;background:#FBF3E2}
+.lk-acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.lk-acts button{font:inherit;font-size:12px;font-weight:700;border-radius:10px;height:34px;padding:0 11px;cursor:pointer;white-space:nowrap}
+.lk-acts .b-yes{color:var(--on-accent);background:var(--accent);border:1px solid var(--accent)}
+.lk-acts .b-no{color:var(--text-2);background:#fff;border:1px solid var(--line)}
 
 /* فكر قبل ما تشتري */
 .wl-row{padding:11px 0;border-bottom:1px solid var(--line-2)}
@@ -398,6 +417,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     <button type="button" class="seg-btn is-active" data-view="mov" role="tab" aria-selected="true">الحركات</button>
     <button type="button" class="seg-btn" data-view="rep" role="tab" aria-selected="false">التقرير</button>
     <button type="button" class="seg-btn" data-view="plan" role="tab" aria-selected="false">التخطيط</button>
+    <button type="button" class="seg-btn" data-view="dev" role="tab" aria-selected="false">تطوير</button>
   </div>
 
   <div id="viewMov">
@@ -617,6 +637,19 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         </div>
         <p class="cat-msg hidden g-full" id="wlMsg" role="status"></p>
       </div>
+    </section>
+
+  </div>
+
+  <div id="viewDev" class="hidden">
+
+    <section class="card plan-card" aria-labelledby="lkTitle">
+      <div class="plan-head">
+        <h2 id="lkTitle">كشف التسريبات</h2>
+        <span class="plan-sub" id="lkSub"></span>
+      </div>
+      <p class="plan-note">بدور على المصاريف اللي بتتكرر كل شهر بنفس المبلغ تقريبًا، وبقولك تكلفتها في السنة. مش بسمّي حاجة اشتراك غير لما توافق.</p>
+      <div id="lkList"></div>
     </section>
 
   </div>
@@ -1585,10 +1618,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   });
 
   function setView(v){
-    view = (v === 'rep' || v === 'plan') ? v : 'mov';
+    view = (v === 'rep' || v === 'plan' || v === 'dev') ? v : 'mov';
     $('viewMov').classList.toggle('hidden', view !== 'mov');
     $('viewRep').classList.toggle('hidden', view !== 'rep');
     $('viewPlan').classList.toggle('hidden', view !== 'plan');
+    $('viewDev').classList.toggle('hidden', view !== 'dev');
     var btns = $('viewSeg').querySelectorAll('.seg-btn');
     for (var i = 0; i < btns.length; i++) {
       var on = btns[i].getAttribute('data-view') === view;
@@ -1597,6 +1631,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     }
     if (view === 'rep') renderReport();
     if (view === 'plan') renderPlan();
+    if (view === 'dev') renderLeaks();
     window.scrollTo(0, 0);
   }
 
@@ -1920,6 +1955,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
   function renderPlan(){
     renderBudgets();
+    renderLeaks();
     renderWishlist();
     renderObligations();
     renderGoals();
@@ -2120,6 +2156,131 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     renderSalary();
   });
 
+  /* ---------- كشف التسريبات ---------- */
+  var LEAK_KEY = 'masareef.basic.leaks.v1';
+  var leakMarks = {};
+
+  function loadLeaks(){
+    leakMarks = {};
+    try {
+      var raw = localStorage.getItem(LEAK_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      var marks = (data && data.marks) || {};
+      Object.keys(marks).forEach(function(k){
+        if (marks[k] === 'yes' || marks[k] === 'no') leakMarks[k] = marks[k];
+      });
+    } catch (err) { leakMarks = {}; }
+  }
+
+  function saveLeaks(){
+    try { localStorage.setItem(LEAK_KEY, JSON.stringify({ v: 1, marks: leakMarks })); } catch (err) { }
+  }
+
+  function detectRecurring(){
+    var groups = {};
+    entries.forEach(function(e){
+      if (e.type !== 'expense') return;
+      var label = (e.note || e.category || '').trim();
+      if (!label) return;
+      (groups[label] = groups[label] || []).push(e);
+    });
+
+    var out = [];
+    Object.keys(groups).forEach(function(k){
+      var list = groups[k].slice().sort(function(a, b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+      if (list.length < 2) return;
+
+      var months = {};
+      list.forEach(function(e){ months[e.date.slice(0, 7)] = 1; });
+      if (Object.keys(months).length < 2) return;
+
+      var gaps = [];
+      for (var i = 1; i < list.length; i++) {
+        gaps.push((parseISO(list[i].date) - parseISO(list[i - 1].date)) / 86400000);
+      }
+      gaps.sort(function(a, b){ return a - b; });
+      var med = gaps[Math.floor(gaps.length / 2)];
+
+      var period = '', perYear = 0;
+      if (med >= 25 && med <= 35) { period = 'كل شهر'; perYear = 12; }
+      else if (med >= 6 && med <= 8) { period = 'كل أسبوع'; perYear = 52; }
+      else if (med >= 350 && med <= 380) { period = 'كل سنة'; perYear = 1; }
+      else return;
+
+      /* المبلغ المعتاد من المرات اللي قبل الأخيرة، والأخيرة تتقارن بيه */
+      var prior = list.slice(0, list.length - 1);
+      var pAmounts = prior.map(function(e){ return e.amount; }).sort(function(a, b){ return a - b; });
+      var base = pAmounts[Math.floor((pAmounts.length - 1) / 2)];
+      var stable = pAmounts.every(function(a){
+        return Math.abs(a - base) <= Math.max(base * 0.2, 1);
+      });
+      if (!stable) return;
+
+      var avg = base;
+      var last = list[list.length - 1], prev = prior[prior.length - 1];
+      var jump = (base > 0) ? (last.amount - base) / base : 0;
+
+      out.push({
+        key: k, period: period, avg: avg, yearly: money(avg * perYear),
+        count: list.length, months: Object.keys(months).length,
+        last: last, prev: prev, jump: jump
+      });
+    });
+    out.sort(function(a, b){ return b.yearly - a.yearly; });
+    return out;
+  }
+
+  function renderLeaks(){
+    var el = $('lkList');
+    var found = detectRecurring().filter(function(r){ return leakMarks[r.key] !== 'no'; });
+
+    if (!found.length) {
+      el.innerHTML = '<div class="empty"><b>مفيش حاجة باينة دلوقتي</b><p>لازم نفس المصروف يتكرر في شهرين على الأقل بنفس المبلغ تقريبًا علشان أقدر أقول إنه بيتكرر. كمّل تسجيل عادي وأنا هبص لوحدي.</p></div>';
+      $('lkSub').textContent = '';
+      return;
+    }
+
+    var confirmed = found.filter(function(r){ return leakMarks[r.key] === 'yes'; });
+    var ask = found.filter(function(r){ return leakMarks[r.key] !== 'yes'; });
+    var yearly = confirmed.reduce(function(s, r){ return s + r.yearly; }, 0);
+    $('lkSub').textContent = confirmed.length
+      ? esc(num(confirmed.length)) + ' اشتراك · ' + esc(num(money(yearly))) + ' ج.م في السنة'
+      : esc(num(ask.length)) + ' محتاج تأكيدك';
+
+    el.innerHTML = found.map(function(r){
+      var isYes = leakMarks[r.key] === 'yes';
+      var jump = r.jump > 0.15
+        ? '<p class="lk-jump">آخر مرة ' + esc(num(r.last.amount)) + ' ج.م بدل ' + esc(num(r.prev.amount))
+          + ' ج.م · زادت ' + '<bdi>' + esc(num(Math.round(r.jump * 100))) + '٪</bdi> · بص عليها.</p>'
+        : '';
+      return '<div class="lk-row">'
+        + '<div class="lk-top"><span class="lk-name">' + esc(r.key) + '</span>'
+        + '<span class="lk-year">' + (isYes ? esc(num(r.yearly)) + ' ج.م/سنة' : esc(num(r.avg)) + ' ج.م') + '</span></div>'
+        + '<p class="lk-meta">' + esc(r.period) + ' · بمتوسط <b>' + esc(num(r.avg)) + '</b> ج.م · ظهر '
+        + esc(num(r.count)) + ' مرات في ' + esc(num(r.months)) + ' شهور'
+        + (isYes ? ' · تكلفته في السنة <b>' + esc(num(r.yearly)) + '</b> ج.م' : '') + '</p>'
+        + (isYes ? '<span class="lk-badge yes">اشتراك مؤكد</span>' : '<span class="lk-badge ask">محتاج تأكيدك: ده اشتراك؟</span>')
+        + jump
+        + '<div class="lk-acts">'
+        + (isYes
+            ? '<button type="button" class="b-no" data-lk="no" data-key="' + esc(r.key) + '">مش اشتراك</button>'
+            : '<button type="button" class="b-yes" data-lk="yes" data-key="' + esc(r.key) + '">دي اشتراك</button>'
+              + '<button type="button" class="b-no" data-lk="no" data-key="' + esc(r.key) + '">مش اشتراك</button>')
+        + '</div></div>';
+    }).join('');
+  }
+
+  $('lkList').addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('button[data-lk]') : null;
+    if (!b) return;
+    var key = b.getAttribute('data-key');
+    var val = b.getAttribute('data-lk');
+    leakMarks[key] = (val === 'yes') ? 'yes' : 'no';
+    saveLeaks();
+    renderLeaks();
+  });
+
   /* ---------- فكر قبل ما تشتري ---------- */
   var WL_KEY = 'masareef.basic.wishlist.v1';
   var wish = [];
@@ -2313,6 +2474,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       goals: goals,
       obligations: obls,
       wishlist: wish,
+      leaks: leakMarks,
       salary: { amount: sal.amount, pct: sal.pct }
     };
   }
@@ -2482,6 +2644,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     loadObls();
     loadSal();
     loadWish();
+    loadLeaks();
     $('salAmount').value = sal.amount > 0 ? sal.amount : '';
     setType('expense');
     render();
@@ -2495,6 +2658,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       goals: JSON.stringify({ v: 1, goals: goals }),
       obls: JSON.stringify({ v: 1, items: obls }),
       wish: JSON.stringify({ v: 1, items: wish }),
+      leaks: JSON.stringify({ v: 1, marks: leakMarks }),
       sal: JSON.stringify({ v: 1, amount: sal.amount, pct: sal.pct })
     };
   }
@@ -2507,6 +2671,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       localStorage.setItem(GOAL_KEY, sn.goals);
       localStorage.setItem(OBL_KEY, sn.obls);
       localStorage.setItem(WL_KEY, sn.wish);
+      localStorage.setItem(LEAK_KEY, sn.leaks);
       localStorage.setItem(SAL_KEY, sn.sal);
       reloadAll();
       return true;
@@ -2529,6 +2694,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       localStorage.setItem(GOAL_KEY, JSON.stringify({ v: 1, goals: d.goals || [] }));
       localStorage.setItem(OBL_KEY, JSON.stringify({ v: 1, items: d.obligations || [] }));
       localStorage.setItem(WL_KEY, JSON.stringify({ v: 1, items: d.wishlist || [] }));
+      localStorage.setItem(LEAK_KEY, JSON.stringify({ v: 1, marks: d.leaks || {} }));
       localStorage.setItem(SAL_KEY, JSON.stringify({
         v: 1,
         amount: (d.salary && d.salary.amount) || 0,
@@ -2623,6 +2789,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   loadObls();
   loadSal();
   loadWish();
+  loadLeaks();
   if (sal.amount > 0) $('salAmount').value = sal.amount;
   setType('expense');
   dateIn.value = todayISO();
