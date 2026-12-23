@@ -269,6 +269,24 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .sl-two .v{display:block;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .sl-note{margin:8px 0 0;font-size:11px;color:var(--muted);line-height:1.65}
 
+/* فكر قبل ما تشتري */
+.wl-row{padding:11px 0;border-bottom:1px solid var(--line-2)}
+.wl-row:first-child{padding-top:0}
+.wl-row:last-child{border-bottom:0;padding-bottom:0}
+.wl-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.wl-name{font-size:14px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wl-price{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wl-badge{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-top:6px}
+.wl-badge.soon{color:#8A6114;background:#FBF3E2}
+.wl-badge.ready{color:var(--accent);background:var(--accent-soft)}
+.wl-impact{margin:6px 0 0;font-size:11.5px;color:var(--muted);line-height:1.7}
+.wl-impact b{color:var(--text);font-weight:700}
+.wl-acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.wl-acts button{font:inherit;font-size:12px;font-weight:700;border-radius:10px;height:34px;padding:0 10px;cursor:pointer;white-space:nowrap}
+.wl-acts .b-buy{color:var(--on-accent);background:var(--accent);border:1px solid var(--accent)}
+.wl-acts .b-wait{color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line)}
+.wl-acts .b-drop{color:var(--text-2);background:#fff;border:1px solid var(--line)}
+
 /* النسخ الاحتياطي */
 .bk-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bk-btn{font:inherit;font-size:14px;font-weight:700;color:var(--on-accent);background:var(--accent);border:1px solid var(--accent);border-radius:11px;min-height:46px;cursor:pointer}
@@ -579,6 +597,26 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       <input type="file" id="bkFile" accept="application/json,.json" class="hidden" aria-label="ملف النسخة الاحتياطية">
       <p class="cat-msg hidden" id="bkMsg" role="status"></p>
       <div class="bk-prev hidden" id="bkPrev"></div>
+    </section>
+
+    <section class="card plan-card" aria-labelledby="wlTitle">
+      <div class="plan-head">
+        <h2 id="wlTitle">فكر قبل ما تشتري</h2>
+        <span class="plan-sub" id="wlSub"></span>
+      </div>
+      <p class="plan-note">سجّل اللي عايزه واستنى المدة، وهنقولك تأثيره على ميزانيتك قبل ما تدفع.</p>
+      <div id="wlList"></div>
+      <button type="button" class="cat-add" id="btnNewWl">＋ حاجة جديدة</button>
+      <div class="goal-form hidden" id="wlForm">
+        <div class="g-full"><input id="wlName" type="text" maxlength="40" placeholder="اسم الحاجة (مثلاً: سماعة)" aria-label="اسم الحاجة" autocomplete="off"></div>
+        <div><span class="flabel">السعر</span><input id="wlPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-label="السعر"></div>
+        <div><span class="flabel">استنى كام يوم</span><input id="wlWait" type="number" inputmode="numeric" min="1" max="90" value="7" aria-label="استنى كام يوم"></div>
+        <div class="g-actions">
+          <button type="button" class="mini" id="wlSave">حفظ</button>
+          <button type="button" class="mini ghost" id="wlCancel">إلغاء</button>
+        </div>
+        <p class="cat-msg hidden g-full" id="wlMsg" role="status"></p>
+      </div>
     </section>
 
   </div>
@@ -1882,6 +1920,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
   function renderPlan(){
     renderBudgets();
+    renderWishlist();
     renderObligations();
     renderGoals();
     renderSalary();
@@ -2081,6 +2120,183 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     renderSalary();
   });
 
+  /* ---------- فكر قبل ما تشتري ---------- */
+  var WL_KEY = 'masareef.basic.wishlist.v1';
+  var wish = [];
+
+  function loadWish(){
+    wish = [];
+    try {
+      var raw = localStorage.getItem(WL_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      var arr = (data && Array.isArray(data.items)) ? data.items : (Array.isArray(data) ? data : []);
+      wish = arr.filter(function(w){
+        return w && isFinite(Number(w.price)) && Number(w.price) > 0;
+      }).map(function(w){
+        var wait = Math.round(Number(w.wait));
+        if (!isFinite(wait) || wait < 1) wait = 7;
+        if (wait > 90) wait = 90;
+        return {
+          id: (typeof w.id === 'string' && w.id) ? w.id : uid(),
+          name: (typeof w.name === 'string' && w.name.trim()) ? w.name.trim().slice(0, 40) : 'حاجة',
+          price: money(Number(w.price)),
+          wait: wait,
+          addedAt: (typeof w.addedAt === 'number' && w.addedAt > 0) ? w.addedAt : Date.now()
+        };
+      });
+    } catch (err) { wish = []; }
+  }
+
+  function saveWish(){
+    try { localStorage.setItem(WL_KEY, JSON.stringify({ v: 1, items: wish })); } catch (err) { }
+  }
+
+  function wlDaysLeft(w){
+    var end = w.addedAt + w.wait * 86400000;
+    return Math.ceil((end - Date.now()) / 86400000);
+  }
+
+  function renderWishlist(){
+    var el = $('wlList');
+    if (!wish.length) {
+      el.innerHTML = '<div class="empty"><b>مفيش حاجة في القايمة</b><p>قبل ما تشتري حاجة غالية، سجّلها هنا واستنى كام يوم — أغلب الشرا بيبان مش لازم بعد يومين.</p></div>';
+      $('wlSub').textContent = '';
+      return;
+    }
+
+    var pctSum = (Number(sal.pct.ess) || 0) + (Number(sal.pct['var']) || 0) + (Number(sal.pct.fun) || 0);
+    var envelope = sal.amount > 0 ? money(sal.amount * pctSum / 100) : 0;
+    var m = monthKey();
+    var spent = entries.reduce(function(s, e){
+      return (e.type === 'expense' && e.date.slice(0, 7) === m) ? s + e.amount : s;
+    }, 0);
+    var left = money(envelope - spent);
+    var now = new Date();
+    var daysLeft = daysInMonth(now.getFullYear(), now.getMonth()) - now.getDate() + 1;
+    if (daysLeft < 1) daysLeft = 1;
+
+    var rows = wish.map(function(w){ return { w: w, d: wlDaysLeft(w) }; });
+    rows.sort(function(a, b){ return a.d - b.d; });
+    var readyN = rows.filter(function(r){ return r.d <= 0; }).length;
+    $('wlSub').textContent = readyN ? esc(num(readyN)) + ' جاهز للقرار' : '';
+
+    el.innerHTML = rows.map(function(r){
+      var w = r.w;
+      var ready = r.d <= 0;
+      var badge = ready
+        ? '<span class="wl-badge ready">خلصت المدة · قرارك؟</span>'
+        : '<span class="wl-badge soon">باقي ' + (r.d === 1 ? 'يوم' : esc(num(r.d)) + ' أيام') + '</span>';
+      var impact;
+      if (envelope <= 0) {
+        impact = 'حدد الراتب في «توزيع الراتب» علشان نحسب تأثيره على ميزانيتك.';
+      } else if (left <= 0) {
+        impact = 'المتاح للصرف الشهر ده خلص — السعر ده هيطلع من بره المتاح.';
+      } else {
+        var pct = Math.round(w.price / left * 100);
+        var perDay = left / daysLeft;
+        var eq = perDay > 0 ? Math.round(w.price / perDay) : 0;
+        impact = 'هياخد <bdi>' + esc(num(pct)) + '٪</bdi> من اللي فاضل لك الشهر ده (<b>' + esc(num(left)) + '</b> ج.م)'
+               + (eq > 0 ? ' · يعادل ' + (eq === 1 ? 'يوم واحد' : esc(num(eq)) + ' أيام') + ' من ميزانية اليوم' : '');
+      }
+      return '<div class="wl-row">'
+        + '<div class="wl-top"><span class="wl-name">' + esc(w.name) + '</span>'
+        + '<span class="wl-price">' + esc(num(w.price)) + ' ج.م</span></div>'
+        + badge
+        + '<p class="wl-impact">' + impact + '</p>'
+        + '<div class="wl-acts">'
+        + (ready ? '<button type="button" class="b-buy" data-wlbuy="' + w.id + '">اشتريتها</button>' : '')
+        + '<button type="button" class="b-wait" data-wlwait="' + w.id + '">لسه بفكر</button>'
+        + '<button type="button" class="b-drop" data-wldrop="' + w.id + '">مش هشتريها</button>'
+        + '</div></div>';
+    }).join('');
+  }
+
+  var wlForm = $('wlForm'), wlNameIn = $('wlName'), wlPriceIn = $('wlPrice'),
+      wlWaitIn = $('wlWait'), wlMsg = $('wlMsg');
+
+  function showWlMsg(text, cls){
+    wlMsg.textContent = text;
+    wlMsg.className = 'cat-msg g-full ' + (cls || '');
+  }
+
+  $('btnNewWl').addEventListener('click', function(){
+    if (wlForm.classList.contains('hidden')) {
+      wlForm.classList.remove('hidden');
+      wlMsg.className = 'cat-msg g-full hidden';
+      wlNameIn.value = '';
+      wlPriceIn.value = '';
+      wlWaitIn.value = '7';
+      try { wlNameIn.focus(); } catch (e) { }
+    } else {
+      wlForm.classList.add('hidden');
+    }
+  });
+  $('wlCancel').addEventListener('click', function(){ wlForm.classList.add('hidden'); });
+
+  $('wlSave').addEventListener('click', function(){
+    var name = cleanCatName(wlNameIn.value) || 'حاجة';
+    var price = parseFloat(String(wlPriceIn.value).replace(',', '.'));
+    if (!isFinite(price) || price <= 0) { showWlMsg('اكتب السعر الأول.', 'err'); wlPriceIn.focus(); return; }
+    var wait = Math.round(Number(wlWaitIn.value));
+    if (!isFinite(wait) || wait < 1) wait = 7;
+    if (wait > 90) wait = 90;
+    wish.push({ id: uid(), name: name, price: money(price), wait: wait, addedAt: Date.now() });
+    saveWish();
+    wlForm.classList.add('hidden');
+    renderPlan();
+  });
+
+  $('wlList').addEventListener('click', function(ev){
+    var t = ev.target;
+    var buy = t.closest ? t.closest('button[data-wlbuy]') : null;
+    if (buy) {
+      var bid = buy.getAttribute('data-wlbuy');
+      var item = null;
+      wish.forEach(function(w){ if (w.id === bid) item = w; });
+      if (!item) return;
+      if (window.confirm('أسجلها مصروف في «أخرى» بمبلغ ' + num(item.price) + ' ج.م؟')) {
+        entries.push({
+          id: uid(),
+          type: 'expense',
+          amount: item.price,
+          category: 'أخرى',
+          note: item.name,
+          date: todayISO(),
+          createdAt: Date.now()
+        });
+        save();
+        wish = wish.filter(function(w){ return w.id !== bid; });
+        saveWish();
+        render();
+      }
+      return;
+    }
+    var wait = t.closest ? t.closest('button[data-wlwait]') : null;
+    if (wait) {
+      var wid = wait.getAttribute('data-wlwait');
+      wish = wish.map(function(w){
+        if (w.id !== wid) return w;
+        w.addedAt = Date.now();
+        return w;
+      });
+      saveWish();
+      renderPlan();
+      return;
+    }
+    var drop = t.closest ? t.closest('button[data-wldrop]') : null;
+    if (drop) {
+      var did = drop.getAttribute('data-wldrop');
+      var it = null;
+      wish.forEach(function(w){ if (w.id === did) it = w; });
+      if (!it) return;
+      if (!window.confirm('تشيل «' + it.name + '» من القايمة؟')) return;
+      wish = wish.filter(function(w){ return w.id !== did; });
+      saveWish();
+      renderPlan();
+    }
+  });
+
   /* ---------- النسخ الاحتياطي ---------- */
   var BK_APP = 'masareef-basic';
   var pendingBackup = null;
@@ -2096,6 +2312,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       budgets: budgets,
       goals: goals,
       obligations: obls,
+      wishlist: wish,
       salary: { amount: sal.amount, pct: sal.pct }
     };
   }
@@ -2160,6 +2377,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       budgets: Object.keys(d.budgets || {}).length,
       goals: (d.goals || []).length,
       obls: (d.obligations || []).length,
+      wish: (d.wishlist || []).length,
       salary: (d.salary && Number(d.salary.amount)) || 0
     };
   }
@@ -2184,6 +2402,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       ['ميزانيات', num(c.budgets)],
       ['أهداف ادخار', num(c.goals)],
       ['التزامات', num(c.obls)],
+      ['قايمة التفكير', num(c.wish)],
       ['الراتب', c.salary ? num(c.salary) + ' ج.م' : 'مش محدد']
     ];
     $('bkPrev').innerHTML =
@@ -2212,6 +2431,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     loadGoals();
     loadObls();
     loadSal();
+    loadWish();
     $('salAmount').value = sal.amount > 0 ? sal.amount : '';
     setType('expense');
     render();
@@ -2224,6 +2444,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       budgets: JSON.stringify({ v: 1, items: budgets }),
       goals: JSON.stringify({ v: 1, goals: goals }),
       obls: JSON.stringify({ v: 1, items: obls }),
+      wish: JSON.stringify({ v: 1, items: wish }),
       sal: JSON.stringify({ v: 1, amount: sal.amount, pct: sal.pct })
     };
   }
@@ -2235,6 +2456,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       localStorage.setItem(BUD_KEY, sn.budgets);
       localStorage.setItem(GOAL_KEY, sn.goals);
       localStorage.setItem(OBL_KEY, sn.obls);
+      localStorage.setItem(WL_KEY, sn.wish);
       localStorage.setItem(SAL_KEY, sn.sal);
       reloadAll();
       return true;
@@ -2255,6 +2477,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       localStorage.setItem(BUD_KEY, JSON.stringify({ v: 1, items: d.budgets || {} }));
       localStorage.setItem(GOAL_KEY, JSON.stringify({ v: 1, goals: d.goals || [] }));
       localStorage.setItem(OBL_KEY, JSON.stringify({ v: 1, items: d.obligations || [] }));
+      localStorage.setItem(WL_KEY, JSON.stringify({ v: 1, items: d.wishlist || [] }));
       localStorage.setItem(SAL_KEY, JSON.stringify({
         v: 1,
         amount: (d.salary && d.salary.amount) || 0,
@@ -2344,6 +2567,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   loadGoals();
   loadObls();
   loadSal();
+  loadWish();
   if (sal.amount > 0) $('salAmount').value = sal.amount;
   setType('expense');
   dateIn.value = todayISO();
