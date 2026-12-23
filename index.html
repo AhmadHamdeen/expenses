@@ -387,6 +387,9 @@ body{transition:background-color .18s ease,color .18s ease}
 @media (prefers-reduced-motion:reduce){
   html,body,.theme-toggle{transition:none}
 }
+  .more-wrap{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px}
+  .more-btn{font:inherit;font-size:14px;font-weight:700;color:var(--accent);background:var(--surface);border:1px solid var(--accent-line);border-radius:12px;min-height:46px;padding:0 26px;cursor:pointer}
+  .more-left{font-size:11.5px;color:var(--muted)}
 </style>
 
 <script>
@@ -494,6 +497,10 @@ body{transition:background-color .18s ease,color .18s ease}
         <span class="muted small" id="listCount"></span>
       </div>
       <div id="list"></div>
+      <div class="more-wrap hidden" id="moreWrap">
+        <button type="button" class="more-btn" id="moreBtn">المزيد</button>
+        <span class="more-left" id="moreLeft"></span>
+      </div>
     </section>
 
     <section class="card backup-card" id="backupCard" aria-label="نسخة احتياطية">
@@ -887,20 +894,33 @@ body{transition:background-color .18s ease,color .18s ease}
     return WD.format(d) + ' ' + DTF.format(d);
   }
 
+  var listShown = 4;
+
   function renderList(){
     var mine = monthEntries();
     $('listCount').textContent = mine.length
       ? (mine.length === 1 ? 'حركة واحدة' : num(mine.length) + ' حركة')
       : '';
     if (!mine.length) {
+      if ($('moreWrap')) $('moreWrap').classList.add('hidden');
       list.innerHTML = '<div class="card empty">'
         + '<p class="empty-title">مفيش حركات في الشهر ده</p>'
         + '<p class="empty-hint">جرّب تنقّل لشهر تاني بالسهمين فوق، أو أضف حركة بتاريخ في الشهر ده من الفورم.</p>'
         + '</div>';
       return;
     }
+    var flat = mine.slice().sort(function(a, b){
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+    var shown = flat.slice(0, listShown);
+    var left = flat.length - shown.length;
+    $('moreWrap').classList.toggle('hidden', left <= 0);
+    $('moreBtn').textContent = left > 0 ? 'المزيد' : '';
+    $('moreLeft').textContent = left > 0 ? 'فاضل ' + num(left) + ' حركة' : '';
+
     var groups = {};
-    mine.forEach(function(e){ (groups[e.date] = groups[e.date] || []).push(e); });
+    shown.forEach(function(e){ (groups[e.date] = groups[e.date] || []).push(e); });
     var dates = Object.keys(groups).sort().reverse();
     var html = '';
     dates.forEach(function(d){
@@ -929,6 +949,14 @@ body{transition:background-color .18s ease,color .18s ease}
     });
     list.innerHTML = html;
   }
+
+  (function(){
+    var btn = document.getElementById('moreBtn');
+    if (btn) btn.addEventListener('click', function(){
+      listShown += 4;
+      renderList();
+    });
+  })();
 
   function renderAll(){
     renderMonthLabel();
