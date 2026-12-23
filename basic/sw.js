@@ -1,7 +1,7 @@
 /* مصاريفي — النسخة الأساسية: service worker
    HTML والمانيفست network-first (عشان أي نشر جديد يوصل)، الأيقونات cache-first.
    غيّر VERSION مع كل نشر. */
-const VERSION = '2026-12-23.3';
+const VERSION = '2026-12-23.4';
 const CACHE = 'masareef-basic-' + VERSION;
 const SHELL = [
   './',
