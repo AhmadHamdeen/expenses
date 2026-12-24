@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="AH Expenses">
 <meta name="theme-color" content="#0B0B0C">
-<meta name="app-version" content="2026-12-23.10">
+<meta name="app-version" content="2026-12-24.1">
 <meta name="format-detection" content="telephone=no">
 <title>مصاريفي — النسخة الأساسية</title>
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
@@ -228,8 +228,26 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .rep-none{margin-top:14px;padding:14px;text-align:center;font-size:12.5px;color:var(--muted);background:var(--surface-2);border:1px dashed var(--line);border-radius:12px}
 
 /* التخطيط: الميزانية والأهداف */
-.viewseg{grid-template-columns:repeat(4,1fr)}
-.viewseg .seg-btn{font-size:14px}
+/* تاب التحليل */
+.viewseg{grid-template-columns:repeat(5,1fr)}
+.viewseg .seg-btn{font-size:12.5px;padding:9px 2px}
+.ana-card{margin-bottom:14px}
+.ana-line{margin:12px 0 0;font-size:13.5px;line-height:2;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.ana-tips{list-style:none;margin:10px 0 0;padding:0}
+.ana-tips:empty{display:none}
+.ana-tips li{position:relative;padding:7px 18px 7px 0;font-size:13px;line-height:1.75;color:var(--text-2);border-bottom:1px solid var(--line-2)}
+.ana-tips li:last-child{border-bottom:0}
+.ana-tips li::before{content:'';position:absolute;right:5px;top:14px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.ana-ask{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch}
+.ana-ask input{min-height:48px}
+.ana-go{width:auto;padding:0 16px;font-size:15px;min-height:48px}
+.ana-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ana-quick .pchip{font-size:12.5px;min-height:34px;padding:0 11px}
+.ana-answer{margin-top:12px;padding-top:12px;border-top:1px solid var(--line-2)}
+.ana-answer .ana-line{margin-top:0}
+.ana-busy{margin-top:10px;font-size:13px;color:var(--muted)}
+.ana-err{margin-top:10px;font-size:12px;line-height:1.7;color:var(--neg);background:var(--neg-soft);border:1px solid var(--neg-line);border-radius:11px;padding:9px 11px;white-space:pre-wrap;overflow-wrap:anywhere}
+.viewseg .seg-btn{font-size:12.5px}
 .plan-card{margin-bottom:14px}
 .plan-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
 .plan-head h2{font-size:15px}
@@ -591,6 +609,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     <button type="button" class="seg-btn" data-view="rep" role="tab" aria-selected="false">التقرير</button>
     <button type="button" class="seg-btn" data-view="plan" role="tab" aria-selected="false">التخطيط</button>
     <button type="button" class="seg-btn" data-view="dev" role="tab" aria-selected="false">تطوير</button>
+    <button type="button" class="seg-btn" data-view="ana" role="tab" aria-selected="false">التحليل</button>
   </div>
 
   <div id="viewMov">
@@ -923,6 +942,54 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       <p class="plan-note">دروس قصيرة من الصفر بأمثلة من السوق المصري. محتوى تعليمي مبسط، مش نصيحة استثمارية — ومفيش عائد مضمون في أي حاجة.</p>
       <div class="ac-bar"><span id="acBar"></span></div>
       <div id="acList"></div>
+    </section>
+
+  </div>
+
+<div id="viewAna" class="hidden">
+
+    <section class="card ana-card" aria-label="التحليل">
+      <div class="pchips" id="anaChips" role="group" aria-label="الفترة">
+        <button type="button" class="pchip is-on" data-ap="month">الشهر ده</button>
+        <button type="button" class="pchip" data-ap="lastMonth">الشهر اللي فات</button>
+        <button type="button" class="pchip" data-ap="m3">آخر ٣ شهور</button>
+        <button type="button" class="pchip" data-ap="m6">آخر ٦ شهور</button>
+        <button type="button" class="pchip" data-ap="year">السنة دي</button>
+        <button type="button" class="pchip" data-ap="all">كل الفترة</button>
+      </div>
+      <p class="rep-range" id="anaRange">—</p>
+      <div class="rep-stats" id="anaStats"></div>
+      <p class="ana-line" id="anaLine"></p>
+      <ul class="ana-tips" id="anaTips"></ul>
+      <div class="rep-sec">
+        <h3>الصرف بالتصنيف</h3>
+        <div id="anaCats"></div>
+      </div>
+      <div class="rep-sec">
+        <h3>آخر ٦ شهور</h3>
+        <div id="anaMonths"></div>
+      </div>
+    </section>
+
+    <section class="card ana-card" aria-label="اسأل المساعد">
+      <div class="plan-head">
+        <h2>اسأل المساعد</h2>
+        <span class="plan-sub" id="anaSrc">محلي</span>
+      </div>
+      <div class="ana-ask">
+        <input id="anaQ" type="text" placeholder="مثال: كام صرفت الشهر ده؟" aria-label="سؤالك" autocomplete="off" enterkeyhint="send">
+        <button type="button" class="add ana-go" id="anaGo">اسأل</button>
+      </div>
+      <div class="ana-quick" id="anaQuick"></div>
+      <div id="anaAnswer"></div>
+    </section>
+
+    <section class="card ana-card" aria-label="المساعد الذكي">
+      <div class="plan-head">
+        <h2>المساعد الذكي (اختياري)</h2>
+        <span class="plan-sub" id="anaAiState">مقفول</span>
+      </div>
+      <div id="anaAiBody"></div>
     </section>
 
   </div>
@@ -2571,11 +2638,12 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   });
 
   function setView(v){
-    view = (v === 'rep' || v === 'plan' || v === 'dev') ? v : 'mov';
+    view = (v === 'rep' || v === 'plan' || v === 'dev' || v === 'ana') ? v : 'mov';
     $('viewMov').classList.toggle('hidden', view !== 'mov');
     $('viewRep').classList.toggle('hidden', view !== 'rep');
     $('viewPlan').classList.toggle('hidden', view !== 'plan');
     $('viewDev').classList.toggle('hidden', view !== 'dev');
+    $('viewAna').classList.toggle('hidden', view !== 'ana');
     var btns = $('viewSeg').querySelectorAll('.seg-btn');
     for (var i = 0; i < btns.length; i++) {
       var on = btns[i].getAttribute('data-view') === view;
@@ -2585,6 +2653,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     if (view === 'rep') renderReport();
     if (view === 'plan') renderPlan();
     if (view === 'dev') renderLeaks();
+    if (view === 'ana') renderAna();
     window.scrollTo(0, 0);
   }
 
@@ -4232,12 +4301,519 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     }
   });
 
+/* ================= تاب التحليل ================= */
+  var ANA_AI_KEY = 'masareef.basic.ai.v1';
+  var AI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
+  var aiCfg = { enabled: false, key: '', model: AI_MODELS[0] };
+  var ana = { p: 'month', q: '', last: '', busy: false, src: 'local', err: null };
+  var ANA_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var MY = new Intl.DateTimeFormat('ar-EG', { month: 'long', year: 'numeric' });
+  var DFULL = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  function anaMoney(n){ return num(n) + ' ج.م'; }
+  function anaPct(part, whole){ return whole > 0 ? Math.round(part / whole * 100) : 0; }
+
+  function loadAI(){
+    aiCfg = { enabled: false, key: '', model: AI_MODELS[0] };
+    try {
+      var raw = localStorage.getItem(ANA_AI_KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw) || {};
+      aiCfg.enabled = !!d.enabled;
+      aiCfg.key = typeof d.key === 'string' ? d.key : '';
+      aiCfg.model = (typeof d.model === 'string' && d.model.trim()) ? d.model.trim() : AI_MODELS[0];
+    } catch (err) { }
+  }
+  function saveAI(){
+    try {
+      localStorage.setItem(ANA_AI_KEY, JSON.stringify({ v: 1, enabled: aiCfg.enabled, key: aiCfg.key, model: aiCfg.model }));
+    } catch (err) { }
+  }
+  function aiReady(){ return !!(aiCfg.enabled && aiCfg.key && navigator.onLine !== false); }
+
+  /* ---------- الفترات ---------- */
+  function anaMonthAt(offset){
+    var n = new Date();
+    return new Date(n.getFullYear(), n.getMonth() + offset, 1);
+  }
+  function anaRange(p){
+    var n = new Date(), t = isoOf(n);
+    if (p === 'lastMonth') {
+      var lm = new Date(n.getFullYear(), n.getMonth() - 1, 1);
+      return { from: isoOf(lm), to: isoOf(new Date(n.getFullYear(), n.getMonth(), 0)), label: MY.format(lm) };
+    }
+    if (p === 'm3') {
+      var a = anaMonthAt(-2);
+      return { from: isoOf(a), to: t, label: 'آخر ٣ شهور' };
+    }
+    if (p === 'm6') {
+      var b = anaMonthAt(-5);
+      return { from: isoOf(b), to: t, label: 'آخر ٦ شهور' };
+    }
+    if (p === 'year') return { from: isoOf(new Date(n.getFullYear(), 0, 1)), to: t, label: 'السنة دي' };
+    if (p === 'today') return { from: t, to: t, label: 'النهاردة' };
+    if (p === 'yesterday') {
+      var y = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1);
+      return { from: isoOf(y), to: isoOf(y), label: 'امبارح' };
+    }
+    if (p === 'week') {
+      var w = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 6);
+      return { from: isoOf(w), to: t, label: 'آخر ٧ أيام' };
+    }
+    if (p === 'all') {
+      var min = '';
+      entries.forEach(function(e){ if (!min || e.date < min) min = e.date; });
+      return { from: min || t, to: t, label: 'كل الفترة' };
+    }
+    return { from: isoOf(new Date(n.getFullYear(), n.getMonth(), 1)), to: t, label: MY.format(n) };
+  }
+  function anaPrevRange(r){
+    var a = parseISO(r.from), b = parseISO(r.to);
+    var span = Math.round((b - a) / 86400000) + 1;
+    var end = new Date(a.getTime() - 86400000);
+    var start = new Date(end.getTime() - (span - 1) * 86400000);
+    return { from: isoOf(start), to: isoOf(end), label: 'الفترة اللي قبلها' };
+  }
+
+  /* ---------- الحسابات ---------- */
+  function anaStats(r){
+    var exp = 0, inc = 0, nExp = 0, nInc = 0, cats = {}, byDay = {}, biggest = null;
+    entries.forEach(function(e){
+      if (!e || e.date < r.from || e.date > r.to) return;
+      if (e.type === 'income') { inc += e.amount; nInc++; return; }
+      exp += e.amount; nExp++;
+      var c = e.category || 'بدون تصنيف';
+      if (!cats[c]) cats[c] = { name: c, total: 0, count: 0 };
+      cats[c].total += e.amount; cats[c].count++;
+      byDay[e.date] = (byDay[e.date] || 0) + e.amount;
+      if (!biggest || e.amount > biggest.amount) biggest = { amount: e.amount, category: c, date: e.date };
+    });
+    var catList = Object.keys(cats).map(function(k){ return cats[k]; }).sort(function(a, b){ return b.total - a.total; });
+    var dayList = Object.keys(byDay).map(function(d){ return { date: d, total: byDay[d] }; }).sort(function(a, b){ return b.total - a.total; });
+    var a = parseISO(r.from), b = parseISO(r.to);
+    var span = Math.max(1, Math.round((b - a) / 86400000) + 1);
+    return { range: r, exp: exp, inc: inc, net: inc - exp, nExp: nExp, nInc: nInc,
+      cats: catList, days: dayList, biggest: biggest, span: span, perDay: exp / span };
+  }
+  function anaDayName(iso){ return WD.format(parseISO(iso)) + ' ' + DTF.format(parseISO(iso)); }
+  function anaWhere(r){ return (r.label === 'النهاردة' || r.label === 'امبارح') ? r.label : 'في ' + r.label; }
+  function anaNorm(s){
+    return asciiDigits(String(s == null ? '' : s)).toLowerCase()
+      .replace(/[\u064B-\u0652\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function anaPeriodOfQuestion(q){
+    var t = anaNorm(q);
+    if (/الشهر اللي فات|الشهر السابق|شهر فات|الشهر الماضي/.test(t)) return 'lastMonth';
+    if (/اخر 3 شهور|اخر تلات شهور|تلات شهور|ثلاث شهور|3 شهور/.test(t)) return 'm3';
+    if (/اخر 6 شهور|ست شهور|6 شهور/.test(t)) return 'm6';
+    if (/امبارح/.test(t)) return 'yesterday';
+    if (/النهارده|(^|\s)اليوم(\s|$)/.test(t)) return 'today';
+    if (/الاسبوع|اخر 7|اخر سبع/.test(t)) return 'week';
+    if (/كل الفتره|من الاول|من البدايه|طول الفتره/.test(t)) return 'all';
+    if (/السنه|سنه/.test(t)) return 'year';
+    if (/الشهر|هذا الشهر/.test(t)) return 'month';
+    return null;
+  }
+
+  /* ---------- نصوص التحليل ---------- */
+  function anaTips(st, pst){
+    var tips = [];
+    if (!st.nExp && !st.nInc) return ['مفيش حركات في الفترة دي، فمفيش حاجة أقولها. سجّل مصروف واحد على الأقل.'];
+    if (st.net < 0) tips.push('صرفك زاد عن دخلك بـ ' + anaMoney(Math.abs(st.net)) + ' في الفترة دي.');
+    if (!st.nInc && st.exp > 0) tips.push('مفيش دخل مسجّل في الفترة دي، فالصافي بيطلع بالسالب — لو عندك دخل مش مسجّل، سجّله عشان المقارنة تبقى صح.');
+    if (st.nInc > 0 && st.net > 0) tips.push('بتوفّر ' + num(anaPct(st.net, st.inc)) + '% من دخلك في الفترة دي (' + anaMoney(st.net) + ').');
+    if (st.cats.length && anaPct(st.cats[0].total, st.exp) >= 40) {
+      tips.push('«' + st.cats[0].name + '» لوحده ' + num(anaPct(st.cats[0].total, st.exp)) + '% من صرفك — أول بند يستاهل تحطله سقف.');
+    }
+    if (st.biggest && st.exp > 0 && anaPct(st.biggest.amount, st.exp) >= 25) {
+      tips.push('مصروف واحد بس كان ' + num(anaPct(st.biggest.amount, st.exp)) + '% من صرف الفترة: ' + anaMoney(st.biggest.amount) + ' على «' + st.biggest.category + '» يوم ' + anaDayName(st.biggest.date) + '.');
+    }
+    var rose = null;
+    st.cats.forEach(function(c){
+      var old = null;
+      pst.cats.forEach(function(o){ if (o.name === c.name) old = o; });
+      if (!old || old.total <= 0) return;
+      var diff = c.total - old.total;
+      if (diff > 50 && diff / old.total >= 0.3 && (!rose || diff > rose.diff)) rose = { name: c.name, diff: diff, pct: Math.round(diff / old.total * 100) };
+    });
+    if (rose) tips.push('«' + rose.name + '» زاد ' + num(rose.pct) + '% عن الفترة اللي قبلها (+' + anaMoney(rose.diff) + ') — شوف إيه اللي اتغير فيه.');
+    if (st.span >= 7 && st.days.length && st.days.length < st.span / 2) {
+      tips.push('سجّلت في ' + num(st.days.length) + ' يوم من أصل ' + num(st.span) + ' — التحليل بيبقى أدق لما تسجّل كل يوم.');
+    }
+    if (!tips.length) tips.push('الصرف ماشي متوازن في الفترة دي، ومفيش بند طالع عن المعتاد.');
+    return tips.slice(0, 5);
+  }
+
+  function anaCompareLine(r, st, pst){
+    if (!pst.exp) return 'مفيش بيانات كفاية للفترة اللي قبلها عشان أقارن.';
+    var diff = st.exp - pst.exp, p = Math.round(diff / pst.exp * 100);
+    return 'الصرف ' + anaWhere(r) + ' ' + anaMoney(st.exp) + '، وفي ' + pst.range.label + ' ' + anaMoney(pst.exp) + '. '
+      + (Math.abs(p) < 3 ? 'الفرق بسيط، تقريبًا نفس المستوى.' : (diff > 0 ? 'يعني زاد ' + num(Math.abs(p)) + '% (+' + anaMoney(diff) + ').' : 'يعني قل ' + num(Math.abs(p)) + '% (−' + anaMoney(Math.abs(diff)) + ').'));
+  }
+
+  function anaReportText(r, st, pst){
+    if (!st.nExp && !st.nInc) return 'مفيش حركات مسجّلة في الفترة دي. سجّل أول حركة وارجع هنا.';
+    var parts = [];
+    parts.push('من ' + DFULL.format(parseISO(r.from)) + ' لـ ' + DFULL.format(parseISO(r.to)) + ' عندك ' + num(st.nExp) + ' حركة مصروف بإجمالي ' + anaMoney(st.exp)
+      + (st.nInc ? '، ودخل ' + anaMoney(st.inc) : '') + '، والصافي ' + (st.net < 0 ? 'سالب ' : '') + anaMoney(Math.abs(st.net)) + '.');
+    if (st.cats.length) {
+      parts.push('أكبر بند كان «' + st.cats[0].name + '» بـ ' + anaMoney(st.cats[0].total) + ' (' + num(anaPct(st.cats[0].total, st.exp)) + '% من الصرف)'
+        + (st.cats[1] ? '، وبعده «' + st.cats[1].name + '» بـ ' + anaMoney(st.cats[1].total) : '') + '.');
+    }
+    if (st.biggest) parts.push('أعلى مصروف واحد كان ' + anaMoney(st.biggest.amount) + ' على «' + st.biggest.category + '» يوم ' + anaDayName(st.biggest.date) + '.');
+    parts.push('متوسط صرفك اليومي ' + anaMoney(st.perDay) + '.');
+    if (pst.exp > 0) {
+      var diff = st.exp - pst.exp, p = Math.round(diff / pst.exp * 100);
+      if (Math.abs(p) < 3) parts.push('مقارنة بالفترة اللي قبلها: الصرف زي ما هو تقريبًا (' + anaMoney(pst.exp) + ').');
+      else parts.push('مقارنة بالفترة اللي قبلها: ' + (diff > 0 ? 'صرفت أكتر بـ ' + num(Math.abs(p)) + '% (+' + anaMoney(diff) + ')' : 'صرفت أقل بـ ' + num(Math.abs(p)) + '% (−' + anaMoney(Math.abs(diff)) + ')') + '.');
+    }
+    if (st.days.length > 1) parts.push('أغلى يوم كان ' + anaDayName(st.days[0].date) + ' بـ ' + anaMoney(st.days[0].total) + '.');
+    return parts.join(' ');
+  }
+
+  /* ---------- الرد المحلي ---------- */
+  var ANA_STOP = ['مصروف', 'مصاريف', 'فلوس', 'حاجه', 'بدون', 'تصنيف', 'اخري', 'اخرى'];
+  function anaAllCats(){
+    var out = [], seen = {};
+    EXPENSE_CATS.concat(customCats.expense || []).forEach(function(c){ if (c && !seen[c]) { seen[c] = 1; out.push(c); } });
+    entries.forEach(function(e){ var c = e.category || ''; if (c && !seen[c]) { seen[c] = 1; out.push(c); } });
+    return out;
+  }
+  function anaFindCat(ql, st){
+    var pool = st.cats.slice();
+    anaAllCats().forEach(function(name){
+      var exists = false;
+      pool.forEach(function(c){ if (c.name === name) exists = true; });
+      if (!exists) pool.push({ name: name, total: 0, count: 0 });
+    });
+    var best = null, bestScore = 0;
+    pool.forEach(function(c){
+      var name = anaNorm(c.name);
+      if (!name) return;
+      var score = 0;
+      if (ql.indexOf(name) >= 0) score = name.length + 20;
+      else {
+        name.split(/[\s،,]+/).forEach(function(w){
+          if (w.length >= 3 && ANA_STOP.indexOf(w) < 0 && ql.indexOf(w) >= 0 && w.length > score) score = w.length;
+        });
+      }
+      if (score > bestScore) { bestScore = score; best = c; }
+    });
+    return best;
+  }
+
+  function askLocal(q, r, st){
+    var ql = anaNorm(q);
+    var pst = anaStats(anaPrevRange(r));
+    var cat = anaFindCat(ql, st);
+    if (!ql) return 'اكتب سؤالك الأول.';
+    if (!st.nExp && !st.nInc) return 'مفيش حركات مسجّلة ' + anaWhere(r) + '. جرّب فترة تانية، أو سجّل أول حركة من تاب «الحركات».';
+
+    if (cat && /كام|كم|قد ايه|مصروف|صرفت|صرف|دفعت|تكلفه|تكلفة|حساب/.test(ql)) {
+      var line = !cat.count
+        ? 'مفيش مصروف على «' + cat.name + '» ' + anaWhere(r) + '.'
+        : 'على «' + cat.name + '» صرفت ' + anaMoney(cat.total) + ' في ' + plural(cat.count)
+          + ' (' + num(anaPct(cat.total, st.exp)) + '% من صرف ' + r.label + ')، بمتوسط ' + anaMoney(cat.total / cat.count) + ' للحركة.';
+      if (/قارن|مقارنه|اللي فات|زاد|قل/.test(ql) && cat.count) {
+        var prevCat = null;
+        pst.cats.forEach(function(o){ if (o.name === cat.name) prevCat = o; });
+        if (prevCat && prevCat.total > 0) {
+          var d = cat.total - prevCat.total, pp = Math.round(d / prevCat.total * 100);
+          line += '\n' + (Math.abs(pp) < 3 ? 'زي الفترة اللي قبلها تقريبًا (' + anaMoney(prevCat.total) + ').'
+            : (d > 0 ? 'زاد ' + num(Math.abs(pp)) + '% عن الفترة اللي قبلها (+' + anaMoney(d) + ').'
+                     : 'قل ' + num(Math.abs(pp)) + '% عن الفترة اللي قبلها (−' + anaMoney(Math.abs(d)) + ').'));
+        } else if (prevCat) {
+          line += '\nكان ' + anaMoney(prevCat.total) + ' في الفترة اللي قبلها.';
+        }
+      }
+      return line;
+    }
+    if (/اكبر تصنيف|اكتر تصنيف|اكبر بند|اكتر بند|اكتر حاجه بصرف|اكتر حاجه صرفت|فين بتروح|بتروح فين|اكتر حاجه/.test(ql)) {
+      if (!st.cats.length) return 'مفيش مصاريف في ' + r.label + '.';
+      var second = st.cats[1] ? ' وبعده «' + st.cats[1].name + '» بـ ' + anaMoney(st.cats[1].total) : '';
+      var out = 'أكبر بند ' + anaWhere(r) + ': «' + st.cats[0].name + '» بـ ' + anaMoney(st.cats[0].total) + ' (' + num(anaPct(st.cats[0].total, st.exp)) + '% من الصرف)' + second + '.';
+      if (/قارن|مقارنه|اللي فات|زاد|قل/.test(ql) && pst.exp > 0) out += '\n' + anaCompareLine(r, st, pst);
+      return out;
+    }
+    if (/اعلي مصروف|اغلي مصروف|اكبر مصروف|اغلي حاجه/.test(ql)) {
+      if (!st.biggest) return 'مفيش مصاريف في ' + r.label + '.';
+      return 'أعلى مصروف واحد ' + anaWhere(r) + ': ' + anaMoney(st.biggest.amount) + ' على «' + st.biggest.category + '» يوم ' + anaDayName(st.biggest.date) + '.';
+    }
+    if (/قارن|مقارنه|مقارنة|اللي فات|الشهر اللي فات/.test(ql) || /زاد|قل/.test(ql)) return anaCompareLine(r, st, pst);
+    if (/رصيد|فاضل|باقي|صافي|وفرت|وفر/.test(ql)) {
+      return anaWhere(r) + ': الدخل ' + anaMoney(st.inc) + '، والمصروف ' + anaMoney(st.exp) + '، والصافي ' + (st.net < 0 ? 'سالب ' : '') + anaMoney(Math.abs(st.net)) + '.';
+    }
+    if (/دخل|دخلت|ايراد|إيراد|كسبت/.test(ql)) {
+      return st.nInc ? 'دخلك ' + anaWhere(r) + ' ' + anaMoney(st.inc) + ' في ' + plural(st.nInc) + '.' : 'مفيش دخل مسجّل ' + anaWhere(r) + '.';
+    }
+    if (/متوسط|يومي|في اليوم/.test(ql)) return 'متوسط صرفك اليومي ' + anaWhere(r) + ' ' + anaMoney(st.perDay) + ' (المصروف على ' + num(st.span) + ' يوم).';
+    if (/اغلي يوم|اكتر يوم|اعلي يوم/.test(ql)) return st.days.length ? 'أغلى يوم ' + anaWhere(r) + ': ' + anaDayName(st.days[0].date) + ' بـ ' + anaMoney(st.days[0].total) + '.' : 'مفيش مصاريف في ' + r.label + '.';
+    if (/كام حركه|عدد الحركات|كام عمليه/.test(ql)) return anaWhere(r) + ': ' + num(st.nExp) + ' حركة مصروف و' + num(st.nInc) + ' حركة دخل.';
+    if (/كام|كم|قد ايه|اجمالي|مجموع|صرفت|مصروف/.test(ql)) {
+      return 'صرفت ' + anaWhere(r) + ' ' + anaMoney(st.exp) + ' في ' + plural(st.nExp)
+        + (st.cats.length ? '، أكبرها «' + st.cats[0].name + '» بـ ' + anaMoney(st.cats[0].total) : '')
+        + '. متوسط اليوم ' + anaMoney(st.perDay) + '.';
+    }
+    if (/نصايح|نصيحه|تحليل|راي|رأي|ازاي اوفر|اوفر|اقلل|خطه|خطة/.test(ql)) {
+      return anaReportText(r, st, pst) + '\n\n' + anaTips(st, pst).map(function(t){ return '• ' + t; }).join('\n');
+    }
+    return 'مش فاهم السؤال ده لسه. جرّب: «كام صرفت الشهر ده؟»، «أكبر تصنيف»، «أعلى مصروف»، «قارن بالشهر اللي فات»، «الرصيد»، «صرفت كام على الطعام؟»، «نصايح».';
+  }
+
+  /* ---------- المساعد الذكي (اختياري) ---------- */
+  function anaMonthsData(){
+    var out = [], n = new Date();
+    for (var i = 5; i >= 0; i--) {
+      var d = new Date(n.getFullYear(), n.getMonth() - i, 1);
+      var from = isoOf(d), to = isoOf(new Date(d.getFullYear(), d.getMonth() + 1, 0));
+      var sum = 0;
+      entries.forEach(function(e){ if (e.type === 'expense' && e.date >= from && e.date <= to) sum += e.amount; });
+      out.push({ label: ANA_MONTHS[d.getMonth()], sum: sum, on: i === 0 });
+    }
+    return out;
+  }
+  function anaPayload(r, st){
+    var top = [];
+    entries.forEach(function(e){ if (e.type === 'expense' && e.date >= r.from && e.date <= r.to) top.push(e); });
+    top.sort(function(a, b){ return b.amount - a.amount; });
+    return {
+      period: { label: r.label, from: r.from, to: r.to },
+      totals: { expense: Math.round(st.exp * 100) / 100, income: Math.round(st.inc * 100) / 100, net: Math.round(st.net * 100) / 100, expenseCount: st.nExp, incomeCount: st.nInc },
+      categories: st.cats.slice(0, 8).map(function(c){ return { name: c.name, total: Math.round(c.total * 100) / 100, count: c.count, sharePercent: anaPct(c.total, st.exp) }; }),
+      topExpenses: top.slice(0, 5).map(function(e){ return { amount: Math.round(e.amount * 100) / 100, category: e.category || 'بدون تصنيف', date: e.date }; }),
+      months: anaMonthsData().map(function(m){ return { month: m.label, expense: Math.round(m.sum * 100) / 100 }; }),
+      avgPerDay: Math.round(st.perDay * 100) / 100,
+      biggestDay: st.days[0] ? { date: st.days[0].date, total: Math.round(st.days[0].total * 100) / 100 } : null
+    };
+  }
+  function anaPrompt(q, r, st){
+    return 'أنت محلل مصاريف شخصي مصري، بتحلل بيانات تطبيق «مصاريفي».'
+      + ' تحت ملخص أرقام محسوب من التطبيق على جهاز المستخدم (مفيش أسماء ولا ملاحظات ولا أي سطر مصروف بحاله — أرقام بس):\n'
+      + JSON.stringify(anaPayload(r, st)) + '\n\n'
+      + 'قواعد الرد: بالعربي المصري، عملي ومحدد، من غير حشو. استخدم الأرقام اللي في الملخص بس ومتخترعش أرقام. '
+      + 'العملة جنيه مصري (ج.م). لو السؤال محتاج معلومة مش في الملخص، قول إنها مش متاحة في البيانات. '
+      + 'خليك مختصر: ٣ لـ ٦ سطور أو نقاط قصيرة.\n\n'
+      + 'سؤال المستخدم: ' + q;
+  }
+  function anaEndpoint(model){
+    return 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model || aiCfg.model) + ':generateContent';
+  }
+  function aiCall(model, prompt){
+    return fetch(anaEndpoint(model), {
+      method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': aiCfg.key },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 1200 } })
+    }).then(function(res){
+      return res.text().then(function(raw){
+        if (!res.ok) {
+          var msg = raw || ('HTTP ' + res.status);
+          try { var j = JSON.parse(raw); if (j && j.error && j.error.message) msg = j.error.message; } catch (e) { }
+          var err = new Error(msg);
+          err.status = res.status; err.model = model;
+          throw err;
+        }
+        var parsed = null;
+        try { parsed = JSON.parse(raw); } catch (e) { }
+        var cand = parsed && parsed.candidates && parsed.candidates[0];
+        var txt = cand && cand.content && cand.content.parts && cand.content.parts[0] && cand.content.parts[0].text;
+        if (!txt) {
+          var e2 = new Error('رد فاضي من الموديل');
+          e2.status = res.status; e2.model = model;
+          throw e2;
+        }
+        return { text: String(txt).trim(), model: model };
+      });
+    });
+  }
+  function aiAsk(q, r, st){
+    var prompt = anaPrompt(q, r, st);
+    var list = [aiCfg.model].concat(AI_MODELS.filter(function(m){ return m !== aiCfg.model; }));
+    var lastErr = null;
+    function step(i){
+      if (i >= list.length) return Promise.reject(lastErr || new Error('مفيش موديل رد'));
+      return aiCall(list[i], prompt).catch(function(err){
+        lastErr = err;
+        if (!err.status || err.status === 503 || err.status === 429 || err.status === 403) return step(i + 1);
+        throw err;
+      });
+    }
+    return step(0);
+  }
+  function anaRunAsk(q){
+    q = String(q == null ? '' : q).trim();
+    ana.q = q;
+    var r = anaRange(anaPeriodOfQuestion(q) || ana.p);
+    var st = anaStats(r);
+    if (!q) { ana.last = 'اكتب سؤالك الأول.'; ana.src = 'local'; ana.err = null; ana.busy = false; renderAna(); return; }
+    if (!aiReady()) { ana.last = askLocal(q, r, st); ana.src = 'local'; ana.err = null; ana.busy = false; renderAna(); return; }
+    ana.busy = true; ana.last = ''; ana.err = null;
+    renderAna();
+    aiAsk(q, r, st).then(function(res){
+      ana.busy = false; ana.src = 'ai'; ana.last = res.text; ana.err = null;
+      renderAna();
+    }).catch(function(err){
+      ana.busy = false; ana.src = 'local';
+      ana.err = { status: err.status || 0, message: err.message || '', model: err.model || '' };
+      ana.last = askLocal(q, r, st);
+      renderAna();
+    });
+  }
+
+  /* ---------- الرسم ---------- */
+  function renderAna(){
+    if (!$('anaStats')) return;
+    var r = anaRange(ana.p);
+    var st = anaStats(r);
+    var pst = anaStats(anaPrevRange(r));
+
+    $('anaRange').textContent = r.from === r.to ? DFULL.format(parseISO(r.from)) : DFULL.format(parseISO(r.from)) + ' – ' + DFULL.format(parseISO(r.to));
+
+    if (!st.nExp && !st.nInc) {
+      $('anaStats').innerHTML = '';
+      $('anaLine').textContent = 'مفيش حركات مسجّلة في الفترة دي. جرّب فترة تانية، أو سجّل أول حركة من تاب «الحركات».';
+      $('anaTips').innerHTML = '';
+    } else {
+      $('anaStats').innerHTML =
+          statCard('المصروف', anaMoney(st.exp), 'neg')
+        + statCard('الدخل', anaMoney(st.inc), 'inc')
+        + statCard('الصافي', (st.net < 0 ? '−' : '') + anaMoney(Math.abs(st.net)), st.net < 0 ? 'neg' : 'inc')
+        + statCard('متوسط اليوم', anaMoney(st.perDay), '');
+      $('anaLine').textContent = anaReportText(r, st, pst);
+      $('anaTips').innerHTML = anaTips(st, pst).map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('');
+    }
+
+    if (!st.cats.length) {
+      $('anaCats').innerHTML = '<div class="rep-none">مفيش مصاريف في الفترة دي.</div>';
+    } else {
+      var max = st.cats[0].total || 1;
+      $('anaCats').innerHTML = st.cats.slice(0, 8).map(function(c){
+        var w = Math.max(4, Math.round(c.total / max * 100));
+        return '<div class="cat-row">'
+          + '<span class="cat-name">' + esc(c.name) + '</span>'
+          + '<div class="cat-track"><span class="cat-fill" style="width:' + w + '%"></span></div>'
+          + '<span class="cat-val">' + esc(anaMoney(c.total)) + '</span>'
+          + '</div>'
+          + '<p class="an-note" style="margin:-5px 0 10px">' + esc(num(anaPct(c.total, st.exp)) + '% من الصرف · ' + plural(c.count)) + '</p>';
+      }).join('');
+    }
+
+    var months = anaMonthsData();
+    var mmax = 0;
+    months.forEach(function(m){ if (m.sum > mmax) mmax = m.sum; });
+    if (!mmax) {
+      $('anaMonths').innerHTML = '<div class="rep-none">مفيش مصاريف مسجّلة في آخر ٦ شهور.</div>';
+    } else {
+      $('anaMonths').innerHTML = '<p class="dmax">أعلى شهر: ' + esc(anaMoney(mmax)) + '</p>'
+        + '<div class="dchart">' + months.map(function(m){
+          var h = mmax ? Math.round(m.sum / mmax * 100) : 0;
+          return '<div class="dcol"><div class="dbar' + (m.sum ? '' : ' zero') + '" style="height:' + (m.sum ? Math.max(h, 3) : 2) + '%"></div></div>';
+        }).join('') + '</div>'
+        + '<div class="dlabels">' + months.map(function(m){
+          return '<div class="dlab">' + esc(m.label) + '</div>';
+        }).join('') + '</div>';
+    }
+
+    $('anaQuick').innerHTML = ['كام صرفت الشهر ده؟', 'أكبر تصنيف', 'أعلى مصروف', 'قارن بالشهر اللي فات', 'الرصيد', 'نصايح']
+      .map(function(t){ return '<button type="button" class="pchip" data-aq="' + esc(t) + '">' + esc(t) + '</button>'; }).join('')
+      + (aiReady() ? '<button type="button" class="pchip" data-aq="اعملي تحليل شامل لمصاريفي">تحليل شامل بالذكاء</button>' : '');
+
+    $('anaSrc').textContent = aiReady() ? 'ذكي · ' + aiCfg.model : 'محلي';
+
+    var ans = '';
+    if (ana.busy) ans += '<div class="ana-busy">بيفكر…</div>';
+    if (ana.last) ans += '<div class="ana-answer"><p class="ana-line">' + esc(ana.last) + '</p></div>';
+    if (ana.err) {
+      var quota = ana.err.status === 429 || ana.err.status === 403;
+      ans += '<div class="ana-err">' + esc((quota ? 'المفتاح وصل حد الاستخدام المجاني دلوقتي. ' : 'الموديل مش رد: ')
+        + (ana.err.status ? 'HTTP ' + ana.err.status + ' · ' : '') + (ana.err.message || '')
+        + (ana.err.model ? ' · ' + ana.err.model : '')) + '</div>';
+    }
+    if (ana.last && !ana.busy) {
+      ans += '<p class="an-note">' + esc(ana.src === 'ai'
+        ? 'الرد ده من المساعد الذكي: اللي اتبعت كان ملخص أرقام + سؤالك، من غير ملاحظات ولا أسماء.'
+        : 'الرد ده محسوب على جهازك من بياناتك المحلية، من غير أي إنترنت.') + '</p>';
+    }
+    $('anaAnswer').innerHTML = ans;
+
+    renderAnaAI();
+  }
+
+  function renderAnaAI(){
+    var head = $('anaAiState');
+    if (!aiReady()) {
+      head.textContent = 'مقفول';
+      $('anaAiBody').innerHTML =
+          '<p class="plan-note">التحليل كله فوق بيتحسب على جهازك. لو عايز المساعد يجاوب أسئلة حرة بأسلوب أذكى، حطّ مفتاح Google AI Studio (مجاني) — بيتحفظ على جهازك بس، ومش بيتحط في النسخة الاحتياطية ولا في كود الموقع.</p>'
+        + '<label class="field"><span class="flabel">المفتاح</span>'
+        + '<input id="anaKey" type="text" dir="ltr" placeholder="AIza..." autocomplete="off" spellcheck="false" aria-label="مفتاح Google AI Studio"></label>'
+        + '<label class="field"><span class="flabel">الموديل <em>(اختياري)</em></span>'
+        + '<input id="anaModel" type="text" dir="ltr" value="' + esc(aiCfg.model) + '" autocomplete="off" spellcheck="false" aria-label="اسم الموديل"></label>'
+        + '<button type="button" class="add" data-ai="save">فعّل المساعد الذكي</button>'
+        + '<p class="an-note">هات مفتاح مجاني من aistudio.google.com/apikey. لما يشتغل: اللي بيتبعت لجوجل = ملخص أرقام (إجماليات، تصنيفات، شهور، أعلى ٥ مصاريف بمبلغها وتصنيفها وتاريخها) + سؤالك. مفيش ملاحظات ولا أسماء ولا أي سطر مصروف بحاله.</p>';
+      return;
+    }
+    head.textContent = 'متوصل · ' + aiCfg.model;
+    $('anaAiBody').innerHTML =
+        '<p class="plan-note">اللي بيتبعت لجوجل مع كل سؤال: ملخص أرقام من بياناتك + سؤالك. مفيش ملاحظات ولا أسماء.</p>'
+      + '<button type="button" class="btn-ghost" data-ai="off" style="width:100%;margin-bottom:8px">اقفل المساعد الذكي</button>'
+      + '<button type="button" class="btn-ghost" data-ai="clear" style="width:100%">امسح المفتاح من الجهاز</button>';
+  }
+
+  $('anaChips').addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('.pchip') : null;
+    if (!b) return;
+    ana.p = b.getAttribute('data-ap');
+    var all = $('anaChips').querySelectorAll('.pchip');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('is-on', all[i] === b);
+    ana.last = ''; ana.err = null;
+    renderAna();
+  });
+  $('anaGo').addEventListener('click', function(){ anaRunAsk($('anaQ').value); });
+  $('anaQ').addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter') { ev.preventDefault(); anaRunAsk($('anaQ').value); }
+  });
+  $('anaQuick').addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('[data-aq]') : null;
+    if (!b) return;
+    var q = b.getAttribute('data-aq');
+    $('anaQ').value = q;
+    anaRunAsk(q);
+  });
+  $('anaAiBody').addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('[data-ai]') : null;
+    if (!b) return;
+    var act = b.getAttribute('data-ai');
+    if (act === 'save') {
+      var k = $('anaKey') ? String($('anaKey').value || '').trim() : '';
+      var m = $('anaModel') ? String($('anaModel').value || '').trim() : '';
+      if (!k) { if ($('anaKey')) $('anaKey').focus(); return; }
+      aiCfg.key = k; aiCfg.model = m || AI_MODELS[0]; aiCfg.enabled = true;
+      saveAI(); ana.err = null; renderAna();
+      return;
+    }
+    if (act === 'off') { aiCfg.enabled = false; saveAI(); ana.err = null; renderAna(); return; }
+    if (act === 'clear') {
+      aiCfg = { enabled: false, key: '', model: AI_MODELS[0] };
+      try { localStorage.removeItem(ANA_AI_KEY); } catch (err) { }
+      ana.err = null; ana.last = '';
+      renderAna();
+    }
+  });
+
+  loadAI();
+
   function render(){
     renderTotals();
     renderList();
     renderReport();
     renderPlan();
     renderQuicks();
+    if (view === 'ana') renderAna();
   }
 
   load();
