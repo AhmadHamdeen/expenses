@@ -2399,6 +2399,7 @@ body{transition:background-color .18s ease,color .18s ease}
   function anaDayName(iso){ return WD.format(parseISO(iso)) + ' ' + DTF.format(parseISO(iso)); }
   function anaPeriodOfQuestion(q){
     var t = anaNorm(q);
+    if (/الشهر ده|الشهر دا|الشهر الحالي|هذا الشهر/.test(t)) return 'cur';
     if (/الشهر اللي فات|الشهر السابق|شهر فات|الشهر الماضي/.test(t)) return 'prev';
     if (/اخر 3 شهور|اخر تلات شهور|تلات شهور|ثلاث شهور|3 شهور/.test(t)) return 'm3';
     if (/اخر 6 شهور|ست شهور|6 شهور/.test(t)) return 'm6';
@@ -2599,6 +2600,8 @@ body{transition:background-color .18s ease,color .18s ease}
                      : 'قل ' + num(Math.abs(pp)) + '% عن الفترة اللي قبلها (−' + money(Math.abs(d)) + ').'));
         } else if (prevCat) {
           line += '\nكان ' + money(prevCat.total) + ' في الفترة اللي قبلها.';
+        } else {
+          line += '\nمفيش مصروف على «' + cat.name + '» في الفترة اللي قبلها.';
         }
       }
       return line;
