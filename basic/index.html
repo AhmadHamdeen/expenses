@@ -614,7 +614,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     <div class="q-row" id="qRow"></div>
     <div class="q-form hidden" id="qForm">
       <label class="q-f"><span class="flabel">الاسم</span><input id="qName" type="text" maxlength="18" placeholder="قهوة" aria-label="اسم الزرار" autocomplete="off"></label>
-      <label class="q-f"><span class="flabel">المبلغ</span><input id="qAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-label="مبلغ الزرار"></label>
+      <label class="q-f"><span class="flabel">المبلغ</span><input id="qAmt" type="text" data-numeric-input="true" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-label="مبلغ الزرار"></label>
       <label class="q-f" style="grid-column:1/-1"><span class="flabel">التصنيف</span><select id="qCat" aria-label="تصنيف الزرار"></select></label>
       <div class="q-acts">
         <button type="button" class="mini" id="qSave">حفظ الزرار</button>
@@ -635,7 +635,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     <label class="field">
       <span class="flabel">المبلغ</span>
       <span class="amount-row">
-        <input id="amount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" aria-label="المبلغ">
+        <input id="amount" type="text" data-numeric-input="true" inputmode="decimal" step="0.01" min="0" placeholder="0" aria-label="المبلغ">
         <span class="cur">ج.م</span>
       </span>
     </label>
@@ -787,9 +787,9 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       <button type="button" class="cat-add" id="btnNewObl">＋ التزام جديد</button>
       <div class="goal-form hidden" id="oblForm">
         <div class="g-full"><input id="oblName" type="text" maxlength="30" placeholder="اسم الالتزام (مثلاً: نتفليكس)" aria-label="اسم الالتزام" autocomplete="off"></div>
-        <div><span class="flabel">المبلغ</span><input id="oblAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-label="المبلغ"></div>
-        <div><span class="flabel">يوم الاستحقاق</span><input id="oblDay" type="number" inputmode="numeric" min="1" max="31" value="1" aria-label="يوم الاستحقاق"></div>
-        <div class="g-full"><span class="flabel">فكرني قبلها بكام يوم</span><input id="oblRemindIn" type="number" inputmode="numeric" min="0" max="30" value="3" aria-label="فكرني قبلها بكام يوم"></div>
+        <div><span class="flabel">المبلغ</span><input id="oblAmount" type="text" data-numeric-input="true" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-label="المبلغ"></div>
+        <div><span class="flabel">يوم الاستحقاق</span><input id="oblDay" type="text" data-numeric-input="true" inputmode="numeric" min="1" max="31" value="1" aria-label="يوم الاستحقاق"></div>
+        <div class="g-full"><span class="flabel">فكرني قبلها بكام يوم</span><input id="oblRemindIn" type="text" data-numeric-input="true" inputmode="numeric" min="0" max="30" value="3" aria-label="فكرني قبلها بكام يوم"></div>
         <div class="g-actions">
           <button type="button" class="mini" id="oblSave">حفظ الالتزام</button>
           <button type="button" class="mini ghost" id="oblCancel">إلغاء</button>
@@ -808,8 +808,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       <button type="button" class="cat-add" id="btnNewGoal">＋ هدف جديد</button>
       <div class="goal-form hidden" id="goalForm">
         <div class="g-full"><input id="goalName" type="text" maxlength="30" placeholder="اسم الهدف (مثلاً: لابتوب)" aria-label="اسم الهدف" autocomplete="off"></div>
-        <div><input id="goalTarget" type="number" inputmode="decimal" min="0" step="0.01" placeholder="المبلغ المطلوب" aria-label="المبلغ المطلوب"></div>
-        <div><input id="goalSaved" type="number" inputmode="decimal" min="0" step="0.01" placeholder="ادخرته لحد دلوقتي" aria-label="ادخرته لحد دلوقتي"></div>
+        <div><input id="goalTarget" type="text" data-numeric-input="true" inputmode="decimal" min="0" step="0.01" placeholder="المبلغ المطلوب" aria-label="المبلغ المطلوب"></div>
+        <div><input id="goalSaved" type="text" data-numeric-input="true" inputmode="decimal" min="0" step="0.01" placeholder="ادخرته لحد دلوقتي" aria-label="ادخرته لحد دلوقتي"></div>
         <div class="g-full"><span class="flabel">تاريخ الهدف</span><input id="goalDate" type="date" aria-label="تاريخ الهدف"></div>
         <div class="g-actions">
           <button type="button" class="mini" id="goalSave">حفظ الهدف</button>
@@ -827,7 +827,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       <p class="plan-note">قسّم الراتب على النسب اللي تريحك، وإحنا نحسبلك فاضل لك كام في اليوم والأسبوع.</p>
       <div class="sal-in">
         <span class="sal-lbl">الراتب</span>
-        <input id="salAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-label="الراتب">
+        <input id="salAmount" type="text" data-numeric-input="true" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-label="الراتب">
       </div>
       <div id="salAlloc"></div>
       <div id="salLeft"></div>
@@ -858,8 +858,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       <button type="button" class="cat-add" id="btnNewWl">＋ حاجة جديدة</button>
       <div class="goal-form hidden" id="wlForm">
         <div class="g-full"><input id="wlName" type="text" maxlength="40" placeholder="اسم الحاجة (مثلاً: سماعة)" aria-label="اسم الحاجة" autocomplete="off"></div>
-        <div><span class="flabel">السعر</span><input id="wlPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-label="السعر"></div>
-        <div><span class="flabel">استنى كام يوم</span><input id="wlWait" type="number" inputmode="numeric" min="1" max="90" value="7" aria-label="استنى كام يوم"></div>
+        <div><span class="flabel">السعر</span><input id="wlPrice" type="text" data-numeric-input="true" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-label="السعر"></div>
+        <div><span class="flabel">استنى كام يوم</span><input id="wlWait" type="text" data-numeric-input="true" inputmode="numeric" min="1" max="90" value="7" aria-label="استنى كام يوم"></div>
         <div class="g-actions">
           <button type="button" class="mini" id="wlSave">حفظ</button>
           <button type="button" class="mini ghost" id="wlCancel">إلغاء</button>
@@ -891,8 +891,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       <div class="ch-tpl" id="chTemplates"></div>
       <div class="goal-form hidden" id="chForm">
         <div class="g-full"><input id="chName" type="text" maxlength="34" placeholder="اسم التحدي" aria-label="اسم التحدي" autocomplete="off"></div>
-        <div><span class="flabel">المبلغ المستهدف</span><input id="chTarget" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-label="المبلغ المستهدف"></div>
-        <div><span class="flabel">المدة بالأيام</span><input id="chDays" type="number" inputmode="numeric" min="1" max="365" value="30" aria-label="المدة بالأيام"></div>
+        <div><span class="flabel">المبلغ المستهدف</span><input id="chTarget" type="text" data-numeric-input="true" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-label="المبلغ المستهدف"></div>
+        <div><span class="flabel">المدة بالأيام</span><input id="chDays" type="text" data-numeric-input="true" inputmode="numeric" min="1" max="365" value="30" aria-label="المدة بالأيام"></div>
         <div class="g-actions">
           <button type="button" class="mini" id="chSave">ابدأ التحدي</button>
           <button type="button" class="mini ghost" id="chCancel">إلغاء</button>
@@ -908,9 +908,9 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       </div>
       <p class="plan-note">لو حجزت مبلغ كل شهر، يبقى كام بعد سنة و٣ و٥ و١٠ سنين — بالاسمي وبعد ما نحسب الغلا.</p>
       <div class="sim-in">
-        <label class="f"><span class="flabel">كل شهر</span><input id="simMonthly" type="number" inputmode="decimal" min="0" step="50" placeholder="0" aria-label="المبلغ الشهري"></label>
-        <label class="f"><span class="flabel">عائد سنوي ٪</span><input id="simRate" type="number" inputmode="decimal" min="0" max="40" step="0.5" aria-label="العائد السنوي"></label>
-        <label class="f"><span class="flabel">تضخم سنوي ٪</span><input id="simInfl" type="number" inputmode="decimal" min="0" max="60" step="0.5" aria-label="التضخم السنوي"></label>
+        <label class="f"><span class="flabel">كل شهر</span><input id="simMonthly" type="text" data-numeric-input="true" inputmode="decimal" min="0" step="50" placeholder="0" aria-label="المبلغ الشهري"></label>
+        <label class="f"><span class="flabel">عائد سنوي ٪</span><input id="simRate" type="text" data-numeric-input="true" inputmode="decimal" min="0" max="40" step="0.5" aria-label="العائد السنوي"></label>
+        <label class="f"><span class="flabel">تضخم سنوي ٪</span><input id="simInfl" type="text" data-numeric-input="true" inputmode="decimal" min="0" max="60" step="0.5" aria-label="التضخم السنوي"></label>
       </div>
       <div id="simBody"></div>
     </section>
@@ -974,6 +974,59 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   var WD = new Intl.DateTimeFormat('ar-EG', { weekday: 'long' });
 
   function num(n){ return NF.format(n); }
+  function asciiDigits(value){
+    return String(value == null ? '' : value).replace(/[٠-٩۰-۹]/g, function(d){
+      var code = d.charCodeAt(0);
+      return String(code >= 0x06F0 ? code - 0x06F0 : code - 0x0660);
+    });
+  }
+  function decimalValue(value){
+    var s = asciiDigits(value).trim().replace(/[\u066B,]/g, '.').replace(/\u066C/g, '');
+    return s ? parseFloat(s) : NaN;
+  }
+  function normalizeImportedNumbers(value, key){
+    var numericKeys = { amount:1, target:1, saved:1, price:1, wait:1, dueDay:1, remind:1,
+      days:1, baseline:1, createdAt:1, monthly:1, rate:1, infl:1 };
+    if (Array.isArray(value)) return value.map(function(item){ return normalizeImportedNumbers(item, key); });
+    if (value && typeof value === 'object') {
+      var out = {};
+      Object.keys(value).forEach(function(k){
+        var v = value[k];
+        if (key === 'budgets' && typeof v === 'string' && /^[-+]?[0-9٠-٩۰-۹]+(?:[.,٫][0-9٠-٩۰-۹]+)?$/.test(v.trim())) {
+          out[k] = decimalValue(v);
+        } else if (key === 'pct' && typeof v === 'string' && /^[-+]?[0-9٠-٩۰-۹]+(?:[.,٫][0-9٠-٩۰-۹]+)?$/.test(v.trim())) {
+          out[k] = decimalValue(v);
+        } else {
+          out[k] = normalizeImportedNumbers(v, k);
+        }
+      });
+      return out;
+    }
+    if (typeof value === 'string' && numericKeys[key] && /^[-+]?[0-9٠-٩۰-۹]+(?:[.,٫][0-9٠-٩۰-۹]+)?$/.test(value.trim())) {
+      return decimalValue(value);
+    }
+    return value;
+  }
+  function normalizeNumericInput(input){
+    if (!input || input.getAttribute('data-numeric-input') !== 'true') return;
+    var value = asciiDigits(input.value);
+    if (value === input.value) return;
+    var start = input.selectionStart, end = input.selectionEnd;
+    input.value = value;
+    if (start !== null && end !== null && input.setSelectionRange) input.setSelectionRange(start, end);
+  }
+  document.addEventListener('input', function(ev){ normalizeNumericInput(ev.target); });
+  document.addEventListener('change', function(ev){
+    var input = ev.target;
+    if (!input || input.getAttribute('data-numeric-input') !== 'true') return;
+    normalizeNumericInput(input);
+    var value = decimalValue(input.value);
+    if (!isFinite(value)) return;
+    var min = input.getAttribute('min'), max = input.getAttribute('max');
+    if (min !== null && isFinite(Number(min))) value = Math.max(Number(min), value);
+    if (max !== null && isFinite(Number(max))) value = Math.min(Number(max), value);
+    input.value = String(value);
+  }, true);
   function esc(s){
     return String(s).replace(/[&<>"']/g, function(c){
       return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
@@ -1301,7 +1354,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
   form.addEventListener('submit', function(ev){
     ev.preventDefault();
-    var val = parseFloat(String(amountIn.value).replace(',', '.'));
+    var val = decimalValue(amountIn.value);
     if (!isFinite(val) || val <= 0) {
       amountIn.classList.add('shake');
       setTimeout(function(){ amountIn.classList.remove('shake'); }, 400);
@@ -1520,7 +1573,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
     $('qSave').addEventListener('click', function(){
       var name = ($('qName').value || '').replace(/\s+/g, ' ').trim().slice(0, 18);
-      var amt = parseFloat(String($('qAmt').value).replace(',', '.'));
+      var amt = decimalValue($('qAmt').value);
       if (!name) { qMsg('اكتب اسم للزرار.', 'err'); $('qName').focus(); return; }
       if (!isFinite(amt) || amt <= 0) { qMsg('اكتب مبلغ أكبر من صفر.', 'err'); $('qAmt').focus(); return; }
       if (quicks.length >= 8) { qMsg('٨ أزرار كفاية — اشيل واحد الأول.', 'err'); return; }
@@ -1553,7 +1606,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     sel.innerHTML = catsFor('expense').map(function(c){
       return '<option value="' + esc(c) + '"' + (c === cat ? ' selected' : '') + '>' + esc(c) + '</option>';
     }).join('');
-    var cur = parseFloat(String(amountIn.value).replace(',', '.'));
+    var cur = decimalValue(amountIn.value);
     $('qAmt').value = (isFinite(cur) && cur > 0) ? cur : '';
     $('qName').value = (noteIn.value || '').trim().slice(0, 18);
     $('qForm').classList.remove('hidden');
@@ -1950,7 +2003,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   }
 
   function repQ(){
-    return String(repQuery || '').trim().toLowerCase();
+    return asciiDigits(String(repQuery || '')).trim().toLowerCase();
   }
 
   function catOf(e){ return e.category || 'بدون تصنيف'; }
@@ -1962,8 +2015,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   function matchesQuery(e){
     var q = repQ();
     if (!q) return true;
-    return String(e.category || '').toLowerCase().indexOf(q) >= 0
-        || String(e.note || '').toLowerCase().indexOf(q) >= 0;
+    return asciiDigits(String(e.category || '')).toLowerCase().indexOf(q) >= 0
+        || asciiDigits(String(e.note || '')).toLowerCase().indexOf(q) >= 0;
   }
 
   function expensesIn(r){
@@ -2645,7 +2698,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       }
       return '<div class="bud-row">'
         + '<div class="bud-head"><span class="bud-name">' + esc(c) + '</span>'
-        + '<label class="bud-set"><input type="number" inputmode="decimal" min="0" step="0.01" data-bud="' + esc(c) + '" value="' + (lim ? lim : '') + '" placeholder="بدون" aria-label="' + esc('ميزانية ' + c) + '"><span>ج.م</span></label>'
+        + '<label class="bud-set"><input type="text" data-numeric-input="true" inputmode="decimal" min="0" step="0.01" data-bud="' + esc(c) + '" value="' + (lim ? lim : '') + '" placeholder="بدون" aria-label="' + esc('ميزانية ' + c) + '"><span>ج.م</span></label>'
         + '</div>'
         + '<div class="bud-track"><span class="bud-fill' + fill + '" style="width:' + w + '%"></span></div>'
         + '<div class="bud-meta"><span>' + meta + '</span>' + badge + '</div>' + paceHtml
@@ -2750,7 +2803,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       }
       var when = g.date ? ' · لحد ' + esc(DTF.format(parseISO(g.date))) : '';
       var addRow = (goalAddId === g.id)
-        ? '<div class="goal-addrow"><input type="number" inputmode="decimal" min="0" step="0.01" id="goalAddAmt" placeholder="المبلغ اللي ضفته" aria-label="المبلغ اللي ضفته"><button type="button" class="mini" data-gsave="' + g.id + '">تم</button></div>'
+        ? '<div class="goal-addrow"><input type="text" data-numeric-input="true" inputmode="decimal" min="0" step="0.01" id="goalAddAmt" placeholder="المبلغ اللي ضفته" aria-label="المبلغ اللي ضفته"><button type="button" class="mini" data-gsave="' + g.id + '">تم</button></div>'
         : '';
       return '<div class="goal-row">'
         + '<div class="goal-top"><span class="goal-name">' + esc(g.name) + '</span>'
@@ -2847,7 +2900,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       return '<div class="sal-row">'
         + '<span class="sal-dot" style="background:' + p.c + '"></span>'
         + '<span class="sal-name">' + esc(p.n) + '</span>'
-        + '<label class="sal-pct"><input type="number" inputmode="decimal" min="0" max="100" step="1" data-pct="' + p.k + '" value="' + v + '" aria-label="' + esc('نسبة ' + p.n) + '"><span>٪</span></label>'
+        + '<label class="sal-pct"><input type="text" data-numeric-input="true" inputmode="decimal" min="0" max="100" step="1" data-pct="' + p.k + '" value="' + v + '" aria-label="' + esc('نسبة ' + p.n) + '"><span>٪</span></label>'
         + '<span class="sal-amt">' + esc(num(money(amt))) + ' ج.م</span></div>';
     }).join('');
 
@@ -2908,7 +2961,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     var inp = ev.target.closest ? ev.target.closest('input[data-bud]') : null;
     if (!inp) return;
     var name = inp.getAttribute('data-bud');
-    var v = parseFloat(String(inp.value).replace(',', '.'));
+    var v = decimalValue(inp.value);
     if (isFinite(v) && v > 0) budgets[name] = money(v);
     else delete budgets[name];
     saveBudgets();
@@ -2957,13 +3010,13 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
   $('goalSave').addEventListener('click', function(){
     var name = cleanCatName(goalNameIn.value) || 'هدف';
-    var target = parseFloat(String(goalTargetIn.value).replace(',', '.'));
+    var target = decimalValue(goalTargetIn.value);
     if (!isFinite(target) || target <= 0) {
       showGoalMsg('اكتب المبلغ المطلوب الأول.', 'err');
       goalTargetIn.focus();
       return;
     }
-    var saved = parseFloat(String(goalSavedIn.value).replace(',', '.'));
+    var saved = decimalValue(goalSavedIn.value);
     if (!isFinite(saved) || saved < 0) saved = 0;
     var day = (goalDateIn.value || '').trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) day = defaultGoalDate();
@@ -2987,7 +3040,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     if (sv) {
       var gid = sv.getAttribute('data-gsave');
       var inp2 = $('goalAddAmt');
-      var v = inp2 ? parseFloat(String(inp2.value).replace(',', '.')) : NaN;
+      var v = inp2 ? decimalValue(inp2.value) : NaN;
       if (!isFinite(v) || v <= 0) { if (inp2) inp2.focus(); return; }
       goals = goals.map(function(g){
         if (g.id !== gid) return g;
@@ -3039,7 +3092,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
   $('oblSave').addEventListener('click', function(){
     var name = cleanCatName(oblNameIn.value) || 'التزام';
-    var amt = parseFloat(String(oblAmountIn.value).replace(',', '.'));
+    var amt = decimalValue(oblAmountIn.value);
     if (!isFinite(amt) || amt <= 0) { showOblMsg('اكتب المبلغ الأول.', 'err'); oblAmountIn.focus(); return; }
     var day = Math.round(Number(oblDayIn.value));
     if (!isFinite(day) || day < 1) day = 1;
@@ -3078,7 +3131,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
   /* الراتب: المبلغ والنسب */
   $('salAmount').addEventListener('change', function(){
-    var v = parseFloat(String(this.value).replace(',', '.'));
+    var v = decimalValue(this.value);
     sal.amount = (isFinite(v) && v > 0) ? money(v) : 0;
     saveSal();
     renderSalary();
@@ -3088,7 +3141,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     var inp = ev.target.closest ? ev.target.closest('input[data-pct]') : null;
     if (!inp) return;
     var k = inp.getAttribute('data-pct');
-    var v = parseFloat(String(inp.value).replace(',', '.'));
+    var v = decimalValue(inp.value);
     if (!isFinite(v) || v < 0) v = 0;
     if (v > 100) v = 100;
     sal.pct[k] = Math.round(v * 10) / 10;
@@ -3165,7 +3218,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
   ['simMonthly', 'simRate', 'simInfl'].forEach(function(id){
     $(id).addEventListener('change', function(){
-      var v = parseFloat(String(this.value).replace(',', '.'));
+      var v = decimalValue(this.value);
       if (!isFinite(v) || v < 0) v = 0;
       if (id === 'simMonthly') sim.monthly = money(v);
       else if (id === 'simRate') sim.rate = Math.min(40, v);
@@ -3428,7 +3481,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       el.innerHTML = chs.map(function(c){
         var p = chProgress(c);
         var addRow = (chAddId === c.id && (c.type === 'save' || c.type === 'custom'))
-          ? '<div class="ch-addrow"><input type="number" inputmode="decimal" min="0" step="0.01" id="chAddAmt" placeholder="المبلغ اللي ضفته" aria-label="المبلغ اللي ضفته"><button type="button" class="mini" data-chsave="' + c.id + '">تم</button></div>'
+          ? '<div class="ch-addrow"><input type="text" data-numeric-input="true" inputmode="decimal" min="0" step="0.01" id="chAddAmt" placeholder="المبلغ اللي ضفته" aria-label="المبلغ اللي ضفته"><button type="button" class="mini" data-chsave="' + c.id + '">تم</button></div>'
           : '';
         return '<div class="ch-row">'
           + '<div class="ch-top"><span class="ch-name">' + esc(c.name) + '</span>'
@@ -3481,7 +3534,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
   $('chSave').addEventListener('click', function(){
     var name = cleanCatName(chNameIn.value) || 'تحدي';
-    var target = parseFloat(String(chTargetIn.value).replace(',', '.'));
+    var target = decimalValue(chTargetIn.value);
     if (!isFinite(target) || target <= 0) { showChMsg('اكتب المبلغ المستهدف.', 'err'); chTargetIn.focus(); return; }
     var days = Math.round(Number(chDaysIn.value));
     if (!isFinite(days) || days < 1) days = 30;
@@ -3509,7 +3562,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     if (sv) {
       var cid = sv.getAttribute('data-chsave');
       var inp2 = $('chAddAmt');
-      var v = inp2 ? parseFloat(String(inp2.value).replace(',', '.')) : NaN;
+      var v = inp2 ? decimalValue(inp2.value) : NaN;
       if (!isFinite(v) || v <= 0) { if (inp2) inp2.focus(); return; }
       chs = chs.map(function(c){
         if (c.id !== cid) return c;
@@ -3776,7 +3829,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
   $('wlSave').addEventListener('click', function(){
     var name = cleanCatName(wlNameIn.value) || 'حاجة';
-    var price = parseFloat(String(wlPriceIn.value).replace(',', '.'));
+    var price = decimalValue(wlPriceIn.value);
     if (!isFinite(price) || price <= 0) { showWlMsg('اكتب السعر الأول.', 'err'); wlPriceIn.focus(); return; }
     var wait = Math.round(Number(wlWaitIn.value));
     if (!isFinite(wait) || wait < 1) wait = 7;
@@ -3917,6 +3970,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   function normalizeBackup(d){
     var src = backupSource(d);
     if (!src) return null;
+    d = normalizeImportedNumbers(d, '');
     if (src === 'basic') {
       if (!Array.isArray(d.entries)) return null;
       return { src: 'basic', data: d };
