@@ -436,7 +436,7 @@ body{transition:background-color .18s ease,color .18s ease}
       <label class="field">
         <span class="field-label">المبلغ</span>
         <div class="amount-row">
-          <input id="amount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" aria-label="المبلغ">
+          <input id="amount" type="text" data-numeric-input="true" inputmode="decimal" step="0.01" min="0" placeholder="0" aria-label="المبلغ">
           <span class="cur">ج.م</span>
         </div>
       </label>
@@ -705,6 +705,59 @@ body{transition:background-color .18s ease,color .18s ease}
 
   function normCat(c){ return c === 'مواصلات' ? 'بنزين' : c; }
   function num(n){ return NF.format(n); }
+  function asciiDigits(value){
+    return String(value == null ? '' : value).replace(/[٠-٩۰-۹]/g, function(d){
+      var code = d.charCodeAt(0);
+      return String(code >= 0x06F0 ? code - 0x06F0 : code - 0x0660);
+    });
+  }
+  function decimalValue(value){
+    var s = asciiDigits(value).trim().replace(/[\u066B,]/g, '.').replace(/\u066C/g, '');
+    return s ? parseFloat(s) : NaN;
+  }
+  function normalizeImportedNumbers(value, key){
+    var numericKeys = { amount:1, target:1, saved:1, price:1, wait:1, dueDay:1, remind:1,
+      days:1, baseline:1, createdAt:1, monthly:1, rate:1, infl:1 };
+    if (Array.isArray(value)) return value.map(function(item){ return normalizeImportedNumbers(item, key); });
+    if (value && typeof value === 'object') {
+      var out = {};
+      Object.keys(value).forEach(function(k){
+        var v = value[k];
+        if (key === 'budgets' && typeof v === 'string' && /^[-+]?[0-9٠-٩۰-۹]+(?:[.,٫][0-9٠-٩۰-۹]+)?$/.test(v.trim())) {
+          out[k] = decimalValue(v);
+        } else if (key === 'pct' && typeof v === 'string' && /^[-+]?[0-9٠-٩۰-۹]+(?:[.,٫][0-9٠-٩۰-۹]+)?$/.test(v.trim())) {
+          out[k] = decimalValue(v);
+        } else {
+          out[k] = normalizeImportedNumbers(v, k);
+        }
+      });
+      return out;
+    }
+    if (typeof value === 'string' && numericKeys[key] && /^[-+]?[0-9٠-٩۰-۹]+(?:[.,٫][0-9٠-٩۰-۹]+)?$/.test(value.trim())) {
+      return decimalValue(value);
+    }
+    return value;
+  }
+  function normalizeNumericInput(input){
+    if (!input || input.getAttribute('data-numeric-input') !== 'true') return;
+    var value = asciiDigits(input.value);
+    if (value === input.value) return;
+    var start = input.selectionStart, end = input.selectionEnd;
+    input.value = value;
+    if (start !== null && end !== null && input.setSelectionRange) input.setSelectionRange(start, end);
+  }
+  document.addEventListener('input', function(ev){ normalizeNumericInput(ev.target); });
+  document.addEventListener('change', function(ev){
+    var input = ev.target;
+    if (!input || input.getAttribute('data-numeric-input') !== 'true') return;
+    normalizeNumericInput(input);
+    var value = decimalValue(input.value);
+    if (!isFinite(value)) return;
+    var min = input.getAttribute('min'), max = input.getAttribute('max');
+    if (min !== null && isFinite(Number(min))) value = Math.max(Number(min), value);
+    if (max !== null && isFinite(Number(max))) value = Math.min(Number(max), value);
+    input.value = String(value);
+  }, true);
   function money(n){ return num(n) + ' ج.م'; }
   function moneyHTML(n, sign){
     return '<span class="num" dir="ltr">' + (sign || '') + num(n) + '</span> <span class="cur">ج.م</span>';
@@ -1050,7 +1103,7 @@ body{transition:background-color .18s ease,color .18s ease}
 
   form.addEventListener('submit', function(ev){
     ev.preventDefault();
-    var val = parseFloat(String(amountIn.value).replace(',', '.'));
+    var val = decimalValue(amountIn.value);
     if (!isFinite(val) || val <= 0) {
       amountIn.classList.add('shake');
       setTimeout(function(){ amountIn.classList.remove('shake'); }, 400);
@@ -1327,9 +1380,9 @@ body{transition:background-color .18s ease,color .18s ease}
       if (rep.cat !== 'all' && (e.category || '') !== rep.cat) return false;
       if (rep.who !== 'all' && e.who !== rep.who) return false;
       if (rep.subject !== 'all' && (e.subject || '') !== rep.subject) return false;
-      var query = String(rep.query || '').trim().toLowerCase();
-      if (query && (String(e.category || '').toLowerCase().indexOf(query) < 0
-          && String(e.note || '').toLowerCase().indexOf(query) < 0)) return false;
+      var query = asciiDigits(String(rep.query || '')).trim().toLowerCase();
+      if (query && (asciiDigits(String(e.category || '')).toLowerCase().indexOf(query) < 0
+          && asciiDigits(String(e.note || '')).toLowerCase().indexOf(query) < 0)) return false;
       return true;
     });
   }
@@ -1981,12 +2034,13 @@ body{transition:background-color .18s ease,color .18s ease}
 
   function normEntry(e){
     if (!e || typeof e !== 'object' || Array.isArray(e)) return null;
-    if (typeof e.amount !== 'number' || !isFinite(e.amount) || e.amount <= 0) return null;
+    var amount = decimalValue(e.amount);
+    if (!isFinite(amount) || amount <= 0) return null;
     if (typeof e.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.date)) return null;
     return {
       id: (typeof e.id === 'string' && e.id) ? e.id : uid(),
       type: e.type === 'income' ? 'income' : 'expense',
-      amount: Math.round(e.amount * 100) / 100,
+      amount: Math.round(amount * 100) / 100,
       category: typeof e.category === 'string' ? e.category : '',
       note: typeof e.note === 'string' ? e.note : '',
       date: e.date,
