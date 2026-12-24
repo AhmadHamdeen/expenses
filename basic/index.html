@@ -4408,6 +4408,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   }
   function anaPeriodOfQuestion(q){
     var t = anaNorm(q);
+    if (/الشهر ده|الشهر دا|الشهر الحالي|هذا الشهر/.test(t)) return 'month';
     if (/الشهر اللي فات|الشهر السابق|شهر فات|الشهر الماضي/.test(t)) return 'lastMonth';
     if (/اخر 3 شهور|اخر تلات شهور|تلات شهور|ثلاث شهور|3 شهور/.test(t)) return 'm3';
     if (/اخر 6 شهور|ست شهور|6 شهور/.test(t)) return 'm6';
@@ -4529,6 +4530,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
                      : 'قل ' + num(Math.abs(pp)) + '% عن الفترة اللي قبلها (−' + anaMoney(Math.abs(d)) + ').'));
         } else if (prevCat) {
           line += '\nكان ' + anaMoney(prevCat.total) + ' في الفترة اللي قبلها.';
+        } else {
+          line += '\nمفيش مصروف على «' + cat.name + '» في الفترة اللي قبلها.';
         }
       }
       return line;
