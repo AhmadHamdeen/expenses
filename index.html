@@ -288,15 +288,7 @@ body.sheet-open{overflow:hidden}
 .ana-answer{margin-top:11px;padding-top:11px;border-top:1px solid var(--line-3)}
 .ana-answer .ana-line{margin-top:0}
 .ana-src{margin-top:9px;font-size:11px;color:var(--text-4);line-height:1.7}
-.ana-err{margin-top:10px;font-size:12px;line-height:1.7;color:var(--neg);background:var(--neg-soft);border:1px solid var(--neg-line);border-radius:11px;padding:9px 11px;white-space:pre-wrap;overflow-wrap:anywhere}
-.ana-busy{font-size:13px;color:var(--text-3);margin-top:10px}
-.ana-setup{margin-top:10px;padding-top:10px;border-top:1px solid var(--line-3)}
-.ana-setup:empty{display:none}
-.ana-setup .field{margin-bottom:9px}
-.ana-setup .btn{width:100%;margin-top:2px}
 .ana-hint{font-size:11.5px;color:var(--text-4);line-height:1.75;margin:8px 0 0}
-.ana-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;padding:3px 9px}
-.ana-badge.off{color:var(--text-3);background:var(--surface-2);border-color:var(--border-2)}
 
 /* ================= الثيمات ================= */
 .chart{--bar-h:104px;justify-content:center;gap:8px}
@@ -710,7 +702,6 @@ body{transition:background-color .18s ease,color .18s ease}
     <section class="card ana-card" id="anaAskCard" aria-label="اسأل المساعد">
       <div class="ana-card-head">
         <h2>اسأل المساعد</h2>
-        <span class="ana-sub" id="anaAskSrc"></span>
       </div>
       <div class="ana-ask-row">
         <input id="anaQ" type="text" placeholder="مثال: كام صرفت الشهر ده؟" aria-label="سؤالك" autocomplete="off" enterkeyhint="send">
@@ -718,7 +709,6 @@ body{transition:background-color .18s ease,color .18s ease}
       </div>
       <div class="ana-quick" id="anaQuick"></div>
       <div id="anaAnswer"></div>
-      <div class="ana-setup" id="anaSetup"></div>
     </section>
 
   </div>
@@ -2299,10 +2289,7 @@ body{transition:background-color .18s ease,color .18s ease}
   }
 
   /* ================= التحليل + المساعد ================= */
-  var AI_STORE = 'masareef.ai.v1';
-  var AI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
-  var aiCfg = { enabled: false, key: '', model: AI_MODELS[0] };
-  var ana = { period: 'cur', q: '', last: '', busy: false, src: 'local', err: null, model: '' };
+  var ana = { period: 'cur', q: '', last: '' };
   var ANA_PERIODS = [
     { id: 'cur', label: 'الشهر ده' },
     { id: 'prev', label: 'الشهر اللي فات' },
@@ -2312,24 +2299,6 @@ body{transition:background-color .18s ease,color .18s ease}
     { id: 'all', label: 'كل الفترة' }
   ];
   var ANA_MONTH_SHORT = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-
-  function loadAI(){
-    aiCfg = { enabled: false, key: '', model: AI_MODELS[0] };
-    try {
-      var raw = localStorage.getItem(AI_STORE);
-      if (!raw) return;
-      var d = JSON.parse(raw) || {};
-      aiCfg.enabled = !!d.enabled;
-      aiCfg.key = typeof d.key === 'string' ? d.key : '';
-      aiCfg.model = (typeof d.model === 'string' && d.model.trim()) ? d.model.trim() : AI_MODELS[0];
-    } catch (err) { }
-  }
-  function saveAI(){
-    try {
-      localStorage.setItem(AI_STORE, JSON.stringify({ v: 1, enabled: aiCfg.enabled, key: aiCfg.key, model: aiCfg.model }));
-    } catch (err) { }
-  }
-  function aiReady(){ return !!(aiCfg.enabled && aiCfg.key && navigator.onLine !== false); }
 
   /* ---- الفترات ---- */
   function anaMonthAt(offset){
@@ -2646,115 +2615,13 @@ body{transition:background-color .18s ease,color .18s ease}
     return 'مش فاهم السؤال ده لسه. جرّب: «كام صرفت الشهر ده؟»، «أكبر تصنيف»، «أعلى مصروف»، «قارن بالشهر اللي فات»، «الرصيد»، «صرفت كام على الأكل؟»، «نصايح».';
   }
 
-  /* ---- المساعد الذكي (اختياري) ---- */
-  function anaPayload(r, st){
-    var top = [];
-    entries.forEach(function(e){
-      if (e.type === 'expense' && e.date >= r.from && e.date <= r.to) top.push(e);
-    });
-    top.sort(function(a, b){ return b.amount - a.amount; });
-    return {
-      period: { label: r.label, from: r.from, to: r.to },
-      totals: {
-        expense: Math.round(st.exp * 100) / 100,
-        income: Math.round(st.inc * 100) / 100,
-        net: Math.round(st.net * 100) / 100,
-        expenseCount: st.nExp,
-        incomeCount: st.nInc
-      },
-      categories: st.cats.slice(0, 8).map(function(c){
-        return { name: c.name, total: Math.round(c.total * 100) / 100, count: c.count, sharePercent: anaPct(c.total, st.exp) };
-      }),
-      topExpenses: top.slice(0, 5).map(function(e){
-        return { amount: Math.round(e.amount * 100) / 100, category: e.category || 'بدون تصنيف', date: e.date };
-      }),
-      months: anaMonthsData().map(function(m){ return { month: m.label, expense: Math.round(m.sum * 100) / 100 }; }),
-      avgPerDay: Math.round(st.perDay * 100) / 100,
-      biggestDay: st.days[0] ? { date: st.days[0].date, total: Math.round(st.days[0].total * 100) / 100 } : null
-    };
-  }
-  function anaPrompt(q, r, st){
-    return 'أنت محلل مصاريف شخصي مصري، بتحلل بيانات تطبيق «مصاريفي».'
-      + ' تحت ملخص أرقام محسوب من التطبيق على جهاز المستخدم (مفيش أسماء ولا ملاحظات ولا أي سطر مصروف بحاله — أرقام بس):\n'
-      + JSON.stringify(anaPayload(r, st)) + '\n\n'
-      + 'قواعد الرد: بالعربي المصري، عملي ومحدد، من غير حشو. استخدم الأرقام اللي في الملخص بس ومتخترعش أرقام. '
-      + 'العملة جنيه مصري (ج.م). لو السؤال محتاج معلومة مش في الملخص، قول إنها مش متاحة في البيانات. '
-      + 'خليك مختصر: ٣ لـ ٦ سطور أو نقاط قصيرة.\n\n'
-      + 'سؤال المستخدم: ' + q;
-  }
-  function anaEndpoint(model){
-    return 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model || aiCfg.model) + ':generateContent';
-  }
-  function aiCall(model, prompt){
-    return fetch(anaEndpoint(model), {
-      method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': aiCfg.key },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 1200 } })
-    }).then(function(res){
-      return res.text().then(function(raw){
-        if (!res.ok) {
-          var msg = raw || ('HTTP ' + res.status);
-          try { var j = JSON.parse(raw); if (j && j.error && j.error.message) msg = j.error.message; } catch (e) { }
-          var err = new Error(msg);
-          err.status = res.status; err.model = model;
-          throw err;
-        }
-        var parsed = null;
-        try { parsed = JSON.parse(raw); } catch (e) { }
-        var cand = parsed && parsed.candidates && parsed.candidates[0];
-        var txt = cand && cand.content && cand.content.parts && cand.content.parts[0] && cand.content.parts[0].text;
-        if (!txt) {
-          var e2 = new Error('رد فاضي من الموديل');
-          e2.status = res.status; e2.model = model;
-          throw e2;
-        }
-        return { text: String(txt).trim(), model: model };
-      });
-    });
-  }
-  function aiAsk(q, r, st){
-    var prompt = anaPrompt(q, r, st);
-    var list = [aiCfg.model].concat(AI_MODELS.filter(function(m){ return m !== aiCfg.model; }));
-    var lastErr = null;
-    function step(i){
-      if (i >= list.length) return Promise.reject(lastErr || new Error('مفيش موديل رد'));
-      return aiCall(list[i], prompt).catch(function(err){
-        lastErr = err;
-        if (!err.status || err.status === 503 || err.status === 429 || err.status === 403) return step(i + 1);
-        throw err;
-      });
-    }
-    return step(0);
-  }
   function anaRunAsk(q){
     q = String(q == null ? '' : q).trim();
     ana.q = q;
-    var period = anaPeriodOfQuestion(q) || ana.period;
-    var r = anaRange(period);
+    var r = anaRange(anaPeriodOfQuestion(q) || ana.period);
     var st = anaStats(r);
-    if (!q) {
-      ana.last = 'اكتب سؤالك الأول.';
-      ana.src = 'local'; ana.err = null; ana.busy = false;
-      renderAnalysis();
-      return;
-    }
-    if (!aiReady()) {
-      ana.last = askLocal(q, r, st);
-      ana.src = 'local'; ana.err = null; ana.busy = false;
-      renderAnalysis();
-      return;
-    }
-    ana.busy = true; ana.last = ''; ana.err = null;
+    ana.last = q ? askLocal(q, r, st) : 'اكتب سؤالك الأول.';
     renderAnalysis();
-    aiAsk(q, r, st).then(function(res){
-      ana.busy = false; ana.src = 'ai'; ana.model = res.model; ana.last = res.text; ana.err = null;
-      renderAnalysis();
-    }).catch(function(err){
-      ana.busy = false; ana.src = 'local';
-      ana.err = { status: err.status || 0, message: err.message || '', model: err.model || '' };
-      ana.last = askLocal(q, r, st);
-      renderAnalysis();
-    });
   }
 
   /* ---- رسم القسم كله ---- */
@@ -2773,52 +2640,21 @@ body{transition:background-color .18s ease,color .18s ease}
     $('anaMonthsCard').innerHTML = anaMonthsHTML();
 
     $('anaQuick').innerHTML = ['كام صرفت الشهر ده؟', 'أكبر تصنيف', 'أعلى مصروف', 'قارن بالشهر اللي فات', 'الرصيد', 'نصايح']
-      .map(function(t){ return '<button type="button" data-q="' + esc(t) + '">' + esc(t) + '</button>'; }).join('')
-      + (aiReady() ? '<button type="button" data-q="' + esc('اعملي تحليل شامل لمصاريفي') + '">تحليل شامل بالذكاء</button>' : '');
-
-    $('anaAskSrc').textContent = aiReady() ? 'ذكي · ' + aiCfg.model : 'محلي';
+      .map(function(t){ return '<button type="button" data-q="' + esc(t) + '">' + esc(t) + '</button>'; }).join('');
 
     var ans = '';
-    if (ana.busy) ans += '<div class="ana-busy">بيفكر…</div>';
-    if (ana.last) ans += '<div class="ana-answer"><p class="ana-line">' + esc(ana.last) + '</p></div>';
-    if (ana.err) {
-      var quota = ana.err.status === 429 || ana.err.status === 403;
-      ans += '<div class="ana-err">' + esc((quota ? 'المفتاح وصل حد الاستخدام المجاني دلوقتي. ' : 'الموديل مش رد: ') + (ana.err.status ? 'HTTP ' + ana.err.status + ' · ' : '') + (ana.err.message || ''))
-        + (ana.err.model ? '\n' + 'الموديل: ' + ana.err.model : '') + '</div>';
-    }
-    if (ana.last && !ana.busy) {
-      ans += '<div class="ana-src">' + esc(ana.src === 'ai'
-        ? 'الرد ده من المساعد الذكي: اللي اتبعت كان ملخص أرقام + سؤالك، من غير ملاحظات ولا أسماء.'
-        : 'الرد ده محسوب على جهازك من بياناتك المحلية، من غير أي إنترنت.') + '</div>';
+    if (ana.last) {
+      ans += '<div class="ana-answer"><p class="ana-line">' + esc(ana.last) + '</p>'
+        + '<div class="ana-src">الرد ده محسوب على جهازك من بياناتك المحلية، من غير أي إنترنت.</div></div>';
     }
     $('anaAnswer').innerHTML = ans;
-
-    $('anaSetup').innerHTML = anaSetupHTML();
-  }
-
-  function anaSetupHTML(){
-    var head = '<div class="ana-card-head"><h2>المساعد الذكي (اختياري)</h2>';
-    if (!aiReady()) {
-      return head + '<span class="ana-badge off">مقفول</span></div>'
-        + '<p class="ana-hint">التحليل فوق كله بيتحسب على جهازك. لو عايز المساعد يجاوب أسئلة حرة بأسلوب أذكى، حطّ مفتاح Google AI Studio (مجاني) — بيتحفظ على جهازك بس، ومش بيتحط في النسخة الاحتياطية ولا في كود الموقع.</p>'
-        + '<label class="field"><span class="field-label">المفتاح</span>'
-        + '<input id="anaKey" type="text" dir="ltr" placeholder="AIza..." autocomplete="off" spellcheck="false" aria-label="مفتاح Google AI Studio"></label>'
-        + '<label class="field"><span class="field-label">الموديل <em>(اختياري)</em></span>'
-        + '<input id="anaModel" type="text" dir="ltr" value="' + esc(aiCfg.model) + '" autocomplete="off" spellcheck="false" aria-label="اسم الموديل"></label>'
-        + '<button type="button" class="btn primary" data-ai="save">فعّل المساعد الذكي</button>'
-        + '<p class="ana-hint">هات مفتاح مجاني من aistudio.google.com/apikey. لما يشتغل: اللي بيتبعت لجوجل = ملخص أرقام (إجماليات، تصنيفات، شهور، أعلى ٥ مصروفات بمبلغها وتصنيفها وتاريخها) + سؤالك. مفيش ملاحظات ولا أسماء ولا أي سطر مصروف بحاله.</p>';
-    }
-    return head + '<span class="ana-badge">متوصل · ' + esc(aiCfg.model) + '</span></div>'
-      + '<p class="ana-hint">اللي بيتبعت لجوجل مع كل سؤال: ملخص أرقام من بياناتك + سؤالك. مفيش ملاحظات ولا أسماء.</p>'
-      + '<button type="button" class="btn ghost" data-ai="off" style="margin-top:8px">اقفل المساعد الذكي</button>'
-      + '<button type="button" class="btn ghost" data-ai="clear" style="margin-top:8px">امسح المفتاح من الجهاز</button>';
   }
 
   $('anaPeriods').addEventListener('click', function(ev){
     var b = ev.target.closest ? ev.target.closest('[data-period]') : null;
     if (!b) return;
     ana.period = b.getAttribute('data-period');
-    ana.last = ''; ana.err = null;
+    ana.last = '';
     renderAnalysis();
   });
 
@@ -2839,33 +2675,6 @@ body{transition:background-color .18s ease,color .18s ease}
     if ($('anaQ')) $('anaQ').value = q;
     anaRunAsk(q);
   });
-  $('anaSetup').addEventListener('click', function(ev){
-    var b = ev.target.closest ? ev.target.closest('[data-ai]') : null;
-    if (!b) return;
-    var act = b.getAttribute('data-ai');
-    if (act === 'save') {
-      var k = $('anaKey') ? String($('anaKey').value || '').trim() : '';
-      var m = $('anaModel') ? String($('anaModel').value || '').trim() : '';
-      if (!k) { if ($('anaKey')) $('anaKey').focus(); return; }
-      aiCfg.key = k;
-      aiCfg.model = m || AI_MODELS[0];
-      aiCfg.enabled = true;
-      saveAI();
-      ana.err = null;
-      renderAnalysis();
-      return;
-    }
-    if (act === 'off') { aiCfg.enabled = false; saveAI(); ana.err = null; renderAnalysis(); return; }
-    if (act === 'clear') {
-      aiCfg = { enabled: false, key: '', model: AI_MODELS[0] };
-      try { localStorage.removeItem(AI_STORE); } catch (err) { }
-      ana.err = null;
-      ana.last = '';
-      renderAnalysis();
-    }
-  });
-
-  loadAI();
 
   /* ================= تشغيل ================= */
   load();
